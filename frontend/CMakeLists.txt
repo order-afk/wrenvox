@@ -1,0 +1,30 @@
+# The Turkish text frontend. The tests need doctest: run bench/scripts/fetch_runtimes.sh first.
+#   cmake -S frontend -B build && cmake --build build && ctest --test-dir build
+cmake_minimum_required(VERSION 3.22)
+project(wrenvox_frontend CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+add_compile_options(-Wall -Wextra)
+
+add_library(wrenvox_frontend STATIC src/text.cpp)
+target_include_directories(wrenvox_frontend PRIVATE src)
+
+if(NOT ANDROID)
+  set(DOCTEST ${CMAKE_CURRENT_SOURCE_DIR}/../bench/third_party/runtimes/doctest)
+  if(NOT EXISTS ${DOCTEST}/doctest.h)
+    message(FATAL_ERROR "doctest is missing. Run bench/scripts/fetch_runtimes.sh first.")
+  endif()
+  enable_testing()
+  foreach(name text)
+    add_executable(test_${name} tests/test_${name}.cpp)
+    target_include_directories(test_${name} PRIVATE src)
+    target_include_directories(test_${name} SYSTEM PRIVATE ${DOCTEST})
+    target_link_libraries(test_${name} PRIVATE wrenvox_frontend)
+    add_test(NAME ${name} COMMAND test_${name})
+  endforeach()
+endif()
