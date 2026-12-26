@@ -42,6 +42,14 @@ jobs:
       - uses: actions/checkout@v7
       - name: No models, prebuilt libraries or nested clones in the repo
         run: bash scripts/check_repo_policy.sh
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      # The extra index has the CPU build of PyTorch. The one on PyPI brings several GB of CUDA libraries.
+      - name: Install the benchmark model tools
+        run: pip install -r bench/models/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: Test the benchmark models
+        run: pytest bench/models -v
 
   dependency-review:
     name: Dependency review
