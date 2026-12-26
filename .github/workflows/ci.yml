@@ -1,0 +1,60 @@
+name: Wrenvox CI
+
+# "qa-harness", "qa-gate" and "Dependency review" are required checks in the "Protect main" ruleset. Do not rename
+# these jobs and do not add a paths filter: a check that never reports blocks every pull request.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The scripts that measure, build and guard. A new scripts/test_*.sh is picked up without editing this file.
+  qa-harness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lint shell scripts
+        run: git ls-files -z '*.sh' | xargs -0 shellcheck --severity=warning
+      - name: Run script tests
+        run: |
+          status=0
+          for test in scripts/test_*.sh; do
+            echo "::group::$test"
+            bash "$test" || { status=1; echo "::error file=$test::script test failed"; }
+            echo "::endgroup::"
+          done
+          exit "$status"
+
+  # The product code. Each plan task that adds Python or C++ tests adds a step here.
+  qa-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: No models, prebuilt libraries or nested clones in the repo
+        run: bash scripts/check_repo_policy.sh
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+          # An allow-list, because deny-licenses is deprecated. GPL, LGPL and AGPL are left out on purpose: the engine
+          # is Apache-2.0. A package without a detected license is reported but does not fail the check.
+          allow-licenses: >-
+            Apache-2.0, MIT, MIT-0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, Zlib, BSL-1.0, Unlicense, CC0-1.0,
+            PSF-2.0, Python-2.0, Unicode-3.0, Unicode-DFS-2016, MPL-2.0
+          comment-summary-in-pr: never
