@@ -14,7 +14,7 @@ toolchain="${ANDROID_NDK_HOME:-}/build/cmake/android.toolchain.cmake"
 [[ -f "$toolchain" ]] || { echo "ANDROID_NDK_HOME does not point to an Android NDK" >&2; exit 1; }
 
 build="$bench/out/build-$abi"
-cmake -S "$bench" -B "$build" -DCMAKE_TOOLCHAIN_FILE="$toolchain" -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-21
+cmake -S "$bench" -B "$build" -DCMAKE_TOOLCHAIN_FILE="$toolchain" -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-24
 cmake --build "$build" --parallel
 
 # wvbench has everything else that it needs inside: the C++ library, OpenMP and ncnn are linked statically.

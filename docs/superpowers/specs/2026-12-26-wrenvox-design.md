@@ -45,8 +45,9 @@ The reference device is the Huawei MatePad T8 (KOB2-W09, 2 GB RAM, 8 × Cortex-A
 | Voices | Poyraz and Esin, designed from scratch | Requested by the owner, names proposed |
 | Own text frontend, no eSpeak | Yes | Proposal |
 | Own small model, with a temporary Piper voice during development | Yes | Proposal |
-| Runtime | ONNX Runtime 1.28.2, see section 5.3 | Phase 0 benchmark, waits for the owner's approval |
-| Model size (S, M or L) | Open: no size meets all four targets, see section 5.3 | Project owner, not decided yet |
+| Runtime | ONNX Runtime 1.28.2, see section 5.3 | Phase 0 benchmark, approved by the project owner |
+| Model size | S, 2.2 million parameters, see section 5.3 | Project owner, after the Phase 0 benchmark |
+| Oldest Android version | 7.0 (`minSdk 24`), see section 5.4 | Project owner |
 | License for code and model | Apache-2.0 | Project owner |
 | Repo name | `wrenvox` | Project owner |
 | Application ID | `app.wrenvox` | Approved together with the repo name |
@@ -112,7 +113,7 @@ text
 
 ### 5.2 Voice model
 
-- A small VITS-style acoustic model with a ConvNeXt + iSTFT decoder. The target is 3-5 million parameters; Phase 0 fixes the exact size.
+- A small VITS-style acoustic model with a ConvNeXt + iSTFT decoder. The size is S from Phase 0: 2.2 million parameters.
 - 24 kHz output, a clean 2:1 reduction from VoxCPM2's 48 kHz output.
 - Poyraz and Esin are two speakers in one model, so file size and memory do not double. The pilot uses Poyraz only.
 - The inverse FFT runs in the C++ core, not in the model, so the model exports cleanly to both runtimes.
@@ -126,7 +127,7 @@ The core reaches the runtime through a thin interface. Phase 0 writes two implem
 - **Rule:** ONNX Runtime versions older than 1.25.0 are not used.
 - **Selection:** Each candidate must complete 500 load-and-synthesize cycles on the T8 without crashing. If both pass, ncnn is chosen as long as it is at most 20% slower. If only one passes, that one is chosen.
 - **Phase 0 result:** ONNX Runtime 1.28.2. Both candidates completed the 500 cycles, but with one thread ncnn takes 2.43 times as long for size M (real-time factor 1.3527 against 0.5558). All numbers are in [t8.md](../../measurements/t8.md).
-- **Model size, open:** No size meets all four targets of section 1 on the T8 with one thread. The targets stay as they are; the project owner decides how to go on.
+- **Model size:** S, chosen by the project owner. No size meets all four targets of section 1 on the T8 with one thread, but S misses only first audio:
 
   | ONNX Runtime, one thread | Target | S | M | L |
   |---|---|---|---|---|
@@ -135,12 +136,11 @@ The core reaches the runtime through a thin interface. Phase 0 writes two implem
   | Peak memory | ≤ 100 MB | 36.9 MB | 49.7 MB | 65.0 MB |
   | Cancel p95 | ≤ 30 ms | 16.3 ms | **37.3 ms** | **58.1 ms** |
 
-  Bold values miss the target. S misses only first audio, by 129.8 ms.
-- **`minSdk`, open:** The prebuilt ONNX Runtime 1.28.2 needs API 24, but section 5.4 promises `minSdk 21`. Either `minSdk` rises to 24, or ONNX Runtime is built from source for API 21 and passes the 500 cycles again. The project owner decides.
+  Bold values miss the target. The targets stay as they are. The owner expects S to stay under 200 ms for a sentence of navigation length, which is much shorter than the measured text. That is not measured yet; Phase 3a has to show it on the T8.
 
 ### 5.4 Android service
 
-- `minSdk 21` (Android 5.0). ABIs: `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64`. One APK per ABI.
+- `minSdk 24` (Android 7.0), because the prebuilt ONNX Runtime 1.28.2 needs it. ABIs: `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64`. One APK per ABI.
 - 64-bit libraries are aligned to 16 KB pages (Google Play requirement).
 - No internet permission; the model ships inside the APK.
 - The system TTS interface is the only connection to other apps.

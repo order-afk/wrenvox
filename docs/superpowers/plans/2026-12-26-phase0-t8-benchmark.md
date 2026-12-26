@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- Android API 21. ABIs: `armeabi-v7a` and `arm64-v8a`.
+- Android API 24. ABIs: `armeabi-v7a` and `arm64-v8a`.
 - ONNX Runtime must not be older than 1.25.0. Pinned version 1.28.2, from the `csukuangfj/onnxruntime-libs` releases.
 - No model or prebuilt library enters the repo. Scripts download them, verify SHA-256, and they are listed in `.gitignore`.
 - The Piper `fahrettin` voice is for measurement only and goes into no package.
