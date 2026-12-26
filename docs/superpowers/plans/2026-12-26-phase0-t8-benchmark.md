@@ -101,7 +101,7 @@ Skeleton definition (untrained weights, fixed seed 0):
 
 Block: kernel-7 depthwise convolution → 1×1 (D→3D) → ReLU → 1×1 (3D→D) → residual add. The `dec` output is the real and imaginary parts of 513 frequency bins. `n_fft=1024`, `hop=256`.
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 ```python
 def test_parameter_counts(tmp_path):
@@ -124,10 +124,10 @@ def test_ncnn_gives_the_same_result(piper, tmp_path):
         assert snr(run_ncnn(tmp_path, name), run_ort(tmp_path, name)) > 50
 ```
 
-- [ ] **Step 2:** Run `pytest bench/models -v`. Expected: FAIL, module missing.
-- [ ] **Step 3:** Write `skeleton.py` and `prepare.py`. Do not hard-code the cut point by name: it is the only input that enters the `/dec/` nodes from outside and is neither a weight nor a constant. Raise an error if there is more than one. Convert to ncnn with variable length using `pnnx model.onnx inputshape=… inputshape2=…`.
-- [ ] **Step 4:** Run the tests. Expected: PASS.
-- [ ] **Step 5:** `git commit -m "add benchmark models: Piper split and skeletons"`
+- [x] **Step 2:** Run `pytest bench/models -v`. Expected: FAIL, module missing.
+- [x] **Step 3:** Write `skeleton.py` and `prepare.py`. Do not hard-code the cut point by name: it is the only input that enters the `/dec/` nodes from outside and is neither a weight nor a constant. Raise an error if there is more than one. Convert to ncnn with variable length using `pnnx model.onnx inputshape=… inputshape2=…`.
+- [x] **Step 4:** Run the tests. Expected: PASS.
+- [x] **Step 5:** `git commit -m "add benchmark models: Piper split and skeletons"`
 
 `piper_a` is not converted to ncnn. If ONNX Runtime is not chosen, the temporary voice for Phase 2 is handled separately (Task 7).
 

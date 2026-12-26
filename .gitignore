@@ -4,3 +4,4 @@ bench/third_party/runtimes/
 *.bin
 *.param
 *.apk
+__pycache__/
