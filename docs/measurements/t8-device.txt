@@ -1,0 +1,6 @@
+abilist=armeabi-v7a,armeabi
+abilist64=
+sdk=29
+model=KOB2-W09
+memtotal_kb=1962772
+big_cores=0,1,2,3

@@ -1,0 +1,5 @@
+bench/out/
+bench/third_party/runtimes/
+*.onnx
+*.bin
+*.param
