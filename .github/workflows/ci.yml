@@ -16,7 +16,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The scripts that measure, build and guard. A new scripts/test_*.sh is picked up without editing this file.
+  # The scripts that measure, build and guard. A new scripts/test_*.sh or bench/tests/test_*.sh is picked up without
+  # editing this file.
   qa-harness:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -27,7 +28,7 @@ jobs:
       - name: Run script tests
         run: |
           status=0
-          for test in scripts/test_*.sh; do
+          for test in scripts/test_*.sh bench/tests/test_*.sh; do
             echo "::group::$test"
             bash "$test" || { status=1; echo "::error file=$test::script test failed"; }
             echo "::endgroup::"
@@ -58,6 +59,23 @@ jobs:
         run: cmake -S bench -B bench/out/host && cmake --build bench/out/host --parallel
       - name: Test wvbench
         run: ctest --test-dir bench/out/host --output-on-failure
+      # The runner image has the NDK and sets ANDROID_NDK_HOME.
+      - name: Build wvbench for the T8
+        run: |
+          bench/scripts/build_android.sh armeabi-v7a
+          file bench/out/armeabi-v7a/wvbench | grep -q 'ELF 32-bit LSB.*ARM'
+      # Extracted into bench/out, this is everything that bench/scripts/run_t8.sh needs besides adb. For measurement
+      # only: it contains the Piper voice, which goes into no package.
+      - name: Upload the T8 bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: t8-bench-bundle
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            bench/out/armeabi-v7a/
+            bench/out/models/
+            !bench/out/models/piper.onnx
 
   dependency-review:
     name: Dependency review

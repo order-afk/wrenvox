@@ -214,12 +214,12 @@ Measurement matrix (for every supported ABI in abilist):
 | cancel | ort, ncnn | `wv_s`, `wv_m`, `wv_l` | 1 | 50 |
 | stress | ort, ncnn | `wv_m` | 1 | 500 (load and synthesize every round) |
 
-- [ ] **Step 1: Write the tests with a fake `adb`**
+- [x] **Step 1: Write the tests with a fake `adb`**
   - For a fake `wvbench` that kills itself with `SIGBUS`, a `signal:7` row is written and the next measurement runs.
   - The connection drops at the fifth measurement. After a rerun, the first four rows are not repeated and the total row count matches the matrix.
   - If `abilist` also contains `arm64-v8a`, the row count doubles.
-- [ ] **Step 2:** See the tests fail, then write the scripts. Files are copied to `/data/local/tmp/wvbench/`. Single-thread measurements are pinned to one big core with `taskset`. Wait 10 seconds between measurements.
-- [ ] **Step 3:** Run `bench/scripts/build_android.sh armeabi-v7a`. Expected: `file` reports `ELF 32-bit LSB … ARM`.
+- [x] **Step 2:** See the tests fail, then write the scripts. Files are copied to `/data/local/tmp/wvbench/`. Single-thread measurements are pinned to one big core with `taskset`. Wait 10 seconds between measurements.
+- [x] **Step 3:** Run `bench/scripts/build_android.sh armeabi-v7a`. Expected: `file` reports `ELF 32-bit LSB … ARM`.
 - [ ] **Step 4 (needs the tablet):** Run `bench/scripts/run_t8.sh` with the tablet charging and its screen off.
 - [ ] **Step 5:** `git commit -m "add raw T8 measurements"`
 
