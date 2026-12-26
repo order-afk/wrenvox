@@ -71,10 +71,10 @@ The SherpaTTS crash belonged to ONNX Runtime 1.24.3. This task shows whether 1.2
 **Files:**
 - Create: `docs/measurements/t8.md`
 
-- [ ] **Step 1:** Ask the project owner to download `sherpa-onnx-2.0.4-armeabi-v7a-tur-tts-engine-vits-piper-tr_TR-fahrettin-medium.apk` from `https://k2-fsa.github.io/sherpa/onnx/tts/apk-engine.html`. If the page has moved to a newer version, use that one and record the version.
-- [ ] **Step 2:** Run `adb logcat -c`, `adb install -r <apk>`, open the app, let it speak one sentence, then run `adb logcat -d | grep -E "Fatal signal|SIGBUS|libonnxruntime"`.
-- [ ] **Step 3:** In `t8.md`, under the heading "Prebuilt APK", record the version, the result (worked or crashed) and any crash lines.
-- [ ] **Step 4:** `git commit -m "record prebuilt sherpa-onnx APK result"`
+- [x] **Step 1:** Ask the project owner to download `sherpa-onnx-2.0.4-armeabi-v7a-tur-tts-engine-vits-piper-tr_TR-fahrettin-medium.apk` from `https://k2-fsa.github.io/sherpa/onnx/tts/apk-engine.html`. If the page has moved to a newer version, use that one and record the version.
+- [x] **Step 2:** Run `adb logcat -c`, `adb install -r <apk>`, open the app, let it speak one sentence, then run `adb logcat -d | grep -E "Fatal signal|SIGBUS|libonnxruntime"`.
+- [x] **Step 3:** In `t8.md`, under the heading "Prebuilt APK", record the version, the result (worked or crashed) and any crash lines.
+- [x] **Step 4:** `git commit -m "record prebuilt sherpa-onnx APK result"`
 
 A crash does not stop the plan. Task 6 tests the same library outside the app.
 
