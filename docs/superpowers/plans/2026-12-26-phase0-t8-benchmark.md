@@ -182,17 +182,17 @@ class Istft { public: Istft(int n_fft, int hop); void Push(const Frames& spec, s
 - Consumes: `Backend::Cancel`, `ResetCancel`, `RunAcoustic`, `RunDecoder`
 - Produces: the `cancel_*` fields in the `--mode cancel` output
 
-- [ ] **Step 1: Write the tests** (for both implementations)
+- [x] **Step 1: Write the tests** (for both implementations)
   - Calling `Cancel()` during a run makes `RunAcoustic` return `false`.
   - After `ResetCancel()`, the same input gives the full result, bit-identical to the earlier run.
   - If `Cancel()` is called before a run starts, the run returns `false` without computing anything.
-- [ ] **Step 2:** See the tests fail.
-- [ ] **Step 3:** Implement.
+- [x] **Step 2:** See the tests fail.
+- [x] **Step 3:** Implement.
   - ONNX Runtime: every run gets its own `OrtRunOptions`; `Cancel()` calls `RunOptionsSetTerminate`.
-  - ncnn: the intermediate outputs at block ends are `extract`ed in order and the atomic flag is checked at each step. Intermediate layer names are read from the `.param` file when the model loads.
+  - ncnn: the network runs step by step, pausing at intermediate layers (spec section 6): the outputs of all layers are `extract`ed one by one, in the order in which ncnn computes them, and the atomic flag is checked at each step. The intermediate layers are read from the `.param` file when the model loads. Pausing must not make `speed` mode slower or raise the peak memory.
   - `cancel` mode: 50 trials, with cancel moments evenly spaced between 5% and 90% of the full duration. The time runs from the `Cancel()` call until the run returns.
-- [ ] **Step 4:** Tests must PASS.
-- [ ] **Step 5:** `git commit -m "add mid-run cancellation and its measurement"`
+- [x] **Step 4:** Tests must PASS.
+- [x] **Step 5:** `git commit -m "add mid-run cancellation and its measurement"`
 
 ### Task 6: Run on the T8
 

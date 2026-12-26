@@ -39,7 +39,7 @@ class Backend {
   // Loads the files that bench/models/prepare.py wrote to dir. On failure returns false and fills *error.
   virtual bool Load(const std::string& dir, const std::string& model, int threads, std::string* error) = 0;
 
-  // Both return false if they were cancelled, and throw a std::exception if the runtime fails.
+  // Both return false and leave *out alone if they were cancelled, and throw a std::exception if the runtime fails.
   //
   // Phone ids to 192-channel frames. The skeletons give exactly `frames` frames. Piper decides its own length, which
   // is only close to `frames`.
@@ -48,7 +48,10 @@ class Backend {
   // spectrum per frame (513 real parts, then 513 imaginary ones), Piper gives one channel of audio.
   virtual bool RunDecoder(const Frames& in, int begin, int end, Frames* out) = 0;
 
-  virtual void Cancel() = 0;  // callable from any thread
+  // Stops the current run and all later ones until ResetCancel. Callable from any thread at any time while the object
+  // exists, and takes no locks.
+  virtual void Cancel() = 0;
+  // Only between runs.
   virtual void ResetCancel() = 0;
 };
 
@@ -83,12 +86,15 @@ inline Frames Stretch(const Frames& hidden, int count) {
   return out;
 }
 
-// Runs `decode` (Frames to Frames) on frames begin to end of `in` plus the overlap, and cuts the overlap off again.
+// Runs `decode` on frames begin to end of `in` plus the overlap, and cuts the overlap off again. `decode` takes the
+// input Frames and a pointer to the output. If it returns false, so does this function, and *out does not change.
 template <typename Decode>
-Frames DecodeWithOverlap(const Frames& in, int begin, int end, int overlap, Decode decode) {
+bool DecodeWithOverlap(const Frames& in, int begin, int end, int overlap, Decode decode, Frames* out) {
   const int left = std::max(begin - overlap, 0);
   const int right = std::min(end + overlap, in.count);
-  const Frames wide = decode(Slice(in, left, right));
+  Frames wide;
+  if (!decode(Slice(in, left, right), &wide)) return false;
   const int per_frame = wide.count / (right - left);  // 1 for a spectrum, the hop size for audio
-  return Slice(wide, (begin - left) * per_frame, (end - left) * per_frame);
+  *out = Slice(wide, (begin - left) * per_frame, (end - left) * per_frame);
+  return true;
 }
