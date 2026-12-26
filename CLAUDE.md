@@ -16,3 +16,8 @@
 - Targets (T8, one thread): real-time factor ≤ 0.30, first audio ≤ 200 ms, peak memory ≤ 100 MB, cancel p95 ≤ 30 ms.
 - `docs/measurements/` contains only numbers that came from the device. A field that was not measured stays "not measured".
 - Docs, code, comments and commit messages are in English. Talk to the project owner in Turkish.
+
+## CI
+
+- `.github/workflows/ci.yml` runs on every pull request. The jobs `qa-harness`, `qa-gate` and `Dependency review` are required checks on `main`: never rename them, never add a paths filter, never bypass them.
+- Script tests named `scripts/test_*.sh` run in `qa-harness` automatically. A task that adds Python or C++ tests also adds a step for them to `qa-gate`.
