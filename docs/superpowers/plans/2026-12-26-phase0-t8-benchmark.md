@@ -58,11 +58,11 @@
 **Interfaces:**
 - Produces: `docs/measurements/t8-device.txt`, one `key=value` per line. Keys: `abilist`, `abilist64`, `sdk`, `model`, `memtotal_kb`, `big_cores` (comma-separated CPU numbers)
 
-- [ ] **Step 1:** Create the repo files and extend `README.md` with a short description, the project status and links to the spec and plans. `CLAUDE.md` contains the spec and plan paths, the Global Constraints above and the rule "one session, one task". `.gitignore`: `bench/out/`, `bench/third_party/runtimes/`, `*.onnx`, `*.bin`, `*.param`.
-- [ ] **Step 2:** Write `scripts/t8_device.sh`. Without arguments it collects the information through `adb`. With `--check FILE` it verifies that all six keys are filled in (`abilist64` may be empty). Big cores are the CPUs with the highest value in `/sys/devices/system/cpu/cpu*/cpufreq/cpuinfo_max_freq`.
-- [ ] **Step 3:** Run `--check` on a file with a missing key. Expected: exit code 1 and the name of the missing key.
-- [ ] **Step 4 (needs the tablet):** Ask the project owner to connect the T8 with USB debugging enabled, run the script and verify with `--check`. Expected: exit code 0.
-- [ ] **Step 5:** `git commit -m "add repo skeleton and T8 device record"`
+- [x] **Step 1:** Create the repo files and extend `README.md` with a short description, the project status and links to the spec and plans. `CLAUDE.md` contains the spec and plan paths, the Global Constraints above and the rule "one session, one task". `.gitignore`: `bench/out/`, `bench/third_party/runtimes/`, `*.onnx`, `*.bin`, `*.param`.
+- [x] **Step 2:** Write `scripts/t8_device.sh`. Without arguments it collects the information through `adb`. With `--check FILE` it verifies that all six keys are filled in (`abilist64` may be empty). Big cores are the CPUs with the highest value in `/sys/devices/system/cpu/cpu*/cpufreq/cpuinfo_max_freq`.
+- [x] **Step 3:** Run `--check` on a file with a missing key. Expected: exit code 1 and the name of the missing key.
+- [x] **Step 4 (needs the tablet):** Ask the project owner to connect the T8 with USB debugging enabled, run the script and verify with `--check`. Expected: exit code 0.
+- [x] **Step 5:** `git commit -m "add repo skeleton and T8 device record"`
 
 ### Task 2: Try the prebuilt sherpa-onnx APK (needs the tablet)
 

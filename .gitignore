@@ -3,3 +3,4 @@ bench/third_party/runtimes/
 *.onnx
 *.bin
 *.param
+*.apk
