@@ -1,5 +1,6 @@
 #include <atomic>
 #include <cstring>
+#include <functional>
 #include <stdexcept>
 
 #include "backend.h"
@@ -22,17 +23,29 @@ ncnn::Mat ToMat(const Frames& frames) {
 
 struct Part {
   ncnn::Net net;
-  std::vector<int> block_ends;  // blobs, in the order in which they are computed
+  std::vector<int> steps;  // one blob of every layer
+  // Used in place of the pool that ncnn has for its blobs. ncnn copies every blob that it hands out from its own pool,
+  // which would cost time and memory at each step.
+  ncnn::PoolAllocator pool;
+
+  Part() { pool.set_size_compare_ratio(0.0f); }  // as ncnn sets its own
 };
 
 // ncnn cannot be interrupted, but it computes only what is needed for the blob that it is asked for. A run therefore
-// asks for the end of each block in turn. Every residual block ends with an addition, and no other layer of the models
-// that prepare.py writes is a BinaryOp, except the additions and divisions between the branches of Piper's blocks.
-std::vector<int> BlockEnds(const ncnn::Net& net) {
+// asks for the layers one by one. This lists them in the order in which ncnn gets to them on its own: from the outputs
+// back to the input, one branch after the other. Any other order, such as that of the .param file, can keep more blobs
+// in memory at once.
+std::vector<int> Steps(const ncnn::Net& net) {
   std::vector<int> blobs;
-  for (const ncnn::Layer* layer : net.layers()) {  // as listed in the .param file
-    if (layer->type == "BinaryOp") blobs.push_back(layer->tops[0]);
-  }
+  std::vector<bool> visited(net.layers().size());
+  const std::function<void(int)> visit = [&](int blob) {
+    const int producer = net.blobs()[blob].producer;
+    if (visited[producer]) return;
+    visited[producer] = true;
+    for (const int bottom : net.layers()[producer]->bottoms) visit(bottom);
+    blobs.push_back(blob);
+  };
+  for (const int output : net.output_indexes()) visit(output);
   return blobs;
 }
 
@@ -56,7 +69,7 @@ class NcnnBackend : public Backend {
       net.opt.num_threads = threads;
       const std::string path = dir + "/" + name + ".ncnn";
       if (net.load_param((path + ".param").c_str()) == 0 && net.load_model((path + ".bin").c_str()) == 0) {
-        part.block_ends = BlockEnds(net);
+        part.steps = Steps(net);
         return true;
       }
       *error = "ncnn cannot load " + path + ".param and .bin";
@@ -87,14 +100,15 @@ class NcnnBackend : public Backend {
 
  private:
   // Computes every output of the part, as ONNX Runtime does, and gives the first one.
-  bool Run(const Part& part, const ncnn::Mat& in, Frames* out) {
+  bool Run(Part& part, const ncnn::Mat& in, Frames* out) {
     if (cancelled_) return false;
     ncnn::Extractor extractor = part.net.create_extractor();
+    extractor.set_blob_allocator(&part.pool);
     if (extractor.input("in0", in) != 0) throw std::runtime_error("ncnn did not accept the input");
-    for (const int blob : part.block_ends) {
+    for (const int blob : part.steps) {
       ncnn::Mat unused;
       constexpr int kAsStored = 1;  // skips the conversion to a plain layout
-      if (extractor.extract(blob, unused, kAsStored) != 0) throw std::runtime_error("ncnn could not compute a block");
+      if (extractor.extract(blob, unused, kAsStored) != 0) throw std::runtime_error("ncnn could not compute a layer");
       if (cancelled_) return false;
     }
     Frames first;
