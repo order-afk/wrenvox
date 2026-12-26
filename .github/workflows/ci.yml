@@ -51,6 +51,8 @@ jobs:
         run: pip install -r bench/models/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
       - name: Test the benchmark models
         run: pytest bench/models -v
+      - name: Test the decision rule
+        run: pytest bench/test_decide.py -v
       - name: Write the benchmark models
         run: python bench/models/prepare.py
       - name: Download the runtimes

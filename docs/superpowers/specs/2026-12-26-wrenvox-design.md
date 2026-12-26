@@ -45,7 +45,8 @@ The reference device is the Huawei MatePad T8 (KOB2-W09, 2 GB RAM, 8 × Cortex-A
 | Voices | Poyraz and Esin, designed from scratch | Requested by the owner, names proposed |
 | Own text frontend, no eSpeak | Yes | Proposal |
 | Own small model, with a temporary Piper voice during development | Yes | Proposal |
-| Runtime (ncnn or ONNX Runtime) | Chosen by the Phase 0 benchmark | Proposal |
+| Runtime | ONNX Runtime 1.28.2, see section 5.3 | Phase 0 benchmark, waits for the owner's approval |
+| Model size (S, M or L) | Open: no size meets all four targets, see section 5.3 | Project owner, not decided yet |
 | License for code and model | Apache-2.0 | Project owner |
 | Repo name | `wrenvox` | Project owner |
 | Application ID | `app.wrenvox` | Approved together with the repo name |
@@ -124,6 +125,18 @@ The core reaches the runtime through a thin interface. Phase 0 writes two implem
 - **Known crash:** SherpaTTS crashed on the T8 inside `libonnxruntime.so` with `SIGBUS (BUS_ADRALN)`. The same error is reported in [sherpa-onnx #3508](https://github.com/k2-fsa/sherpa-onnx/issues/3508) with ONNX Runtime 1.24.3, and in another project with 1.23.0. According to [SherpaTTS #148](https://github.com/woheller69/ttsEngine/issues/148) it is fixed from 1.25.0 onwards.
 - **Rule:** ONNX Runtime versions older than 1.25.0 are not used.
 - **Selection:** Each candidate must complete 500 load-and-synthesize cycles on the T8 without crashing. If both pass, ncnn is chosen as long as it is at most 20% slower. If only one passes, that one is chosen.
+- **Phase 0 result:** ONNX Runtime 1.28.2. Both candidates completed the 500 cycles, but with one thread ncnn takes 2.43 times as long for size M (real-time factor 1.3527 against 0.5558). All numbers are in [t8.md](../../measurements/t8.md).
+- **Model size, open:** No size meets all four targets of section 1 on the T8 with one thread. The targets stay as they are; the project owner decides how to go on.
+
+  | ONNX Runtime, one thread | Target | S | M | L |
+  |---|---|---|---|---|
+  | Real-time factor | ≤ 0.30 | 0.2018 | **0.5558** | **0.9361** |
+  | First audio, 7.4 s of speech in one piece | ≤ 200 ms | **329.8 ms** | **835.4 ms** | **1421.6 ms** |
+  | Peak memory | ≤ 100 MB | 36.9 MB | 49.7 MB | 65.0 MB |
+  | Cancel p95 | ≤ 30 ms | 16.3 ms | **37.3 ms** | **58.1 ms** |
+
+  Bold values miss the target. S misses only first audio, by 129.8 ms.
+- **`minSdk`, open:** The prebuilt ONNX Runtime 1.28.2 needs API 24, but section 5.4 promises `minSdk 21`. Either `minSdk` rises to 24, or ONNX Runtime is built from source for API 21 and passes the 500 cycles again. The project owner decides.
 
 ### 5.4 Android service
 

@@ -220,8 +220,8 @@ Measurement matrix (for every supported ABI in abilist):
   - If `abilist` also contains `arm64-v8a`, the row count doubles.
 - [x] **Step 2:** See the tests fail, then write the scripts. Files are copied to `/data/local/tmp/wvbench/`. Single-thread measurements are pinned to one big core with `taskset`. Wait 10 seconds between measurements.
 - [x] **Step 3:** Run `bench/scripts/build_android.sh armeabi-v7a`. Expected: `file` reports `ELF 32-bit LSB … ARM`.
-- [ ] **Step 4 (needs the tablet):** Run `bench/scripts/run_t8.sh` with the tablet charging and its screen off.
-- [ ] **Step 5:** `git commit -m "add raw T8 measurements"`
+- [x] **Step 4 (needs the tablet):** Run `bench/scripts/run_t8.sh` with the tablet charging and its screen off.
+- [x] **Step 5:** `git commit -m "add raw T8 measurements"`
 
 ### Task 7: Decision
 
@@ -239,7 +239,7 @@ Rule:
 3. Size: the largest size that meets all four targets on the chosen runtime.
 4. If no size does, return `size=None` and leave the decision to the project owner.
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 ```python
 def test_crashing_runtime_is_eliminated():       # ort signal:7 → backend == "ncnn"
@@ -251,7 +251,7 @@ def test_thermal_warning():                      # rtf_last / rtf_first > 1.15 �
 def test_both_crash():                           # backend is None
 ```
 
-- [ ] **Step 2:** See the tests fail, write `decide.py`, get the tests to PASS.
-- [ ] **Step 3:** Put the output of `python bench/decide.py docs/measurements/t8-raw.jsonl` into `t8.md` together with the table. Update the runtime and model size rows in the spec with the result.
-- [ ] **Step 4:** If ncnn was chosen, add a Phase 2 note to `t8.md`: for the acoustic part of the temporary Piper voice, try the `nihui/ncnn-android-piper` conversion first; if that fails, only the development build uses ONNX Runtime.
-- [ ] **Step 5:** `git commit -m "record Phase 0 decision"` and show the result to the project owner. Phase 2 does not start without their approval.
+- [x] **Step 2:** See the tests fail, write `decide.py`, get the tests to PASS.
+- [x] **Step 3:** Put the output of `python bench/decide.py docs/measurements/t8-raw.jsonl` into `t8.md` together with the table. Update the runtime and model size rows in the spec with the result.
+- [x] **Step 4:** If ncnn was chosen, add a Phase 2 note to `t8.md`: for the acoustic part of the temporary Piper voice, try the `nihui/ncnn-android-piper` conversion first; if that fails, only the development build uses ONNX Runtime. (Not needed: ONNX Runtime was chosen.)
+- [x] **Step 5:** `git commit -m "record Phase 0 decision"` and show the result to the project owner. Phase 2 does not start without their approval.
