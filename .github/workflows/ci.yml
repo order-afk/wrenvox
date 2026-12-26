@@ -50,6 +50,14 @@ jobs:
         run: pip install -r bench/models/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
       - name: Test the benchmark models
         run: pytest bench/models -v
+      - name: Write the benchmark models
+        run: python bench/models/prepare.py
+      - name: Download the runtimes
+        run: bench/scripts/fetch_runtimes.sh
+      - name: Build wvbench
+        run: cmake -S bench -B bench/out/host && cmake --build bench/out/host --parallel
+      - name: Test wvbench
+        run: ctest --test-dir bench/out/host --output-on-failure
 
   dependency-review:
     name: Dependency review
