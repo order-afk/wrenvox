@@ -139,7 +139,7 @@ Prosona's version produces "dörte" for `4'e`. The `t→d` softening is fixed he
 
 `suffix` holds the letters after an apostrophe. It is split off only when the left side of the apostrophe is a digit, a unit or an all-caps abbreviation. In names such as `İstanbul'a`, the apostrophe is dropped and the word stays in one piece.
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 | Input | Expected tokens |
 |---|---|
@@ -153,7 +153,7 @@ Prosona's version produces "dörte" for `4'e`. The `t→d` softening is fixed he
 | `https://www.trt.net.tr/haber` | Url |
 | `ali.veli@ornek.com` | Email |
 
-- [ ] **Step 2-4:** See it fail, implement, see PASS. **Step 5:** `git commit -m "add tokenizer"`
+- [x] **Step 2-4:** See it fail, implement, see PASS. **Step 5:** `git commit -m "add tokenizer"`
 
 ### Task 4: Numeric expressions
 
