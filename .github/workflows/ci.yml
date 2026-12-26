@@ -64,8 +64,8 @@ jobs:
         run: |
           bench/scripts/build_android.sh armeabi-v7a
           file bench/out/armeabi-v7a/wvbench | grep -q 'ELF 32-bit LSB.*ARM'
-      # Extracted into bench/out, this is everything that bench/scripts/run_t8.sh needs besides adb. For measurement
-      # only: it contains the Piper voice, which goes into no package.
+      # Extracted into bench/out, this is what bench/scripts/run_t8.sh needs besides adb and the Piper models. The
+      # artifact is public, so it names what goes in: the Piper voice must never be uploaded.
       - name: Upload the T8 bundle
         uses: actions/upload-artifact@v7
         with:
@@ -74,8 +74,7 @@ jobs:
           if-no-files-found: error
           path: |
             bench/out/armeabi-v7a/
-            bench/out/models/
-            !bench/out/models/piper.onnx
+            bench/out/models/wv_*
 
   dependency-review:
     name: Dependency review

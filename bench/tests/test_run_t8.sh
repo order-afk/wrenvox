@@ -204,6 +204,14 @@ check "a missing build stops the run" fails run
 check "and is named" has_output "bench/out/arm64-v8a"
 check "before anything is measured" fails test -e "$device/measured.log"
 
+# The state after extracting the bundle of CI, which leaves the Piper voice out.
+setup armeabi-v7a,armeabi
+rm "$repo/bench/out/models/piper"*
+check "missing Piper files stop the run" fails run
+check "and are named" has_output "missing: bench/out/models/piper_a.onnx"
+check "and the message says how to make them" has_output "python bench/models/prepare.py"
+check "before the tablet is touched" test ! -e "$device/push.log" -a ! -e "$device/pkill.log"
+
 setup armeabi-v7a,armeabi
 cat > "$tmp/bin/sleep" <<'FAKE'
 #!/bin/sh

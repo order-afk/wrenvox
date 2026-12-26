@@ -4,9 +4,10 @@
 #
 # Usage: bench/scripts/run_t8.sh
 #
-# Needs only adb and the files that build_android.sh and prepare.py leave in bench/out (CI publishes them as an
-# artifact). Measurements that already have a row are skipped, so after a lost connection run it again. To measure
-# everything anew, for example with another build, delete t8-raw.jsonl first.
+# Needs only adb and the files that build_android.sh and prepare.py leave in bench/out. CI publishes them as an
+# artifact, except for the Piper voice, which must not be published: make it with prepare.py.
+# Measurements that already have a row are skipped, so after a lost connection run it again. To measure everything
+# anew, for example with another build, delete t8-raw.jsonl first.
 # WVBENCH_PAUSE is the number of seconds between two measurements, in which the tablet cools down (default: 10).
 set -euo pipefail
 
@@ -101,7 +102,9 @@ models=()
 for model in wv_{s,m,l}_{enc,frame,dec} piper_a piper_b; do
   for suffix in onnx ncnn.param ncnn.bin; do
     [[ "$model.$suffix" == piper_a.ncnn.* ]] && continue  # is not converted to ncnn
-    [[ -f "$out/models/$model.$suffix" ]] || die "missing: bench/out/models/$model.$suffix"
+    [[ -f "$out/models/$model.$suffix" ]] || die "missing: bench/out/models/$model.$suffix
+Make the models with: python bench/models/prepare.py
+It needs the packages in bench/models/requirements.txt. The CI bundle does not contain the Piper voice."
     models+=("$out/models/$model.$suffix")
   done
 done
