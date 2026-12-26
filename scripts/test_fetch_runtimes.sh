@@ -18,11 +18,10 @@ check() {
   fi
 }
 
-# One zip stands in for every package, so it has the top folder of each of them.
-for folder in onnxruntime-linux-x64-glibc2_17-Release-1.28.2 ncnn-20261020-android ncnn-20261020-ubuntu-2204-shared; do
-  mkdir -p "$tmp/zip/$folder"
-  echo "$folder" > "$tmp/zip/$folder/file"
-done
+# One zip stands in for every package. It has the top folder of the host package of ONNX Runtime.
+folder=onnxruntime-linux-x64-glibc2_17-Release-1.28.2
+mkdir -p "$tmp/zip/$folder"
+echo "$folder" > "$tmp/zip/$folder/file"
 (cd "$tmp/zip" && python3 -m zipfile -c "$tmp/package.zip" ./*)
 
 mkdir "$tmp/bin"
@@ -56,14 +55,14 @@ check "nothing is kept from a wrong download" test -z "$(ls -A "$tmp/bad")"
 
 run "$tmp/pinned.sh" "$tmp/good"
 check "right checksums pass" test "$status" -eq 0
-check "every package was downloaded" test "$downloads" -eq 6
-check "the top folder of a zip is removed" test -f "$tmp/good/ncnn-host/file"
+check "every package was downloaded" test "$downloads" -eq 4
+check "the top folder of a zip is removed" test -f "$tmp/good/onnxruntime-host/file"
 check "a header is copied as it is" test -f "$tmp/good/pocketfft/pocketfft_hdronly.h"
 
 run "$tmp/pinned.sh" "$tmp/good"
 check "a second run downloads nothing" test "$status-$downloads" = 0-0
 
-echo old > "$tmp/good/ncnn-host/.sha256"
+echo old > "$tmp/good/onnxruntime-host/.sha256"
 run "$tmp/pinned.sh" "$tmp/good"
 check "a changed pin downloads that package again" test "$status-$downloads" = 0-1
 

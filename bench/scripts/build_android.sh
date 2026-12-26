@@ -17,7 +17,7 @@ build="$bench/out/build-$abi"
 cmake -S "$bench" -B "$build" -DCMAKE_TOOLCHAIN_FILE="$toolchain" -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-24
 cmake --build "$build" --parallel
 
-# wvbench has everything else that it needs inside: the C++ library, OpenMP and ncnn are linked statically.
+# wvbench has everything else that it needs inside: the C++ library is linked statically.
 mkdir -p "$bench/out/$abi"
 cp "$build/wvbench" "$bench/third_party/runtimes/onnxruntime-android/jni/$abi/libonnxruntime.so" "$bench/out/$abi/"
 file "$bench/out/$abi/wvbench"

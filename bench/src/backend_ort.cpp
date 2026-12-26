@@ -12,8 +12,8 @@
 
 namespace {
 
-// The library is opened here and not linked, so that a run with ncnn neither pays for its memory nor dies with it if
-// it crashes while loading.
+// The library is opened here and not linked, so that only this file depends on it and a library that cannot be loaded
+// is an error that Load reports.
 void OpenLibrary() {
   static const bool opened = [] {
     void* library = dlopen("libonnxruntime.so", RTLD_NOW);

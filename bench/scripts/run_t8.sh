@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Runs the measurement matrix of Phase 0 on the connected tablet and adds one JSON line per measurement to
-# docs/measurements/t8-raw.jsonl.
+# Runs the ONNX Runtime part of the Phase 0 measurement matrix on the connected tablet and adds one JSON line per
+# measurement to docs/measurements/t8-raw.jsonl.
 #
 # Usage: bench/scripts/run_t8.sh
 #
 # Needs only adb and the files that build_android.sh and prepare.py leave in bench/out. The Piper voice
 # among them must not be published.
 # Measurements that already have a row are skipped, so after a lost connection run it again. To measure everything
-# anew, for example with another build, delete t8-raw.jsonl first.
+# anew, for example with another build, move t8-raw.jsonl away first. Keep it: its ncnn rows cannot be measured again.
 # WVBENCH_PAUSE is the number of seconds between two measurements, in which the tablet cools down (default: 10).
 set -euo pipefail
 
@@ -27,17 +27,13 @@ recorded() { sed -n "s/^$1=//p" "$device_file"; }
 
 # One "backend model threads mode repeats" line per measurement, for one ABI.
 matrix() {
-  local threads backend model
+  local threads model
   for threads in 1 4; do
-    for backend in ort ncnn; do
-      for model in wv_s wv_m wv_l piper_b; do echo "$backend $model $threads speed 10"; done
-    done
+    for model in wv_s wv_m wv_l piper_b; do echo "ort $model $threads speed 10"; done
     echo "ort piper $threads speed 5"
   done
-  for backend in ort ncnn; do
-    for model in wv_s wv_m wv_l; do echo "$backend $model 1 cancel 50"; done
-  done
-  for backend in ort ncnn; do echo "$backend wv_m 1 stress 500"; done
+  for model in wv_s wv_m wv_l; do echo "ort $model 1 cancel 50"; done
+  echo "ort wv_m 1 stress 500"
 }
 
 # The start of a row, up to the mode. It identifies the measurement, and wvbench prints the same.
@@ -100,13 +96,10 @@ done
 # piper.onnx, the voice before it was split, is not measured.
 models=()
 for model in wv_{s,m,l}_{enc,frame,dec} piper_a piper_b; do
-  for suffix in onnx ncnn.param ncnn.bin; do
-    [[ "$model.$suffix" == piper_a.ncnn.* ]] && continue  # is not converted to ncnn
-    [[ -f "$out/models/$model.$suffix" ]] || die "missing: bench/out/models/$model.$suffix
+  [[ -f "$out/models/$model.onnx" ]] || die "missing: bench/out/models/$model.onnx
 Make the models with: python bench/models/prepare.py
 It needs the packages in bench/models/requirements.txt."
-    models+=("$out/models/$model.$suffix")
-  done
+  models+=("$out/models/$model.onnx")
 done
 
 # After a lost connection the old wvbench may still be running, and it would slow down the new ones.

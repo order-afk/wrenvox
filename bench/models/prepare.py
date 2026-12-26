@@ -1,12 +1,11 @@
 """Prepares every model the benchmark runs. Usage: python bench/models/prepare.py [OUT_DIR]
 
-Downloads the Piper voice, splits it into an acoustic part and a decoder, builds the untrained
-skeletons and converts everything except the acoustic part of Piper to ncnn.
+Downloads the Piper voice, splits it into an acoustic part and a decoder and builds the
+untrained skeletons.
 """
 import hashlib
 import math
 import shutil
-import subprocess
 import sys
 import tarfile
 import tempfile
@@ -14,12 +13,10 @@ import urllib.request
 from pathlib import Path
 from typing import NamedTuple
 
-import ncnn
 import onnx
 import onnx.utils
-import pnnx
 
-from skeleton import FRAME_CHANNELS, SIZES, build_skeleton
+from skeleton import SIZES, build_skeleton
 
 # For measurement only: this voice goes into no package.
 PIPER_URL = (
@@ -90,48 +87,10 @@ def split_piper(src: Path, out_dir: Path) -> SplitInfo:
     return SplitInfo(cut, channels, hop)
 
 
-def to_ncnn(onnx_path: Path, shape_a: str, shape_b: str) -> Path:
-    """Converts a model with one input to ncnn and returns the .param file; .bin is next to it.
-
-    The shapes are in pnnx notation, such as "[1,192,24]f32". The axes in which they differ
-    stay variable.
-    """
-    param = onnx_path.with_suffix(".ncnn.param")
-    with tempfile.TemporaryDirectory() as tmp:  # pnnx leaves many files next to its input
-        model = onnx.load(onnx_path)
-        for node in model.graph.node:
-            # pnnx recognizes an embedding only if the default axis is not written out.
-            if node.op_type == "Gather" and [a.i for a in node.attribute] == [0]:
-                del node.attribute[:]
-        onnx.save(model, Path(tmp, "model.onnx"))
-        done = subprocess.run(
-            [pnnx.EXEC_PATH, "model.onnx", f"inputshape={shape_a}", f"inputshape2={shape_b}"],
-            cwd=tmp,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-        )
-        result = Path(tmp, "model.ncnn.param")
-        # pnnx also reports success for layers that ncnn does not have, so load the result.
-        if done.returncode != 0 or ncnn.Net().load_param(str(result)) != 0:
-            raise RuntimeError(f"pnnx could not convert {onnx_path}:\n{done.stdout}")
-        shutil.move(result, param)
-        shutil.move(result.with_suffix(".bin"), param.with_suffix(".bin"))
-    return param
-
-
 def main(out_dir: Path) -> None:
     print(split_piper(fetch_piper(out_dir), out_dir))
-    to_ncnn(out_dir / "piper_b.onnx", "[1,192,24]f32", "[1,192,48]f32")
-    for size, (width, _) in SIZES.items():
+    for size in SIZES:
         print(f"wv_{size}: {build_skeleton(size, out_dir)} parameters")
-        to_ncnn(out_dir / f"wv_{size}_enc.onnx", "[1,110]i64", "[1,60]i64")
-        for part, channels in (("frame", width), ("dec", FRAME_CHANNELS)):
-            to_ncnn(
-                out_dir / f"wv_{size}_{part}.onnx",
-                f"[1,{channels},24]f32",
-                f"[1,{channels},48]f32",
-            )
 
 
 if __name__ == "__main__":

@@ -104,7 +104,6 @@ setup() {
   done
   for model in wv_{s,m,l}_{enc,frame,dec} piper_a piper_b; do
     touch "$repo/bench/out/models/$model.onnx"
-    [[ $model == piper_a ]] || touch "$repo/bench/out/models/$model.ncnn."{param,bin}
   done
 }
 
@@ -123,19 +122,15 @@ rows_are_json() { python3 -c 'import json, sys; [json.loads(line) for line in op
 
 matrix="$(
   for threads in 1 4; do
-    for backend in ort ncnn; do
-      for model in wv_s wv_m wv_l piper_b; do echo "$backend $model $threads speed 10"; done
-    done
+    for model in wv_s wv_m wv_l piper_b; do echo "ort $model $threads speed 10"; done
     echo "ort piper $threads speed 5"
   done
-  for backend in ort ncnn; do
-    for model in wv_s wv_m wv_l; do echo "$backend $model 1 cancel 50"; done
-    echo "$backend wv_m 1 stress 500"
-  done
+  for model in wv_s wv_m wv_l; do echo "ort $model 1 cancel 50"; done
+  echo "ort wv_m 1 stress 500"
 )"
-total="$(wc -l <<< "$matrix")"  # 26
+total="$(wc -l <<< "$matrix")"  # 14
 
-# The measurements that ran on the tablet, compared with the matrix of the plan.
+# The measurements that ran on the tablet, compared with the ONNX Runtime part of the plan's matrix.
 measured_matrix() {
   local pattern='s/.* --backend (\S+) --model (\S+) --threads (\S+) --mode (\S+) --repeat (\S+)$/\1 \2 \3 \4 \5/'
   diff <(sort <<< "$matrix") <(sed -E "$pattern" "$device/measured.log" | sort)
@@ -148,7 +143,7 @@ single_threads_are_pinned() {
 
 setup armeabi-v7a,armeabi
 check "a complete run succeeds" run
-check "it measures the matrix of the plan" measured_matrix
+check "it measures the ONNX Runtime part of the plan's matrix" measured_matrix
 check "it writes one row per measurement" rows "$total"
 check "runs with one thread are pinned to one big core" single_threads_are_pinned
 check "every push goes to /data/local/tmp/wvbench" fails grep -qv '^/data/local/tmp/wvbench/' "$device/push.log"
@@ -167,15 +162,15 @@ check "the measurements after the crash run" rows "$total"
 check "every row is JSON" rows_are_json
 
 setup armeabi-v7a,armeabi
-run FAKE_SIGBUS_AT_EXIT="ncnn wv_m stress"
+run FAKE_SIGBUS_AT_EXIT="ort wv_m stress"
 check "a crash after the result was printed is a crash" has_row \
-  '{"backend":"ncnn","model":"wv_m","threads":1,"abi":"armeabi-v7a","mode":"stress","ok":false,"signal":7}'
+  '{"backend":"ort","model":"wv_m","threads":1,"abi":"armeabi-v7a","mode":"stress","ok":false,"signal":7}'
 check "and gives one row" rows "$total"
 
 setup armeabi-v7a,armeabi
-check "a failed measurement does not stop the run" run FAKE_NOT_OK="ncnn wv_s speed"
+check "a failed measurement does not stop the run" run FAKE_NOT_OK="ort wv_s speed"
 check "its row is kept as wvbench printed it" has_row \
-  '{"backend":"ncnn","model":"wv_s","threads":4,"abi":"armeabi-v7a","mode":"speed","ok":false,"error":"invalid_output","runs":0}'
+  '{"backend":"ort","model":"wv_s","threads":4,"abi":"armeabi-v7a","mode":"speed","ok":false,"error":"invalid_output","runs":0}'
 
 setup armeabi-v7a,armeabi
 check "a lost connection at the 5th measurement stops the run" fails run FAKE_DROP_AT=5
