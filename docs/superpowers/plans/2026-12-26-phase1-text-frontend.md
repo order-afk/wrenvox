@@ -107,7 +107,7 @@ std::string ToIpa(const std::vector<Word>& words);  // stress mark ˈ goes right
   - `std::string AttachSuffix(std::string_view words, std::string_view suffix)`: attaches the written suffix to the spoken number
   - `std::string AttachHarmonized(std::string_view word, std::string_view suffix, bool force_front)`: adapts the suffix to the expanded word
 
-- [ ] **Step 1: Write the tests.** All rows of `turkish_numbers.txt`, plus:
+- [x] **Step 1: Write the tests.** All rows of `turkish_numbers.txt`, plus:
 
 | Call | Expected |
 |---|---|
@@ -126,8 +126,8 @@ std::string ToIpa(const std::vector<Word>& words);  // stress mark ˈ goes right
 
 Prosona's version produces "dörte" for `4'e`. The `t→d` softening is fixed here.
 
-- [ ] **Step 2:** See the tests fail. **Step 3:** Implement. `AttachHarmonized`: `a/e` follows two-way harmony and `ı/i/u/ü` four-way harmony, based on the last vowel. A suffix-initial `d/t` agrees with the word's last sound. If the word ends in a consonant and the suffix is `y` + vowel, the `y` is dropped. `force_front` selects front vowels ("saatte").
-- [ ] **Step 4:** Tests PASS. **Step 5:** `git commit -m "add numbers and suffix attachment"`
+- [x] **Step 2:** See the tests fail. **Step 3:** Implement. `AttachHarmonized`: `a/e` follows two-way harmony and `ı/i/u/ü` four-way harmony, based on the last vowel. A suffix-initial `d/t` agrees with the word's last sound. If the word ends in a consonant and the suffix is `y` + vowel, the `y` is dropped. `force_front` selects front vowels ("saatte").
+- [x] **Step 4:** Tests PASS. **Step 5:** `git commit -m "add numbers and suffix attachment"`
 
 ### Task 3: Tokenizer
 
