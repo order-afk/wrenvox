@@ -98,7 +98,7 @@ setup() {
   local abi model
   for abi in armeabi-v7a arm64-v8a; do
     mkdir "$repo/bench/out/$abi"
-    # Not executable: an artifact of GitHub Actions loses the mode of its files.
+    # Not executable: the mode may be lost when the file is copied between computers.
     sed "s/@ABI@/$abi/" "$tmp/wvbench" > "$repo/bench/out/$abi/wvbench"
     touch "$repo/bench/out/$abi/libonnxruntime.so"
   done
@@ -204,7 +204,7 @@ check "a missing build stops the run" fails run
 check "and is named" has_output "bench/out/arm64-v8a"
 check "before anything is measured" fails test -e "$device/measured.log"
 
-# The state after extracting the bundle of CI, which leaves the Piper voice out.
+# Without the Piper voice.
 setup armeabi-v7a,armeabi
 rm "$repo/bench/out/models/piper"*
 check "missing Piper files stop the run" fails run

@@ -51,6 +51,8 @@ jobs:
         run: pip install -r bench/models/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
       - name: Test the benchmark models
         run: pytest bench/models -v
+      - name: Test the decision rule
+        run: pytest bench/test_decide.py -v
       - name: Write the benchmark models
         run: python bench/models/prepare.py
       - name: Download the runtimes
@@ -59,22 +61,11 @@ jobs:
         run: cmake -S bench -B bench/out/host && cmake --build bench/out/host --parallel
       - name: Test wvbench
         run: ctest --test-dir bench/out/host --output-on-failure
-      # The runner image has the NDK and sets ANDROID_NDK_HOME.
+      # Only a check that the Android build still works. The runner image has the NDK and sets ANDROID_NDK_HOME.
       - name: Build wvbench for the T8
         run: |
           bench/scripts/build_android.sh armeabi-v7a
           file bench/out/armeabi-v7a/wvbench | grep -q 'ELF 32-bit LSB.*ARM'
-      # Extracted into bench/out, this is what bench/scripts/run_t8.sh needs besides adb and the Piper models. The
-      # artifact is public, so it names what goes in: the Piper voice must never be uploaded.
-      - name: Upload the T8 bundle
-        uses: actions/upload-artifact@v7
-        with:
-          name: t8-bench-bundle
-          retention-days: 14
-          if-no-files-found: error
-          path: |
-            bench/out/armeabi-v7a/
-            bench/out/models/wv_*
 
   dependency-review:
     name: Dependency review
