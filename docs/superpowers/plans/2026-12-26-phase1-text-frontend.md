@@ -163,7 +163,7 @@ Prosona's version produces "dörte" for `4'e`. The `t→d` softening is fixed he
 - Consumes: everything produced by Tasks 2 and 3
 - Produces: `struct Spoken { std::string text; int begin; int end; Boundary after; };`, `std::vector<Spoken> NormalizeTokens(const std::vector<Token>&, const Data&)`, `std::string Join(const std::vector<Spoken>&)`
 
-- [ ] **Step 1: Write the table test**
+- [x] **Step 1: Write the table test**
 
 | Input | Expected |
 |---|---|
@@ -192,12 +192,12 @@ Prosona's version produces "dörte" for `4'e`. The `t→d` softening is fixed he
 | `Saat 5. Ahmet geldi.` | `Saat beş. Ahmet geldi.` |
 | `12345678901234` | `bir iki üç dört beş altı yedi sekiz dokuz sıfır bir iki üç dört` |
 
-- [ ] **Step 2:** See the tests fail.
-- [ ] **Step 3:** Implement. Rule decisions:
+- [x] **Step 2:** See the tests fail.
+- [x] **Step 3:** Implement. Rule decisions:
   - "buçuk" and "yarım" are used only before the symbols in `units.tsv` and the words `saat, gün, hafta, ay, yıl`.
   - `digits.` followed by more text is an ordinal. If the previous word is in `not_ordinal_after.tsv` (saat, yıl, sayfa, madde, oda, kanal, numara), it is the end of a sentence.
   - Columns of `units.tsv`: `symbol, spoken, front_suffix (y/n)`. Initial set: m, km, cm, mm, kg, g, L, ml, sa, dk, sn, TL, ₺, $, €, GB, MB, kW, °C.
-- [ ] **Step 4:** Tests PASS. **Step 5:** `git commit -m "add numeric expression readings"`
+- [x] **Step 4:** Tests PASS. **Step 5:** `git commit -m "add numeric expression readings"`
 
 ### Task 5: Abbreviations, acronyms, foreign names and symbols
 

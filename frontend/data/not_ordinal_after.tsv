@@ -1,0 +1,9 @@
+# A number and a period after one of these words end the sentence: "Saat 5. Ahmet geldi."
+# After any other word they are an ordinal: "Sultan 2. Mehmet".
+saat
+yıl
+sayfa
+madde
+oda
+kanal
+numara
