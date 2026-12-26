@@ -20,4 +20,4 @@
 ## CI
 
 - `.github/workflows/ci.yml` runs on every pull request. The jobs `qa-harness`, `qa-gate` and `Dependency review` are required checks on `main`: never rename them, never add a paths filter, never bypass them.
-- Script tests named `scripts/test_*.sh` run in `qa-harness` automatically. A task that adds Python or C++ tests also adds a step for them to `qa-gate`.
+- Script tests named `scripts/test_*.sh` or `bench/tests/test_*.sh` run in `qa-harness` automatically. A task that adds Python or C++ tests also adds a step for them to `qa-gate`.
