@@ -1,8 +1,10 @@
 #include <dlfcn.h>
 
 #include <array>
+#include <atomic>
 #include <optional>
 #include <stdexcept>
+#include <thread>
 
 #include "backend.h"
 #define ORT_API_MANUAL_INIT
@@ -41,18 +43,50 @@ class Model {
         outputs_(session_.GetOutputNames()) {}
 
   // One tensor for every input of the model, in its order.
-  std::vector<Ort::Value> Run(const std::vector<Ort::Value>& values) {
+  std::vector<Ort::Value> Run(const Ort::RunOptions& options, const std::vector<Ort::Value>& values) {
     std::vector<const char*> inputs, outputs;
     for (const std::string& name : inputs_) inputs.push_back(name.c_str());
     for (const std::string& name : outputs_) outputs.push_back(name.c_str());
     if (values.size() != inputs.size()) throw std::runtime_error("the model has an unexpected number of inputs");
-    return session_.Run(Ort::RunOptions{nullptr}, inputs.data(), values.data(), values.size(), outputs.data(),
-                        outputs.size());
+    return session_.Run(options, inputs.data(), values.data(), values.size(), outputs.data(), outputs.size());
   }
 
  private:
   Ort::Session session_;
   std::vector<std::string> inputs_, outputs_;
+};
+
+// Lets Cancel terminate the run in progress without a lock. Each run has its own options, and they must not be freed
+// while another thread is still using them.
+class ActiveRun {
+ public:
+  // Called by any thread. Does nothing if there is no run.
+  void Terminate() {
+    ++users_;
+    if (Ort::RunOptions* options = options_) options->SetTerminate();
+    --users_;
+  }
+
+  // Makes `options` visible to Terminate for as long as the object exists.
+  class Scope {
+   public:
+    Scope(ActiveRun* run, Ort::RunOptions* options) : run_(run) { run_->options_ = options; }
+    ~Scope() {
+      run_->options_ = nullptr;
+      while (run_->users_ != 0) std::this_thread::yield();
+    }
+    Scope(const Scope&) = delete;
+    Scope& operator=(const Scope&) = delete;
+
+   private:
+    ActiveRun* const run_;
+  };
+
+ private:
+  // Both rely on the sequentially consistent order: either Terminate sees that the options are gone, or the run sees
+  // that they are in use.
+  std::atomic<Ort::RunOptions*> options_{nullptr};
+  std::atomic<int> users_{0};
 };
 
 class OrtBackend : public Backend {
@@ -98,9 +132,8 @@ class OrtBackend : public Backend {
     values.push_back(
         Ort::Value::CreateTensor<int64_t>(*memory_, input.data(), input.size(), shape.data(), shape.size()));
     if (encoder_) {
-      const Frames hidden = ToFrames(encoder_->Run(values)[0]);
-      *out = RunOnFrames(*frame_, Stretch(hidden, frames));
-      return true;
+      Frames hidden;
+      return Run(*encoder_, values, &hidden) && RunOnFrames(*frame_, Stretch(hidden, frames), out);
     }
     if (!piper_) throw std::runtime_error("this model has no acoustic part");
 
@@ -112,33 +145,52 @@ class OrtBackend : public Backend {
     const int64_t one = 1, three = 3;
     values.push_back(Ort::Value::CreateTensor<int64_t>(*memory_, &length, 1, &one, 1));
     values.push_back(Ort::Value::CreateTensor<float>(*memory_, scales.data(), scales.size(), &three, 1));
-    *out = ToFrames(piper_->Run(values)[0]);
-    return true;
+    return Run(*piper_, values, out);
   }
 
   bool RunDecoder(const Frames& in, int begin, int end, Frames* out) override {
-    *out = DecodeWithOverlap(in, begin, end, overlap_,
-                             [this](Frames part) { return RunOnFrames(*decoder_, std::move(part)); });
+    if (cancelled_) return false;  // before the input is copied
+    return DecodeWithOverlap(
+        in, begin, end, overlap_,
+        [this](Frames part, Frames* wide) { return RunOnFrames(*decoder_, std::move(part), wide); }, out);
+  }
+
+  void Cancel() override {
+    cancelled_ = true;  // before Terminate: a run that is about to start sees either this or the terminate flag
+    active_.Terminate();
+  }
+  void ResetCancel() override { cancelled_ = false; }
+
+ private:
+  bool Run(Model& model, const std::vector<Ort::Value>& values, Frames* out) {
+    Ort::RunOptions options;
+    const ActiveRun::Scope scope(&active_, &options);
+    if (cancelled_) return false;
+    Frames result;
+    try {
+      result = ToFrames(model.Run(options, values)[0]);
+    } catch (const Ort::Exception&) {
+      if (!cancelled_) throw;  // otherwise it is the error that a terminated run gives
+    }
+    if (cancelled_) return false;
+    *out = std::move(result);
     return true;
   }
 
-  // Cancellation is Task 5 of the Phase 0 plan. Until then a run always completes.
-  void Cancel() override {}
-  void ResetCancel() override {}
-
- private:
-  Frames RunOnFrames(Model& model, Frames in) {
+  bool RunOnFrames(Model& model, Frames in, Frames* out) {
     const std::array<int64_t, 3> shape{1, in.channels, in.count};
     std::vector<Ort::Value> values;
     values.push_back(
         Ort::Value::CreateTensor<float>(*memory_, in.data.data(), in.data.size(), shape.data(), shape.size()));
-    return ToFrames(model.Run(values)[0]);
+    return Run(model, values, out);
   }
 
   std::optional<Ort::Env> env_;
   std::optional<Ort::MemoryInfo> memory_;
   std::optional<Model> encoder_, frame_, piper_, decoder_;
   int overlap_ = 0;
+  std::atomic<bool> cancelled_{false};
+  ActiveRun active_;
 };
 
 }  // namespace

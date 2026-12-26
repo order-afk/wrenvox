@@ -303,7 +303,7 @@ TEST_CASE("stress mode counts every round") {
 
 TEST_CASE("NaN and silence are an invalid output, not a fast result") {
   for (const float weight : {std::numeric_limits<float>::quiet_NaN(), 0.0f}) {
-    for (const std::string mode : {"speed", "stress"}) {
+    for (const std::string mode : {"speed", "stress", "cancel"}) {
       CAPTURE(weight);
       CAPTURE(mode);
       TempDir dir;
@@ -314,6 +314,7 @@ TEST_CASE("NaN and silence are an invalid output, not a fast result") {
       CHECK(Field(result.out, "ok") == "false");
       CHECK(Field(result.out, "error") == "\"invalid_output\"");
       CHECK(Field(result.out, "rtf") == "null");
+      CHECK(Field(result.out, "cancel_p95_ms") == "null");
       CHECK(Field(result.out, "runs") == "0");
     }
   }
@@ -328,8 +329,9 @@ TEST_CASE("NaN and silence are an invalid output, not a fast result") {
 }
 
 TEST_CASE("a model that cannot be loaded still gives a JSON line") {
-  for (const std::string backend : {"ort", "ncnn"}) {
-    const Result result = Wvbench(backend, "wv_s", "speed", 2, "/no/such \"dir\"");
+  for (const auto& [backend, mode] : std::vector<std::pair<std::string, std::string>>{
+           {"ort", "speed"}, {"ncnn", "speed"}, {"ort", "cancel"}, {"ncnn", "cancel"}}) {
+    const Result result = Wvbench(backend, "wv_s", mode, 2, "/no/such \"dir\"");
     CAPTURE(result.out);
     CHECK(result.status == 1);
     CHECK(result.out.find('\n') == result.out.size() - 1);
@@ -339,12 +341,38 @@ TEST_CASE("a model that cannot be loaded still gives a JSON line") {
   }
 }
 
-TEST_CASE("cancel mode does not pretend to measure") {  // Task 5 of the plan replaces this
-  const Result result = Wvbench("ort", "wv_s", "cancel", 50);
-  CAPTURE(result.out);
-  CHECK(result.status == 1);
-  CHECK(Field(result.out, "ok") == "false");
-  CHECK(Field(result.out, "cancel_p95_ms") == "null");
+TEST_CASE("cancel mode measures how long a run needs to stop") {
+  for (const auto& [backend, model] : std::vector<std::pair<std::string, std::string>>{
+           {"ort", "wv_s"}, {"ncnn", "wv_s"}, {"ncnn", "piper_b"}}) {
+    const Result result = Wvbench(backend, model, "cancel", 10);
+    const std::string& json = result.out;
+    CAPTURE(json);
+    REQUIRE(result.status == 0);
+    CHECK(json.find('\n') == json.size() - 1);
+    CHECK(Field(json, "mode") == "\"cancel\"");
+    CHECK(Field(json, "ok") == "true");
+    CHECK(Field(json, "error") == "null");
+    CHECK(Field(json, "runs") == "10");
+    CHECK(Number(json, "cancel_p50_ms") > 0);
+    CHECK(Number(json, "cancel_p95_ms") >= Number(json, "cancel_p50_ms"));
+    CHECK(Number(json, "cancel_max_ms") >= Number(json, "cancel_p95_ms"));
+    CHECK(Number(json, "peak_rss_mb") > 1);
+    // Runs that are cut off say nothing about speed.
+    for (const char* key : {"load_ms", "acoustic_ms", "first_audio_ms", "total_ms", "audio_ms", "rtf", "rtf_first",
+                            "rtf_last"}) {
+      CAPTURE(key);
+      CHECK(Field(json, key) == "null");
+    }
+  }
+}
+
+TEST_CASE("cancel mode works with a single trial") {
+  const std::string json = Wvbench("ncnn", "wv_s", "cancel", 1).out;
+  CAPTURE(json);
+  CHECK(Field(json, "ok") == "true");
+  CHECK(Field(json, "runs") == "1");
+  CHECK(Number(json, "cancel_p50_ms") == Number(json, "cancel_max_ms"));
+  CHECK(Number(json, "cancel_p95_ms") == Number(json, "cancel_max_ms"));
 }
 
 TEST_CASE("wrong arguments give a usage error and no JSON") {

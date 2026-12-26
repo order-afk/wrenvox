@@ -5,9 +5,12 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <future>
 #include <limits>
+#include <optional>
 #include <random>
 #include <stdexcept>
+#include <thread>
 
 #include "backend.h"
 #include "istft.h"
@@ -19,6 +22,8 @@ constexpr char kUsage[] =
     "               --mode speed|stress|cancel --repeat N --dir PATH\n"
     "  speed   loads once and synthesizes N times. The first time is a warm-up and is not counted.\n"
     "  stress  loads and synthesizes N times.\n"
+    "  cancel  loads once and cancels N syntheses, at moments spread evenly over 5% to 90% of a full one. Prints how\n"
+    "          long it took from each cancellation until the synthesis had ended.\n"
     "Exit code: 0 for ok:true, 1 for ok:false, 2 for wrong arguments.\n";
 
 constexpr int kPhones = 110;
@@ -48,6 +53,11 @@ struct Arguments {
 struct Run {
   double load_ms, acoustic_ms, first_audio_ms, total_ms, audio_ms;
   double Rtf() const { return total_ms / audio_ms; }
+};
+
+struct Results {
+  std::vector<Run> runs;
+  std::vector<double> cancel_ms;
 };
 
 bool ParseCount(const std::string& text, int* out) {
@@ -98,10 +108,9 @@ Frames Noise() {
 }
 
 using Clock = std::chrono::steady_clock;
+using Ms = std::chrono::duration<double, std::milli>;
 
-double MsSince(Clock::time_point start) {
-  return std::chrono::duration<double, std::milli>(Clock::now() - start).count();
-}
+double MsSince(Clock::time_point start) { return Ms(Clock::now() - start).count(); }
 
 std::unique_ptr<Backend> Load(const Arguments& arguments, double* load_ms) {
   auto backend = MakeBackend(arguments.backend);
@@ -119,25 +128,25 @@ bool IsValid(const std::vector<float>& pcm) {
   return std::isfinite(energy) && !pcm.empty() && std::sqrt(energy / double(pcm.size())) >= kSilence;
 }
 
-Run Synthesize(Backend& backend, const std::string& model, double load_ms) {
+// Nothing if it was cancelled.
+std::optional<Run> Synthesize(Backend& backend, const std::string& model, double load_ms) {
   const bool decoder_only = model == "piper_b";
   const std::vector<int64_t> ids = PhoneIds(model == "piper");
   Frames latents;
   if (decoder_only) latents = Noise();
   Run run{load_ms, kNotMeasured, kNotMeasured, 0, 0};
   std::vector<float> pcm;
-  bool completed = true;
 
   const auto start = Clock::now();
   if (!decoder_only) {
-    completed = backend.RunAcoustic(ids, kFrames, &latents);
+    if (!backend.RunAcoustic(ids, kFrames, &latents)) return std::nullopt;
     run.acoustic_ms = MsSince(start);
   }
   Istft istft(kFft, kHop);
   bool spectrum = false;
-  for (int begin = 0; completed && begin < latents.count; begin += kChunk) {
+  for (int begin = 0; begin < latents.count; begin += kChunk) {
     Frames chunk;
-    completed = backend.RunDecoder(latents, begin, std::min(begin + kChunk, latents.count), &chunk);
+    if (!backend.RunDecoder(latents, begin, std::min(begin + kChunk, latents.count), &chunk)) return std::nullopt;
     spectrum = chunk.channels > 1;
     if (spectrum) {
       istft.Push(chunk, &pcm);
@@ -149,15 +158,46 @@ Run Synthesize(Backend& backend, const std::string& model, double load_ms) {
   if (spectrum) istft.Flush(&pcm);
   run.total_ms = MsSince(start);
 
-  if (!completed) throw std::runtime_error("cancelled");
   if (!IsValid(pcm)) throw std::runtime_error("invalid_output");
   run.audio_ms = 1000.0 * double(pcm.size()) / FindModel(model)->sample_rate;
   return run;
 }
 
-// Fills *runs as it goes, so that the number of completed rounds is known after an error.
-void Measure(const Arguments& arguments, std::vector<Run>* runs) {
-  if (arguments.mode == "cancel") throw std::runtime_error("cancel mode is not implemented yet");
+// Both Measure functions fill *results as they go, so that the number of completed rounds is known after an error.
+void MeasureCancel(const Arguments& arguments, Results* results) {
+  constexpr double kFirst = 0.05, kLast = 0.90;  // of the full duration
+  double load_ms = 0;
+  const auto backend = Load(arguments, &load_ms);
+  Synthesize(*backend, arguments.model, load_ms);  // warm-up
+  double full_ms = Synthesize(*backend, arguments.model, load_ms)->total_ms;
+
+  int too_late = 0;
+  for (int i = 0; i < arguments.repeat;) {
+    const double moment = kFirst + (kLast - kFirst) * i / std::max(arguments.repeat - 1, 1);
+    const auto start = Clock::now();
+    // If Synthesize throws, the destructor of the future waits for the thread.
+    auto canceller = std::async(std::launch::async, [&backend, at = start + Ms(moment * full_ms)] {
+      std::this_thread::sleep_until(at);
+      const auto now = Clock::now();
+      backend->Cancel();
+      return now;
+    });
+    const std::optional<Run> completed = Synthesize(*backend, arguments.model, load_ms);
+    const auto end = Clock::now();
+    const auto cancelled_at = canceller.get();
+    backend->ResetCancel();
+    if (!completed) {
+      results->cancel_ms.push_back(Ms(end - cancelled_at).count());
+      ++i;
+      continue;
+    }
+    // It ended before the cancellation, so it is no measurement. It shows that a full run is shorter than assumed.
+    if (++too_late > arguments.repeat) throw std::runtime_error("the runs end before they are cancelled");
+    full_ms = std::min(full_ms, completed->total_ms);
+  }
+}
+
+void Measure(const Arguments& arguments, Results* results) {
   double load_ms = 0;
   std::unique_ptr<Backend> backend;
   for (int i = 0; i < arguments.repeat; ++i) {
@@ -165,17 +205,27 @@ void Measure(const Arguments& arguments, std::vector<Run>* runs) {
       backend.reset();  // first, so that two models are never in memory at once
       backend = Load(arguments, &load_ms);
     }
-    const Run run = Synthesize(*backend, arguments.model, load_ms);
-    if (arguments.mode == "stress" || i > 0) runs->push_back(run);
+    const Run run = Synthesize(*backend, arguments.model, load_ms).value();
+    if (arguments.mode == "stress" || i > 0) results->runs.push_back(run);
   }
+}
+
+double Median(std::vector<double> values) {
+  std::sort(values.begin(), values.end());
+  return (values[(values.size() - 1) / 2] + values[values.size() / 2]) / 2;
 }
 
 template <typename Value>
 double Median(const std::vector<Run>& runs, Value value) {
   std::vector<double> values;
   for (const Run& run : runs) values.push_back(value(run));
+  return Median(std::move(values));
+}
+
+// The smallest value that at least 95% of the values do not exceed.
+double Percentile95(std::vector<double> values) {
   std::sort(values.begin(), values.end());
-  return (values[(values.size() - 1) / 2] + values[values.size() / 2]) / 2;
+  return values[(values.size() * 95 + 99) / 100 - 1];
 }
 
 double PeakRssMb() {
@@ -202,11 +252,14 @@ std::string Number(double value) {
   return text;
 }
 
-void Print(const Arguments& arguments, const std::string& error, const std::vector<Run>& runs) {
+void Print(const Arguments& arguments, const std::string& error, const Results& results) {
+  const std::vector<Run>& runs = results.runs;
+  const std::vector<double>& cancel_ms = results.cancel_ms;
   // After an error there are no numbers, so that nobody takes a broken run for a fast one.
   const bool ok = error.empty();
+  const bool speed = ok && !runs.empty(), cancel = ok && !cancel_ms.empty();
   const auto median = [&](double Run::*field) {
-    return Number(ok ? Median(runs, [&](const Run& run) { return run.*field; }) : kNotMeasured);
+    return Number(speed ? Median(runs, [&](const Run& run) { return run.*field; }) : kNotMeasured);
   };
   std::string json = "{\"backend\":" + Quoted(arguments.backend);
   const auto add = [&](const char* key, const std::string& value) { json += ",\"" + std::string(key) + "\":" + value; };
@@ -221,14 +274,14 @@ void Print(const Arguments& arguments, const std::string& error, const std::vect
   add("first_audio_ms", median(&Run::first_audio_ms));
   add("total_ms", median(&Run::total_ms));
   add("audio_ms", median(&Run::audio_ms));
-  add("rtf", Number(ok ? Median(runs, [](const Run& run) { return run.Rtf(); }) : kNotMeasured));
-  add("rtf_first", Number(ok ? runs.front().Rtf() : kNotMeasured));
-  add("rtf_last", Number(ok ? runs.back().Rtf() : kNotMeasured));
+  add("rtf", Number(speed ? Median(runs, [](const Run& run) { return run.Rtf(); }) : kNotMeasured));
+  add("rtf_first", Number(speed ? runs.front().Rtf() : kNotMeasured));
+  add("rtf_last", Number(speed ? runs.back().Rtf() : kNotMeasured));
   add("peak_rss_mb", Number(ok ? PeakRssMb() : kNotMeasured));
-  add("cancel_p50_ms", "null");
-  add("cancel_p95_ms", "null");
-  add("cancel_max_ms", "null");
-  add("runs", std::to_string(runs.size()));
+  add("cancel_p50_ms", Number(cancel ? Median(cancel_ms) : kNotMeasured));
+  add("cancel_p95_ms", Number(cancel ? Percentile95(cancel_ms) : kNotMeasured));
+  add("cancel_max_ms", Number(cancel ? *std::max_element(cancel_ms.begin(), cancel_ms.end()) : kNotMeasured));
+  add("runs", std::to_string(runs.size() + cancel_ms.size()));  // a mode fills only one of them
   std::printf("%s}\n", json.c_str());
 }
 
@@ -240,13 +293,13 @@ int main(int argc, char** argv) {
     std::fputs(kUsage, stderr);
     return 2;
   }
-  std::vector<Run> runs;
+  Results results;
   std::string error;
   try {
-    Measure(arguments, &runs);
+    arguments.mode == "cancel" ? MeasureCancel(arguments, &results) : Measure(arguments, &results);
   } catch (const std::exception& e) {
     error = *e.what() ? e.what() : "unknown error";
   }
-  Print(arguments, error, runs);
+  Print(arguments, error, results);
   return error.empty() ? 0 : 1;
 }
