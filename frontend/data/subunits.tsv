@@ -1,0 +1,6 @@
+# What the two digits after the comma are called: "1,75 TL" is "bir lira yetmiş beş kuruş".
+# Columns: symbol from units.tsv, spoken.
+TL	kuruş
+₺	kuruş
+$	sent
+€	sent

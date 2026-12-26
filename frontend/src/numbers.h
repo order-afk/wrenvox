@@ -21,13 +21,17 @@ std::string SpellDigits(std::string_view digits);
 // "14" -> "on dört". Everything except 0-9 is skipped.
 std::string Fraction(std::string_view digits);
 
-// Attaches the suffix as it was written, in lowercase. Only "dört" changes: its t becomes d before a vowel.
+// Attaches the suffix as it was written, in lowercase, with two exceptions:
+//   - The t of "dört" becomes d before a vowel.
+//   - A d or c at the start of the suffix becomes t or ç after a voiceless consonant: "3'de" is read "üçte".
 std::string AttachSuffix(std::string_view words, std::string_view suffix);
 
 // Attaches a suffix that was written for an abbreviation to the word it stands for: "TL'ye" -> "liraya".
 //   - a/e, and ı/i/u/ü, follow the vowel before them. -ki and -ken never change.
-//   - A d or t at the start of the suffix agrees with the last sound of the word.
-//   - A y or n in front of a vowel is dropped after a consonant.
+//   - A d, t, c or ç at the start of the suffix agrees with the last sound of the word.
+//   - After a consonant, the buffer letter is dropped: y in front of any letter, n in front of a vowel, and the s of the
+//     possessive -sI. The s of -sIz (without) stays.
+//   - After a vowel, a missing buffer letter is added: y before a suffix that is one vowel, n before -In.
 // `force_front` is for words such as "saat" that take front vowels although their last vowel is a back one.
 std::string AttachHarmonized(std::string_view word, std::string_view suffix, bool force_front);
 

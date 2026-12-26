@@ -144,7 +144,18 @@ TEST_CASE("nothing else softens") {
 TEST_CASE("a suffix is attached as it was written") {
   CHECK(AttachSuffix("yirmi", "si") == "yirmisi");
   CHECK(AttachSuffix("yirmi üç", "te") == "yirmi üçte");
-  CHECK(AttachSuffix("üç", "de") == "üçde");  // a typing mistake stays: the reader hears what is on the screen
+  CHECK(AttachSuffix("altı", "da") == "altıda");
+  CHECK(AttachSuffix("bir", "de") == "birde");
+  CHECK(AttachSuffix("yüz", "ce") == "yüzce");
+}
+
+TEST_CASE("d and c at the start of a suffix become t and ç after a voiceless consonant") {
+  CHECK(AttachSuffix("üç", "de") == "üçte");
+  CHECK(AttachSuffix("yirmi beş", "den") == "yirmi beşten");
+  CHECK(AttachSuffix("dört", "de") == "dörtte");
+  CHECK(AttachSuffix("kırk", "DA") == "kırkta");
+  CHECK(AttachSuffix("altmış", "ca") == "altmışça");
+  CHECK(AttachSuffix("üç", "lerde") == "üçlerde");  // only at the start
 }
 
 TEST_CASE("a suffix is lowercased and cleaned") {
@@ -205,6 +216,61 @@ TEST_CASE("d and t agree with the last sound of the word") {
   CHECK(AttachHarmonized("lira", "lıktan", false) == "liralıktan");  // only at the start of the suffix
 }
 
+TEST_CASE("c and ç agree with the last sound of the word") {
+  CHECK(AttachHarmonized("saat", "ce", true) == "saatçe");
+  CHECK(AttachHarmonized("saat", "ci", true) == "saatçi");
+  CHECK(AttachHarmonized("kilovat", "ca", false) == "kilovatça");
+  CHECK(AttachHarmonized("kilogram", "çe", false) == "kilogramca");
+  CHECK(AttachHarmonized("lira", "ça", false) == "liraca");
+}
+
+TEST_CASE("the s of the possessive is dropped after a consonant") {
+  CHECK(AttachHarmonized("kilogram", "si", false) == "kilogramı");
+  CHECK(AttachHarmonized("kilogram", "sine", false) == "kilogramına");
+  CHECK(AttachHarmonized("kilogram", "sini", false) == "kilogramını");
+  CHECK(AttachHarmonized("kilogram", "sinde", false) == "kilogramında");
+  CHECK(AttachHarmonized("kilogram", "sinden", false) == "kilogramından");
+  CHECK(AttachHarmonized("kilogram", "sinin", false) == "kilogramının");
+  CHECK(AttachHarmonized("kilogram", "siyle", false) == "kilogramıyla");
+  CHECK(AttachHarmonized("kilogram", "sidir", false) == "kilogramıdır");
+  CHECK(AttachHarmonized("saat", "si", true) == "saati");
+  CHECK(AttachHarmonized("saat", "sinde", true) == "saatinde");
+  CHECK(AttachHarmonized("dolar", "sı", false) == "doları");
+  CHECK(AttachHarmonized("alkol", "sü", true) == "alkolü");
+  CHECK(AttachHarmonized("lira", "si", false) == "lirası");
+}
+
+TEST_CASE("other suffixes keep their s after a consonant") {
+  CHECK(AttachHarmonized("kilogram", "siz", false) == "kilogramsız");
+  CHECK(AttachHarmonized("saat", "sız", true) == "saatsiz");
+  CHECK(AttachHarmonized("kuruş", "suz", false) == "kuruşsuz");
+  CHECK(AttachHarmonized("gün", "süz", false) == "günsüz");
+  CHECK(AttachHarmonized("kilogram", "sizlik", false) == "kilogramsızlık");
+  CHECK(AttachHarmonized("kilogram", "sin", false) == "kilogramsın");
+  CHECK(AttachHarmonized("kilogram", "siniz", false) == "kilogramsınız");
+  CHECK(AttachHarmonized("kilogram", "sa", false) == "kilogramsa");
+}
+
+TEST_CASE("y is dropped between two consonants") {
+  CHECK(AttachHarmonized("kilogram", "yla", false) == "kilogramla");
+  CHECK(AttachHarmonized("kilogram", "yle", false) == "kilogramla");
+  CHECK(AttachHarmonized("saat", "yla", true) == "saatle");
+  CHECK(AttachHarmonized("saat", "ydi", true) == "saatti");
+  CHECK(AttachHarmonized("metre", "yla", false) == "metreyle");
+}
+
+TEST_CASE("y or n joins a word that ends in a vowel to a suffix that is a vowel or -In") {
+  CHECK(AttachHarmonized("lira", "i", false) == "lirayı");
+  CHECK(AttachHarmonized("metre", "e", false) == "metreye");
+  CHECK(AttachHarmonized("kilo", "a", false) == "kiloya");
+  CHECK(AttachHarmonized("ölçü", "ı", false) == "ölçüyü");
+  CHECK(AttachHarmonized("metre", "in", false) == "metrenin");
+  CHECK(AttachHarmonized("lira", "in", false) == "liranın");
+  CHECK(AttachHarmonized("kilo", "un", false) == "kilonun");
+  CHECK(AttachHarmonized("lira", "inki", false) == "liranınki");
+  CHECK(AttachHarmonized("kilogram", "in", false) == "kilogramın");
+}
+
 TEST_CASE("y and n are dropped between a consonant and a vowel") {
   CHECK(AttachHarmonized("kilogram", "ye", false) == "kilograma");
   CHECK(AttachHarmonized("kilogram", "yi", false) == "kilogramı");
@@ -250,7 +316,7 @@ TEST_CASE("random bytes do not crash") {
     std::string word(random() % 12, '\0'), suffix(random() % 12, '\0');
     for (char& byte : word) byte = char(random() & 0xFF);
     for (char& byte : suffix) byte = char(random() & 0xFF);
-    CHECK(AttachSuffix(word, suffix) == word + LowerTr(suffix));
+    CHECK(AttachSuffix(word, suffix).compare(0, word.size(), word) == 0);
     CHECK(AttachHarmonized(word, suffix, i % 2 == 0).compare(0, word.size(), word) == 0);
     SpellDigits(word);
     Fraction(word);

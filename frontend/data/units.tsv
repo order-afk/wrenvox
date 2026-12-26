@@ -1,0 +1,21 @@
+# Units and currencies. Columns: symbol, spoken, front_suffix.
+# front_suffix is y if the spoken word takes front vowels although its last vowel is a back one: "saatte".
+m	metre	n
+km	kilometre	n
+cm	santimetre	n
+mm	milimetre	n
+kg	kilogram	n
+g	gram	n
+L	litre	n
+ml	mililitre	n
+sa	saat	y
+dk	dakika	n
+sn	saniye	n
+TL	lira	n
+₺	lira	n
+$	dolar	n
+€	avro	n
+GB	gigabayt	n
+MB	megabayt	n
+kW	kilovat	n
+°C	derece	n
