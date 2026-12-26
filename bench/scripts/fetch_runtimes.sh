@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Downloads the runtimes and the two header-only libraries, and verifies their SHA-256.
+# Downloads ONNX Runtime and the two header-only libraries, and verifies their SHA-256.
 # Usage: bench/scripts/fetch_runtimes.sh [OUT_DIR]   (default: bench/third_party/runtimes)
 # A package that is already there with the pinned checksum is not downloaded again.
 set -euo pipefail
@@ -39,14 +39,6 @@ fetch onnxruntime-android "$ort/onnxruntime-android-1.28.2.zip" \
 fetch onnxruntime-host "$ort/onnxruntime-linux-x64-glibc2_17-Release-1.28.2.zip" \
   c4f8994d56191d9d2c92a961b39fe790459f2c5d155f912b239506ea31359534 \
   onnxruntime-linux-x64-glibc2_17-Release-1.28.2
-
-ncnn=https://github.com/Tencent/ncnn/releases/download/20261020
-fetch ncnn-android "$ncnn/ncnn-20261020-android.zip" \
-  62a9edb493ceb42a5c9cbf2d3a79b3f44bff06c625134ffb64d183dcc42c25fc \
-  ncnn-20261020-android
-fetch ncnn-host "$ncnn/ncnn-20261020-ubuntu-2204-shared.zip" \
-  d3152bf1bc0003b41f7cc8f50636df4fa28c87e63afaa21122e5f4bf759f50ca \
-  ncnn-20261020-ubuntu-2204-shared
 
 # pocketfft has no releases: this is a commit of its "cpp" branch.
 fetch pocketfft \

@@ -1,4 +1,4 @@
-// wvbench: measures one model on one runtime and prints the result as one JSON line.
+// wvbench: measures one model and prints the result as one JSON line.
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -18,7 +18,7 @@
 namespace {
 
 constexpr char kUsage[] =
-    "usage: wvbench --backend ort|ncnn --model wv_s|wv_m|wv_l|piper|piper_b --threads N\n"
+    "usage: wvbench --backend ort --model wv_s|wv_m|wv_l|piper|piper_b --threads N\n"
     "               --mode speed|stress|cancel --repeat N --dir PATH\n"
     "  speed   loads once and synthesizes N times. The first time is a warm-up and is not counted.\n"
     "  stress  loads and synthesizes N times.\n"

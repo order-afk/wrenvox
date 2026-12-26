@@ -7,14 +7,13 @@ import math
 import tarfile
 from pathlib import Path
 
-import ncnn
 import numpy as np
 import onnx
 import onnxruntime
 import pytest
 from onnx import TensorProto, helper
 
-from prepare import fetch, fetch_piper, split_piper, to_ncnn
+from prepare import fetch, fetch_piper, split_piper
 from skeleton import build_skeleton
 
 HOP = 256
@@ -22,15 +21,6 @@ HOP = 256
 # "iki yüz metre sonra." in Piper's phone ids: ^ (1) first, $ (2) last, _ (0) after every phone.
 SENTENCE = [21, 23, 21, 3, 22, 37, 38, 3, 25, 18, 32, 92, 18, 3, 31, 27, 26, 92, 14, 10]
 PIPER_IDS = [1, 0] + [i for phone in SENTENCE for i in (phone, 0)] + [2]
-
-# The two lengths each model is converted with. The tests run it with a third one.
-NCNN_SHAPES = {
-    "piper_b": ("[1,192,24]f32", "[1,192,48]f32"),
-    "wv_m_enc": ("[1,110]i64", "[1,60]i64"),
-    "wv_m_frame": ("[1,192,200]f32", "[1,192,90]f32"),
-    "wv_m_dec": ("[1,192,24]f32", "[1,192,48]f32"),
-}
-
 
 @pytest.fixture(scope="session")
 def piper():
@@ -91,37 +81,6 @@ def run_chunked(directory, chunk, overlap):
     return [np.concatenate(pcm)]
 
 
-def model_input(directory, name):
-    rng = np.random.default_rng(1)
-    if name == "piper_b":
-        return latents(directory)
-    if name.endswith("_enc"):
-        return rng.integers(0, 96, (1, 37), np.int64)
-    return rng.standard_normal((1, 192, 31), np.float32)
-
-
-def run_ort(directory, name):
-    return ort_run(directory / f"{name}.onnx", model_input(directory, name))
-
-
-def run_ncnn(directory, name):
-    param = to_ncnn(directory / f"{name}.onnx", *NCNN_SHAPES[name])
-    net = ncnn.Net()
-    assert net.load_param(str(param)) == 0
-    assert net.load_model(str(param.with_suffix(".bin"))) == 0
-    x = model_input(directory, name)[0]  # ncnn has no batch axis
-    if x.dtype == np.int64:
-        x = x.astype(np.int32)  # ncnn's Embed layer reads 32-bit ids
-    extractor = net.create_extractor()
-    assert extractor.input(net.input_names()[0], ncnn.Mat(x)) == 0
-    outputs = []
-    for name in net.output_names():
-        status, mat = extractor.extract(name)
-        assert status == 0
-        outputs.append(np.array(mat))
-    return outputs
-
-
 def test_parameter_counts(tmp_path):
     n = {s: build_skeleton(s, tmp_path) / 1e6 for s in "sml"}
     assert n["s"] == pytest.approx(2.2, abs=0.2)
@@ -175,23 +134,6 @@ def test_two_decoder_inputs_are_rejected(tmp_path):
 def test_12_frame_overlap_leaves_no_seam(piper, tmp_path):
     split_piper(piper, tmp_path)
     assert snr(run_chunked(tmp_path, chunk=24, overlap=12), run_split(tmp_path)) > 100
-
-
-def test_ncnn_gives_the_same_result(piper, tmp_path):
-    split_piper(piper, tmp_path)
-    build_skeleton("m", tmp_path)
-    for name in ("piper_b", "wv_m_enc", "wv_m_frame", "wv_m_dec"):
-        assert snr(run_ncnn(tmp_path, name), run_ort(tmp_path, name)) > 50
-
-
-def test_layer_missing_in_ncnn_is_an_error(tmp_path):
-    x, y = (helper.make_tensor_value_info(n, TensorProto.FLOAT, [1, 4, 4]) for n in "xy")
-    graph = helper.make_graph([helper.make_node("Hardmax", ["x"], ["y"], "n")], "g", [x], [y])
-    opsets = [helper.make_opsetid("", 18)]
-    onnx.save(helper.make_model(graph, opset_imports=opsets, ir_version=9), tmp_path / "bad.onnx")
-    with pytest.raises(RuntimeError, match="bad.onnx"):
-        to_ncnn(tmp_path / "bad.onnx", "[1,4,4]f32", "[1,4,4]f32")
-    assert not (tmp_path / "bad.ncnn.param").exists()
 
 
 def test_download_with_a_wrong_checksum_is_rejected(tmp_path):

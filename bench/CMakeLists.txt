@@ -17,23 +17,17 @@ if(NOT EXISTS ${RUNTIMES}/doctest/doctest.h)  # the last package that the script
   message(FATAL_ERROR "The runtimes are missing. Run bench/scripts/fetch_runtimes.sh first.")
 endif()
 
-if(ANDROID)
-  set(ncnn_DIR ${RUNTIMES}/ncnn-android/${ANDROID_ABI}/lib/cmake/ncnn)
-else()
-  set(ncnn_DIR ${RUNTIMES}/ncnn-host/lib/cmake/ncnn)
+if(NOT ANDROID)
   set(CMAKE_BUILD_RPATH ${RUNTIMES}/onnxruntime-host/lib)
 endif()
 find_package(Threads REQUIRED)
-find_package(ncnn REQUIRED CONFIG)
-# The Android package asks its users for -fno-exceptions, which its headers do not need and the ONNX Runtime ones do.
-set_target_properties(ncnn PROPERTIES INTERFACE_COMPILE_OPTIONS "")
 
-add_library(bench STATIC src/backend_ort.cpp src/backend_ncnn.cpp src/istft.cpp)
+add_library(bench STATIC src/backend_ort.cpp src/istft.cpp)
 target_include_directories(bench PUBLIC src)
 # The Android package of ONNX Runtime 1.28.2 has the headers of 1.26, so both builds use those of the host package.
 # Nothing links to ONNX Runtime: backend_ort.cpp opens the library only when it is used.
 target_include_directories(bench SYSTEM PRIVATE ${RUNTIMES}/onnxruntime-host/include ${RUNTIMES}/pocketfft)
-target_link_libraries(bench PRIVATE ncnn ${CMAKE_DL_LIBS})
+target_link_libraries(bench PRIVATE ${CMAKE_DL_LIBS})
 
 add_executable(wvbench src/main.cpp)
 target_link_libraries(wvbench PRIVATE bench Threads::Threads)

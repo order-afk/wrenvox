@@ -1,4 +1,4 @@
-// The interface that both runtimes implement. Phase 0 measures them and the loser is deleted.
+// The thin interface to the runtime. Only its implementation knows which runtime that is.
 #pragma once
 
 #include <algorithm>
@@ -56,11 +56,9 @@ class Backend {
 };
 
 std::unique_ptr<Backend> MakeOrtBackend();
-std::unique_ptr<Backend> MakeNcnnBackend();
 
 inline std::unique_ptr<Backend> MakeBackend(std::string_view name) {
   if (name == "ort") return MakeOrtBackend();
-  if (name == "ncnn") return MakeNcnnBackend();
   return nullptr;
 }
 
