@@ -58,11 +58,11 @@
 **Interfaces:**
 - Produces: `docs/measurements/t8-device.txt`, one `key=value` per line. Keys: `abilist`, `abilist64`, `sdk`, `model`, `memtotal_kb`, `big_cores` (comma-separated CPU numbers)
 
-- [ ] **Step 1:** Create the repo files and extend `README.md` with a short description, the project status and links to the spec and plans. `CLAUDE.md` contains the spec and plan paths, the Global Constraints above and the rule "one session, one task". `.gitignore`: `bench/out/`, `bench/third_party/runtimes/`, `*.onnx`, `*.bin`, `*.param`.
-- [ ] **Step 2:** Write `scripts/t8_device.sh`. Without arguments it collects the information through `adb`. With `--check FILE` it verifies that all six keys are filled in (`abilist64` may be empty). Big cores are the CPUs with the highest value in `/sys/devices/system/cpu/cpu*/cpufreq/cpuinfo_max_freq`.
-- [ ] **Step 3:** Run `--check` on a file with a missing key. Expected: exit code 1 and the name of the missing key.
-- [ ] **Step 4 (needs the tablet):** Ask the project owner to connect the T8 with USB debugging enabled, run the script and verify with `--check`. Expected: exit code 0.
-- [ ] **Step 5:** `git commit -m "add repo skeleton and T8 device record"`
+- [x] **Step 1:** Create the repo files and extend `README.md` with a short description, the project status and links to the spec and plans. `CLAUDE.md` contains the spec and plan paths, the Global Constraints above and the rule "one session, one task". `.gitignore`: `bench/out/`, `bench/third_party/runtimes/`, `*.onnx`, `*.bin`, `*.param`.
+- [x] **Step 2:** Write `scripts/t8_device.sh`. Without arguments it collects the information through `adb`. With `--check FILE` it verifies that all six keys are filled in (`abilist64` may be empty). Big cores are the CPUs with the highest value in `/sys/devices/system/cpu/cpu*/cpufreq/cpuinfo_max_freq`.
+- [x] **Step 3:** Run `--check` on a file with a missing key. Expected: exit code 1 and the name of the missing key.
+- [x] **Step 4 (needs the tablet):** Ask the project owner to connect the T8 with USB debugging enabled, run the script and verify with `--check`. Expected: exit code 0.
+- [x] **Step 5:** `git commit -m "add repo skeleton and T8 device record"`
 
 ### Task 2: Try the prebuilt sherpa-onnx APK (needs the tablet)
 
@@ -101,7 +101,7 @@ Skeleton definition (untrained weights, fixed seed 0):
 
 Block: kernel-7 depthwise convolution → 1×1 (D→3D) → ReLU → 1×1 (3D→D) → residual add. The `dec` output is the real and imaginary parts of 513 frequency bins. `n_fft=1024`, `hop=256`.
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 ```python
 def test_parameter_counts(tmp_path):
@@ -124,10 +124,10 @@ def test_ncnn_gives_the_same_result(piper, tmp_path):
         assert snr(run_ncnn(tmp_path, name), run_ort(tmp_path, name)) > 50
 ```
 
-- [ ] **Step 2:** Run `pytest bench/models -v`. Expected: FAIL, module missing.
-- [ ] **Step 3:** Write `skeleton.py` and `prepare.py`. Do not hard-code the cut point by name: it is the only input that enters the `/dec/` nodes from outside and is neither a weight nor a constant. Raise an error if there is more than one. Convert to ncnn with variable length using `pnnx model.onnx inputshape=… inputshape2=…`.
-- [ ] **Step 4:** Run the tests. Expected: PASS.
-- [ ] **Step 5:** `git commit -m "add benchmark models: Piper split and skeletons"`
+- [x] **Step 2:** Run `pytest bench/models -v`. Expected: FAIL, module missing.
+- [x] **Step 3:** Write `skeleton.py` and `prepare.py`. Do not hard-code the cut point by name: it is the only input that enters the `/dec/` nodes from outside and is neither a weight nor a constant. Raise an error if there is more than one. Convert to ncnn with variable length using `pnnx model.onnx inputshape=… inputshape2=…`.
+- [x] **Step 4:** Run the tests. Expected: PASS.
+- [x] **Step 5:** `git commit -m "add benchmark models: Piper split and skeletons"`
 
 `piper_a` is not converted to ncnn. If ONNX Runtime is not chosen, the temporary voice for Phase 2 is handled separately (Task 7).
 

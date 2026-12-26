@@ -1,0 +1,7 @@
+bench/out/
+bench/third_party/runtimes/
+*.onnx
+*.bin
+*.param
+*.apk
+__pycache__/

@@ -1,0 +1,10 @@
+# Tools that build and check the benchmark models. They run on the host, not on the device.
+# PyPI has no ONNX Runtime 1.28.2, the version used on the device; 1.28.0 is the closest one.
+ncnn==1.0.20261020
+numpy
+onnx==1.24.0
+onnxruntime==1.28.0
+onnxscript==0.7.2
+pnnx==20261020
+pytest==9.2.0
+torch==2.16.0
