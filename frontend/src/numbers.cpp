@@ -51,6 +51,41 @@ std::u32string LowerChars(std::string_view utf8) {
   return out;
 }
 
+// The consonant of a d/t or c/ç pair that fits behind `last`. Every other character stays as it is.
+char32_t Assimilate(char32_t last, char32_t cp) {
+  const bool voiceless = IsVoiceless(last);
+  if (cp == U'd' || cp == U't') return voiceless ? U't' : U'd';
+  if (cp == U'c' || cp == U'ç') return voiceless ? U'ç' : U'c';
+  return cp;
+}
+
+bool IsNarrowVowel(char32_t cp) { return Contains(U"ıiuü", cp); }
+
+// True for the possessive -sI and what can follow it: -sInA, -sIndA, -sIylA, -sIdIr. False for -sIz (without) and for
+// -sIn and -sInIz (you are), which keep their s after a consonant.
+bool IsPossessive(std::u32string_view suffix) {
+  if (suffix.size() < 2 || suffix[0] != U's' || !IsNarrowVowel(suffix[1])) return false;
+  const std::u32string_view rest = suffix.substr(2);
+  if (rest.empty() || rest[0] == U'y' || rest[0] == U'd') return true;
+  return rest[0] == U'n' && rest.size() > 1 && (IsVowel(rest[1]) || Contains(U"dc", rest[1])) &&
+         !(rest.size() > 2 && rest[2] == U'z');
+}
+
+// Drops the buffer letter that the word does not need, or adds the one that is missing.
+void FixBuffer(char32_t last, std::u32string* suffix) {
+  const std::u32string_view s = *suffix;
+  if (IsConsonant(last)) {
+    const bool drop = s.size() > 1 && ((s[0] == U'y' && IsLetter(s[1])) || (s[0] == U'n' && IsVowel(s[1])));
+    if (drop || IsPossessive(s)) suffix->erase(0, 1);
+  } else if (IsVowel(last) && IsVowel(s[0])) {
+    if (s.size() == 1) {
+      suffix->insert(0, 1, U'y');
+    } else if (IsNarrowVowel(s[0]) && s[1] == U'n' && (s.size() == 2 || s[2] == U'k')) {  // -In, -Inki
+      suffix->insert(0, 1, U'n');
+    }
+  }
+}
+
 // Returns the suffix in the form that fits the word. The rules are described at AttachHarmonized.
 std::string Harmonize(std::string_view word, std::string_view suffix, bool force_front) {
   const std::u32string stem = LowerChars(word);
@@ -59,11 +94,8 @@ std::string Harmonize(std::string_view word, std::string_view suffix, bool force
 
   if (!stem.empty()) {
     const char32_t last = stem.back();
-    if (IsConsonant(last) && out.size() > 1 && (out[0] == U'y' || out[0] == U'n') && IsVowel(out[1])) {
-      out.erase(0, 1);
-    } else if (IsLetter(last) && (out[0] == U'd' || out[0] == U't')) {
-      out[0] = IsVoiceless(last) ? U't' : U'd';
-    }
+    FixBuffer(last, &out);
+    if (IsLetter(last)) out[0] = Assimilate(last, out[0]);
   }
 
   // The vowel that the next one follows. Without one, the suffix keeps the vowel it was written with.
@@ -78,7 +110,7 @@ std::string Harmonize(std::string_view word, std::string_view suffix, bool force
     if (has_vowel && !invariant) {
       if (cp == U'a' || cp == U'e') {
         cp = front ? U'e' : U'a';
-      } else if (Contains(U"ıiuü", cp)) {
+      } else if (IsNarrowVowel(cp)) {
         cp = front ? (rounded ? U'ü' : U'i') : (rounded ? U'u' : U'ı');
       }
     }
@@ -141,9 +173,12 @@ std::string Fraction(std::string_view digits) {
 std::string AttachSuffix(std::string_view words, std::string_view suffix) {
   constexpr std::string_view kFour = "dört";
   std::string out(words);
-  const std::u32string lower = LowerChars(suffix);
+  std::u32string lower = LowerChars(suffix);
+  if (lower.empty()) return out;
   const bool ends_in_four = words.size() >= kFour.size() && words.substr(words.size() - kFour.size()) == kFour;
-  if (ends_in_four && !lower.empty() && IsVowel(lower[0])) out.back() = 'd';
+  if (ends_in_four && IsVowel(lower[0])) out.back() = 'd';
+  const std::u32string stem = LowerChars(words);
+  if (!stem.empty() && IsVoiceless(stem.back())) lower[0] = Assimilate(stem.back(), lower[0]);
   return out + Encode(lower.data(), lower.size());
 }
 
