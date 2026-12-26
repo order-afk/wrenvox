@@ -66,6 +66,11 @@ jobs:
         run: |
           bench/scripts/build_android.sh armeabi-v7a
           file bench/out/armeabi-v7a/wvbench | grep -q 'ELF 32-bit LSB.*ARM'
+      # The tests use the doctest that "Download the runtimes" fetched.
+      - name: Build the text frontend
+        run: cmake -S frontend -B build && cmake --build build --parallel
+      - name: Test the text frontend
+        run: ctest --test-dir build --output-on-failure
 
   dependency-review:
     name: Dependency review
