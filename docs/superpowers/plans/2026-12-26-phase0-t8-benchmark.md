@@ -161,16 +161,16 @@ class Istft { public: Istft(int n_fft, int hop); void Push(const Frames& spec, s
 - `wvbench --backend ort|ncnn --model wv_s|wv_m|wv_l|piper|piper_b --threads N --mode speed|stress|cancel --repeat N --dir PATH`
 - Each run prints a single JSON line: `backend, model, threads, abi, mode, ok, error, load_ms, acoustic_ms, first_audio_ms, total_ms, audio_ms, rtf, rtf_first, rtf_last, peak_rss_mb, cancel_p50_ms, cancel_p95_ms, cancel_max_ms, runs`
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
   - `istft`: the forward transform of a 440 Hz sine is inverted; SNR > 60 dB away from the edges.
   - `istft`: the same frames pushed at once and in chunks of 24 give bit-identical output.
   - `backend`: both implementations agree above 50 dB for `wv_s` on the same input.
   - `MakeBackend("nope") == nullptr`; `Load` with a missing directory returns `false` and fills `error`.
   - For a model that produces NaN, or output with RMS below 1e-6, `wvbench` prints `ok:false`, `error:"invalid_output"`.
-- [ ] **Step 2:** `cmake -S bench -B bench/out/host && cmake --build bench/out/host && ctest --test-dir bench/out/host`. Expected: build error.
-- [ ] **Step 3:** Implement. Constants: 110 phones, 690 frames (about 8 seconds), chunks of 24 frames, overlap 12 for `piper` and half of the `dec` receptive field for the skeletons (S 21, M and L 27 frames). `first_audio_ms` is the acoustic part plus the first chunk. Peak memory is `VmHWM` from `/proc/self/status`. In `speed` mode the first repeat is a warm-up and is not counted.
-- [ ] **Step 4:** Run the tests. Expected: PASS.
-- [ ] **Step 5:** `git commit -m "add wvbench: shared interface, ORT, ncnn and iSTFT"`
+- [x] **Step 2:** `cmake -S bench -B bench/out/host && cmake --build bench/out/host && ctest --test-dir bench/out/host`. Expected: build error.
+- [x] **Step 3:** Implement. Constants: 110 phones, 690 frames (about 8 seconds), chunks of 24 frames, overlap 12 for `piper` and half of the `dec` receptive field for the skeletons (S 21, M and L 27 frames). `first_audio_ms` is the acoustic part plus the first chunk. Peak memory is `VmHWM` from `/proc/self/status`. In `speed` mode the first repeat is a warm-up and is not counted.
+- [x] **Step 4:** Run the tests. Expected: PASS.
+- [x] **Step 5:** `git commit -m "add wvbench: shared interface, ORT, ncnn and iSTFT"`
 
 ### Task 5: Cancellation measurement
 
