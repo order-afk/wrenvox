@@ -1,3 +1,4 @@
+/build/
 bench/out/
 bench/third_party/runtimes/
 *.onnx

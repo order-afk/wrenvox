@@ -80,7 +80,7 @@ std::string ToIpa(const std::vector<Word>& words);  // stress mark ˈ goes right
 **Interfaces:**
 - Produces: `struct Char { char32_t cp; int begin; int end; };`, `std::vector<Char> Decode(std::string_view)`, `std::string Encode(const char32_t*, size_t)`, `char32_t LowerTr(char32_t)`, `char32_t UpperTr(char32_t)`, `std::string LowerTr(std::string_view)`
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 | Input | Expected |
 |---|---|
@@ -92,9 +92,9 @@ std::string ToIpa(const std::vector<Word>& words);  // stress mark ˈ goes right
 | U+00AD, U+200B-U+200D, U+FEFF | dropped |
 | `’` `‘` `ʼ` | `'` |
 
-- [ ] **Step 2:** `cmake -S frontend -B build && cmake --build build && ctest --test-dir build`. Expected: build error.
-- [ ] **Step 3:** Implement. Composition covers only `ç ş ğ ö ü İ â î û` and their uppercase forms, with a small table. Do not add ICU.
-- [ ] **Step 4:** Tests PASS. **Step 5:** `git commit -m "add text basics: UTF-8, composition, Turkish letters"`
+- [x] **Step 2:** `cmake -S frontend -B build && cmake --build build && ctest --test-dir build`. Expected: build error.
+- [x] **Step 3:** Implement. Composition covers only `ç ş ğ ö ü İ â î û` and their uppercase forms, with a small table. Do not add ICU.
+- [x] **Step 4:** Tests PASS. **Step 5:** `git commit -m "add text basics: UTF-8, composition, Turkish letters"`
 
 ### Task 2: Numbers and suffixes
 
