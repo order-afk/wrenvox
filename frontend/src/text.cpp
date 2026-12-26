@@ -27,6 +27,8 @@ constexpr Composition kCompositions[] = {
     {U'O', kDiaeresis, U'Ö'},  {U'u', kDiaeresis, U'ü'},  {U'U', kDiaeresis, U'Ü'},  {U'a', kCircumflex, U'â'},
     {U'A', kCircumflex, U'Â'}, {U'i', kCircumflex, U'î'}, {U'I', kCircumflex, U'Î'}, {U'u', kCircumflex, U'û'},
     {U'U', kCircumflex, U'Û'},
+    // Unicode lowercasing turns İ into i and a dot above. The i already has its dot.
+    {U'i', kDotAbove, U'i'},
 };
 
 // Returns 0 if the two do not form a letter of the table.

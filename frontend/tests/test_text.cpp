@@ -34,7 +34,7 @@ constexpr Composition kCompositions[] = {
     {U'c', 0x327, U'ç'}, {U'C', 0x327, U'Ç'}, {U's', 0x327, U'ş'}, {U'S', 0x327, U'Ş'}, {U'g', 0x306, U'ğ'},
     {U'G', 0x306, U'Ğ'}, {U'o', 0x308, U'ö'}, {U'O', 0x308, U'Ö'}, {U'u', 0x308, U'ü'}, {U'U', 0x308, U'Ü'},
     {U'I', 0x307, U'İ'}, {U'a', 0x302, U'â'}, {U'A', 0x302, U'Â'}, {U'i', 0x302, U'î'}, {U'I', 0x302, U'Î'},
-    {U'u', 0x302, U'û'}, {U'U', 0x302, U'Û'},
+    {U'u', 0x302, U'û'}, {U'U', 0x302, U'Û'}, {U'i', 0x307, U'i'},
 };
 
 }  // namespace
@@ -69,6 +69,7 @@ TEST_CASE("a string is lowercased with the Turkish rules") {
 
 TEST_CASE("lowercasing a string also cleans it like Decode") {
   CHECK(LowerTr("I\u0307S\u0327") == "iş");
+  CHECK(LowerTr("i\u0307stanbul") == "istanbul");  // what Unicode lowercasing makes of İstanbul
   CHECK(LowerTr("TBMM’NİN") == "tbmm'nin");
   CHECK(LowerTr("KA\u00ADLEM") == "kalem");
   CHECK(LowerTr("A\xFF" "B") == "ab");
