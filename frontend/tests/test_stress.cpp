@@ -203,10 +203,182 @@ TEST_CASE("a word that only ends like -ylA is not stressed before it") {
   });
 }
 
-TEST_CASE("-lA behind a consonant is not recognized in v1") {
+TEST_CASE("-lA behind a consonant stresses the syllable before it if lexicon.tsv has the word") {
   CheckWords({
-      {"trenle", "tɾenlˈe"},
+      {"trenle", "tɾˈenle"},
+      {"otobüsle", "otobˈysle"},
+      {"uçakla", "utʃˈakɫa"},
+      {"kontrolle", "kontɾˈolle"},
+      {"dikkatle", "dikkˈatle"},
+      // v1 does not know that these are nouns.
       {"okulla", "okuɫɫˈa"},
+      // These are verbs, although the word before -lA is in the table.
+      {"planla", "planɫˈa"},
+      {"işaretle", "iʃaːɾetlˈe"},
+      {"eşitle", "eʃitlˈe"},
+      // Another suffix follows, so this is the verb too.
+      {"planlar", "planɫˈaɾ"},
+      {"planladı", "planɫadˈɯ"},
+  });
+}
+
+TEST_CASE("-lArlA stresses the plural") {
+  CheckWords({
+      {"arabalarla", "aɾabaɫˈaɾɫa"},
+      {"trenlerle", "tɾenlˈeɾle"},
+      {"ilerle", "ileɾlˈe"},  // a verb
+      {"parla", "paɾɫˈa"},
+      {"terle", "teɾlˈe"},
+  });
+}
+
+TEST_CASE("-DI, -mIş, -sA, -DIr and -CA behind a word of lexicon.tsv are never stressed") {
+  CheckWords({
+      {"güzeldi", "ɟyzˈeldi"},
+      {"güzeldiniz", "ɟyzˈeldiniz"},
+      {"güzeldiler", "ɟyzˈeldileɾ"},
+      {"güzelmiş", "ɟyzˈelmiʃ"},
+      {"güzelse", "ɟyzˈelse"},
+      {"güzeldir", "ɟyzˈeldiɾ"},
+      {"güzelce", "ɟyzˈeldʒe"},
+      {"mümkünse", "mymcˈynse"},
+      {"mümkündür", "mymcˈyndyɾ"},
+      {"eşittir", "eʃˈittiɾ"},
+      {"normaldi", "noɾmˈaldi"},
+      // Verbs. Nothing tells them apart from the forms above but the word before the suffix.
+      {"düzeldi", "dyzeldˈi"},
+      {"geldi", "ɟeldˈi"},
+      {"yaptır", "japtˈɯɾ"},
+      // Other suffixes take the stress.
+      {"güzeller", "ɟyzellˈeɾ"},
+      {"güzelden", "ɟyzeldˈen"},
+      {"trendi", "tɾendˈi"},  // "trend" and -I
+      {"tarihçe", "taːɾihtʃˈe"},  // a noun
+  });
+}
+
+TEST_CASE("the copula behind a vowel stresses that vowel") {
+  CheckWords({
+      {"hastaymış", "hastˈajmɯʃ"},
+      {"hastaydı", "hastˈajdɯ"},
+      {"hastaysa", "hastˈajsa"},
+      {"kapalıysa", "kapaɫˈɯjsa"},
+      {"iyiydi", "ijˈijdi"},
+      {"evdeydiler", "evdˈejdileɾ"},
+      {"kolaydı", "koɫˈajdɯ"},
+      // Verbs whose stem ends in y. They have no vowel before the pattern.
+      {"saymış", "sajmˈɯʃ"},
+      {"giydi", "ɟijdˈi"},
+      {"duysa", "dujsˈa"},
+      {"kaydı", "kajdˈɯ"},
+      // -sAl makes adjectives.
+      {"deneysel", "denejsˈel"},
+      {"yüzeyseldir", "jyzejseldˈiɾ"},
+      {"günaydın", "ɟynajdˈɯn"},
+      // -yDI has no t.
+      {"gigabaytın", "ɟiɡabajtˈɯn"},
+      {"baytı", "bajtˈɯ"},
+  });
+}
+
+TEST_CASE("the endings for you, I am and we are never stressed") {
+  CheckWords({
+      {"varacaksınız", "vaɾadʒˈaksɯnɯz"},
+      {"geleceksiniz", "ɟeledʒˈecsiniz"},
+      {"öğretmensiniz", "øːɾetmˈensiniz"},
+      {"gelirsiniz", "ɟelˈiɾsiniz"},
+      {"gitmişsiniz", "ɟitmˈiʃsiniz"},
+      {"gelmeyeceksiniz", "ɟˈelmejedʒecsiniz"},
+      {"görüşürüz", "ɟøɾyʃˈyɾyz"},
+      {"gideriz", "ɟidˈeɾiz"},
+      {"iyiyim", "ijˈijim"},
+      {"kapalıyım", "kapaɫˈɯjɯm"},
+      {"iyiyiz", "ijˈijiz"},
+      {"gelmeyiz", "ɟelmˈejiz"},
+      {"gideceğiz", "ɟidedʒˈejiz"},
+  });
+}
+
+TEST_CASE("a word that only ends like one of these endings is stressed on the last syllable") {
+  CheckWords({
+      // The s belongs to the noun, and -InIz means "your".
+      {"dersiniz", "deɾsinˈiz"},
+      {"adresiniz", "adɾesinˈiz"},
+      {"şansınız", "ʃansɯnˈɯz"},
+      {"lisansınız", "lisansɯnˈɯz"},
+      {"faksınız", "faksɯnˈɯz"},
+      {"köyüm", "cøjˈym"},
+      {"giyim", "ɟijˈim"},
+      {"uyum", "ujˈum"},
+      {"olayım", "oɫajˈɯm"},
+      {"kalsiyum", "kaɫsijˈum"},
+      {"pürüz", "pyɾˈyz"},
+      {"tebarüz", "tebaɾˈyz"},
+      {"kerteriz", "ceɾteɾˈiz"},
+      {"temayüz", "temajˈyz"},
+      {"bahsiniz", "bahsinˈiz"},
+      {"bursunuz", "buɾsunˈuz"},
+      {"cinsiniz", "dʒinsinˈiz"},
+      {"şahsınız", "ʃahsɯnˈɯz"},
+      {"tersiniz", "teɾsinˈiz"},
+      {"terssiniz", "tˈeɾssiniz"},  // "ters" and -sInIz
+      {"hayız", "hajˈɯz"},
+      {"deniz", "denˈiz"},
+      {"yıldız", "jɯɫdˈɯz"},
+      {"borsa", "boɾsˈa"},
+      {"arsa", "aɾsˈa"},
+  });
+}
+
+TEST_CASE("the condition behind -r stresses the syllable before it") {
+  CheckWords({
+      {"isterseniz", "istˈeɾseniz"},
+      {"gelirse", "ɟelˈiɾse"},
+      {"olursa", "oɫˈuɾsa"},
+      {"hayırsever", "hajɯɾsevˈeɾ"},
+      {"umursa", "umuɾsˈa"},
+  });
+}
+
+TEST_CASE("the question particle is stressed on its first syllable") {
+  CheckWords({
+      {"misiniz", "mˈisiniz"},
+      {"musunuz", "mˈusunuz"},
+      {"mısın", "mˈɯsɯn"},
+      {"müyüz", "mˈyjyz"},
+      {"miyim", "mˈijim"},
+      {"mıydı", "mˈɯjdɯ"},
+      {"müymüş", "mˈyjmyʃ"},
+      // Words that begin like it.
+      {"misafir", "misafˈiɾ"},
+      {"müdür", "mydˈyɾ"},
+      {"mısır", "mɯsˈɯɾ"},
+      // The same letters inside a word.
+      {"gelmişsin", "ɟelmiʃsˈin"},
+  });
+}
+
+TEST_CASE("-mAsIn stresses the syllable before it") {
+  CheckWords({
+      {"gelmesin", "ɟˈelmesin"},
+      {"olmasınlar", "ˈoɫmasɯnɫaɾ"},
+      // Behind other letters, -mA makes a noun.
+      {"gelmesini", "ɟelmesinˈi"},
+      {"gelmesinden", "ɟelmesindˈen"},
+      // The s belongs to the noun.
+      {"elmasın", "elmasˈɯn"},
+      {"kümesin", "cymesˈin"},
+      {"temasın", "temasˈɯn"},
+  });
+}
+
+TEST_CASE("-mAdAn is a negation only in the verbs of lexicon.tsv") {
+  CheckWords({
+      {"gelmeden", "ɟˈelmeden"},
+      {"varmadan", "vˈaɾmadan"},
+      {"dönmeden", "dˈønmeden"},
+      {"elmadan", "elmadˈan"},
+      {"uygulamadan", "uj\u0261uɫamadˈan"},
   });
 }
 
@@ -318,6 +490,28 @@ TEST_CASE("another word that begins like a place name follows the other rules") 
   });
 }
 
+TEST_CASE("other places that are in the table") {
+  CheckWords({
+      {"atatürk", "atˈatyɾc"},
+      {"kadıköyde", "kadˈɯcøjde"},
+      {"karşıyakada", "kaɾʃˈɯjakada"},
+      {"büyükdere", "byjˈycdeɾe"},
+      {"karadeniz", "kaɾˈadeniz"},
+      {"almanyada", "aɫmˈanjada"},
+      {"amerikalı", "amˈeɾikaɫɯ"},
+      {"londradan", "lˈondɾadan"},
+      {"fatihten", "fˈaːtihten"},
+      {"taksime", "tˈaksime"},
+      {"konakta", "kˈonakta"},
+      // Other words that begin like them.
+      {"konaklama", "konakɫamˈa"},
+      {"konaklar", "konakɫˈaɾ"},
+      {"egemen", "eɟemˈen"},
+      {"egemence", "eɟemendʒˈe"},
+      {"fransız", "fɾansˈɯz"},
+  });
+}
+
 TEST_CASE("all 81 provinces are in the table") {
   const char* provinces =
       "adana adıyaman afyonkarahisar ağrı aksaray amasya ankara antalya ardahan artvin aydın balıkesir bartın batman "
@@ -394,6 +588,57 @@ TEST_CASE("words that the lexicon stresses") {
   });
 }
 
+TEST_CASE("loanwords, adverbs and compounds that keep a stress of their own in front of suffixes") {
+  CheckWords({
+      {"numaralı", "numˈaɾaɫɯ"},
+      {"liraya", "lˈiɾaja"},
+      {"rotayı", "ɾˈotajɯ"},
+      {"gişeler", "ɟˈiʃeleɾ"},
+      {"iskelesi", "iscˈelesi"},
+      {"postacı", "pˈostadʒɯ"},
+      {"taksiden", "tˈaksiden"},
+      {"bankada", "bˈankada"},
+      {"merhabalar", "mˈeɾhabaɫaɾ"},
+      {"ileride", "ilˈeɾide"},
+      {"yukarıya", "jukˈaɾɯja"},
+      {"aşağıdaki", "aʃˈaɯdaci"},
+      {"bugünkü", "bˈuɟyncy"},
+      {"yüzyılda", "jˈyzjɯɫda"},
+      {"karayolunda", "kaɾˈajoɫunda"},
+      {"karayolları", "kaɾˈajoɫɫaɾɯ"},
+      {"havalimanına", "havˈalimanɯna"},
+      {"güneydoğuda", "ɟynˈejdouda"},
+      {"pazartesiye", "pazˈaɾtesije"},
+      {"kilometrekarede", "cilomˈetɾekaɾede"},
+  });
+}
+
+TEST_CASE("a word that only begins like one of them is stressed on the last syllable") {
+  CheckWords({
+      {"iskeleti", "isceletˈi"},
+      {"postane", "postanˈe"},
+      {"postanede", "postanedˈe"},
+      {"taksiti", "taksitˈi"},
+      {"başkan", "baʃkˈan"},
+      {"başkanı", "baʃkanˈɯ"},
+      {"başkası", "baʃkasˈɯ"},
+      {"içerik", "itʃeɾˈic"},
+      {"kamerun", "kameɾˈun"},
+      {"rotasyon", "ɾotasjˈon"},
+      {"radyoloji", "ɾadjoɫoʒˈi"},
+      {"aşağılama", "aʃaɯɫamˈa"},
+      {"aşağılık", "aʃaɯɫˈɯk"},
+  });
+}
+
+TEST_CASE("a word that ends in -yl in front of -e is not stressed like -ylA") {
+  CheckWords({
+      {"cimeyle", "dʒimejlˈe"},
+      {"imeyle", "imejlˈe"},
+      {"kokteyle", "koktejlˈe"},
+  });
+}
+
 TEST_CASE("metre, litre and the units made of them are stressed on the syllable before the last one") {
   CheckWords({
       {"metre", "mˈetɾe"},
@@ -448,7 +693,7 @@ TEST_CASE("phones of the lexicon can have more or fewer vowels than the spelling
 TEST_CASE("the suffixes, exceptions and places come from the tables") {
   const DataCopy copy;
   copy.Write("stress_suffixes.tsv", "CAsI\tany\tend\nlA\tconsonant\tany\ntarla\texception\t-\n");
-  copy.Write("place_names.tsv", "Paris\t1\nLondra\t2\nParisli\t-\n");
+  copy.Write("place_names.tsv", "Paris\t1\nViyana\t2\nParisli\t-\n");
   const Data data = LoadCopy(copy);
   CHECK(Say("bencesi", data) == "bˈendʒesi");
   CHECK(Say("bencesin", data) == "bendʒesˈin");
@@ -458,11 +703,42 @@ TEST_CASE("the suffixes, exceptions and places come from the tables") {
   CHECK(Say("gelmedi", data) == "ɟelmedˈi");
   CHECK(Say("ankara", data) == "ankaɾˈa");
   CHECK(Say("pariste", data) == "pˈaɾiste");
-  CHECK(Say("londrada", data) == "ɫondɾˈada");
+  CHECK(Say("viyanada", data) == "vijˈanada");
   CHECK(Say("parislide", data) == "paɾislidˈe");
   // A word with - is no place, whatever follows it.
   CHECK(Say("parisliler", data) == "paɾislilˈeɾ");
   CHECK(Say("parislimtrak", data) == "paɾislimtɾˈak");
+}
+
+TEST_CASE("the kinds of rows in stress_suffixes.tsv") {
+  const DataCopy copy;
+  copy.Write("stress_suffixes.tsv",
+             "gIn\tstem\tend\n"
+             "bˈAsA\tany\tany\n"
+             "nˈIyA\tstart\tend\n"
+             "rI\tany\tperson\n");
+  copy.Write("lexicon.tsv", "tat\ttat\tstem\ttat\nkutu\tkutu\tstem\tkutu\nkap\tkap\texact\tkap\n");
+  const Data data = LoadCopy(copy);
+  // stem: right behind a word of the lexicon that ends in a consonant and can have suffixes.
+  CHECK(Say("tatgın", data) == "tˈat\u0261ɯn");
+  CHECK(Say("tatlagın", data) == "tatɫa\u0261ˈɯn");
+  CHECK(Say("kutugın", data) == "kutu\u0261ˈɯn");
+  CHECK(Say("kapgın", data) == "kap\u0261ˈɯn");
+  CHECK(Say("yazgın", data) == "jaz\u0261ˈɯn");
+  // ˈ in the letters: this vowel is stressed, but there still has to be one before the suffix.
+  CHECK(Say("tabasalar", data) == "tabˈasaɫaɾ");
+  CHECK(Say("basalar", data) == "basaɫˈaɾ");
+  // start: the word begins with it.
+  CHECK(Say("niye", data) == "nˈije");
+  CHECK(Say("aniye", data) == "anijˈe");
+  CHECK(Say("niyeler", data) == "nijelˈeɾ");
+  // person: only the endings for a person can follow.
+  for (const char* word : {"arı", "arım", "arın", "arık", "arınız", "arılar"}) {
+    CAPTURE(word);
+    CHECK(Say(word, data).rfind("ˈa", 0) == 0);
+  }
+  CHECK(Say("arılık", data) == "aɾɯɫˈɯk");
+  CHECK(Say("arına", data) == "aɾɯnˈa");
 }
 
 TEST_CASE("the phones that the caller passes") {
@@ -598,13 +874,19 @@ TEST_CASE("a bad line is reported with its number") {
     const char *name, *content, *error;
   } rows[] = {
       {"stress_suffixes.tsv", "ken\tany\n", ":1: expected 3 columns"},
-      {"stress_suffixes.tsv", "ken\tx\tend\n", ":1: before must be any, vowel, consonant or exception"},
-      {"stress_suffixes.tsv", "ken\tany\t-\n", ":1: after must be any or end"},
+      {"stress_suffixes.tsv", "ken\tx\tend\n", ":1: before must be any, vowel, consonant, stem, start or exception"},
+      {"stress_suffixes.tsv", "ken\tany\t-\n", ":1: after must be any, end or person"},
       {"stress_suffixes.tsv", "yayla\texception\tend\n", ":1: after must be - for an exception"},
       {"stress_suffixes.tsv", "ken\tany\tend\nken\tvowel\tend\n", ":2: ken is listed twice"},
       {"stress_suffixes.tsv", "-ken\tany\tend\n", ":1: -ken has a character that is not a letter"},
       // Only A, I, C and D stand for other letters.
       {"stress_suffixes.tsv", "Ken\tany\tend\n", ":1: Ken has a character that is not a letter"},
+      {"stress_suffixes.tsv", "kˈen\tany\tend\nken\tany\tend\n", ":2: ken is listed twice"},
+      {"stress_suffixes.tsv", "ˈken\tany\tend\n", ":1: ˈken needs one ˈ in front of a vowel"},
+      {"stress_suffixes.tsv", "kenˈ\tany\tend\n", ":1: kenˈ needs one ˈ in front of a vowel"},
+      {"stress_suffixes.tsv", "kˈˈen\tany\tend\n", ":1: kˈˈen needs one ˈ in front of a vowel"},
+      {"stress_suffixes.tsv", "misin\tstart\tend\n", ":1: misin needs one ˈ in front of a vowel"},
+      {"stress_suffixes.tsv", "yˈayla\texception\t-\n", ":1: yˈayla has a character that is not a letter"},
       {"place_names.tsv", "Ankara\n", ":1: expected 2 columns"},
       {"place_names.tsv", "Ankara\t0\n", ":1: syllable must be - or a number from 1 to 3"},
       {"place_names.tsv", "Ankara\t4\n", ":1: syllable must be - or a number from 1 to 3"},

@@ -149,6 +149,7 @@ bool LoadUnits(const std::string& dir, Data* data, std::string* error) {
     Unit unit{row.columns[1], false, ""};
     if (!units.Choose(row, 2, "front_suffix", "y", "n", &unit.front_suffix)) return false;
     if (!data->units.insert({row.columns[0], unit}).second) return units.FailTwice(row);
+    data->unit_symbols.insert({LookupKey(row.columns[0]), row.columns[0]});
   }
   Table subunits(dir, "subunits.tsv", 2, error);
   if (!subunits.ok()) return false;
@@ -196,16 +197,31 @@ bool LoadAbbreviations(const std::string& dir, Data* data, std::string* error) {
   Table table(dir, "abbreviations.tsv", 3, error);
   for (const TableRow& row : table.rows()) {
     const std::string &written = row.columns[0], &spoken = row.columns[1];
-    Abbreviation entry{spoken, false};
+    Abbreviation entry{spoken, false, ""};
     if (!table.Choose(row, 2, "ends_sentence", "y", "n", &entry.ends_sentence)) return false;
-    if (written.back() != '.') return table.Fail(row.line, written + " has no period at the end");
+    if (written.back() != '.' && written.back() != ':') {
+      return table.Fail(row.line, written + " has no period or colon at the end");
+    }
     if (!data->abbreviations.insert({written, entry}).second) return table.FailTwice(row);
     // Bkz. and BKZ. These do nothing for a form that is there already: M.Ö. is its own form in capitals.
     if (!StartsUpper(written)) {
-      data->abbreviations.insert({FirstUpper(written), {FirstUpper(spoken), entry.ends_sentence}});
+      data->abbreviations.insert({FirstUpper(written), {FirstUpper(spoken), entry.ends_sentence, ""}});
     }
     data->abbreviations.insert({AllUpper(written), entry});
     data->abbreviation_tokens = std::max(data->abbreviation_tokens, Tokenize(written).size());
+  }
+  return table.ok();
+}
+
+bool LoadNumberedStreets(const std::string& dir, Data* data, std::string* error) {
+  Table table(dir, "numbered_streets.tsv", 2, error);
+  for (const TableRow& row : table.rows()) {
+    const std::string &written = row.columns[0], &spoken = row.columns[1];
+    const auto found = data->abbreviations.find(written);
+    if (found == data->abbreviations.end()) return table.Fail(row.line, written + " is not in abbreviations.tsv");
+    if (!found->second.behind_ordinal.empty()) return table.FailTwice(row);
+    found->second.behind_ordinal = spoken;
+    data->abbreviations.at(AllUpper(written)).behind_ordinal = spoken;
   }
   return table.ok();
 }
@@ -295,6 +311,7 @@ bool LoadLexicon(const std::string& dir, Data* data, std::string* error) {
   for (const TableRow& row : table.rows()) {
     const std::string &written = row.columns[0], &spoken = row.columns[1], &phones = row.columns[3];
     bool exact;
+    std::string sounds_like;
     if (!table.Choose(row, 2, "match", "exact", "stem", &exact)) return false;
     if (!phones.empty()) {
       if (spoken.find(' ') != std::string::npos) {
@@ -303,16 +320,19 @@ bool LoadLexicon(const std::string& dir, Data* data, std::string* error) {
       Pronunciation pronunciation{{}, !exact};
       const std::string problem = ReadPhones(phones, data->phone_inventory, &pronunciation.phones);
       if (!problem.empty()) return table.Fail(row.line, problem);
-      const std::u32string letters = ToChars(LowerTr(spoken));
-      if (!data->pronunciations.insert({letters, std::move(pronunciation)}).second) {
-        return table.Fail(row.line, spoken + " has phones already");
+      std::u32string letters = ToChars(LowerTr(spoken));
+      if (data->pronunciations.count(letters) > 0) {
+        if (written == spoken) return table.Fail(row.line, spoken + " has phones already");
+        sounds_like = LowerTr(written);
+        letters = ToChars(sounds_like);
       }
+      data->pronunciations.insert({letters, std::move(pronunciation)});
       data->pronunciation_letters = std::max(data->pronunciation_letters, letters.size());
       // The row has nothing for the normalizer, which would only harmonize the suffix: "rolü" has to stay "rolü".
       if (written == spoken) continue;
     }
     const std::string key = LookupKey(written);
-    if (!data->lexicon.insert({key, {spoken, !exact, phones}}).second) return table.FailTwice(row);
+    if (!data->lexicon.insert({key, {spoken, !exact, phones, sounds_like}}).second) return table.FailTwice(row);
     data->lexicon_tokens = std::max(data->lexicon_tokens, Tokenize(row.columns[0]).size());
     data->lexicon_bytes = std::max(data->lexicon_bytes, key.size());
   }
@@ -326,26 +346,49 @@ bool IsPattern(std::u32string_view pattern) {
   });
 }
 
+bool IsPatternVowel(char32_t cp) { return cp == U'A' || cp == U'I' || (IsVowel(cp) && !IsUpper(cp)); }
+
 bool LoadStressSuffixes(const std::string& dir, Data* data, std::string* error) {
   using Before = StressSuffix::Before;
-  const std::map<std::string, Before> kinds = {
-      {"any", Before::Any}, {"vowel", Before::Vowel}, {"consonant", Before::Consonant}};
+  using Behind = StressSuffix::Behind;
+  const std::map<std::string, Before> kinds = {{"any", Before::Any},
+                                               {"vowel", Before::Vowel},
+                                               {"consonant", Before::Consonant},
+                                               {"stem", Before::Stem},
+                                               {"start", Before::Start}};
+  const std::map<std::string, Behind> endings = {
+      {"any", Behind::Any}, {"end", Behind::End}, {"person", Behind::Person}};
   Table table(dir, "stress_suffixes.tsv", 3, error);
-  std::set<std::string> seen;
+  std::set<std::u32string> seen;
   for (const TableRow& row : table.rows()) {
-    const std::string &letters = row.columns[0], &before = row.columns[1];
-    if (!IsPattern(ToChars(letters))) return table.Fail(row.line, letters + " has a character that is not a letter");
-    if (!seen.insert(letters).second) return table.FailTwice(row);
+    const std::string &written = row.columns[0], &before = row.columns[1];
+    std::u32string letters = ToChars(written);
+    std::optional<size_t> stressed;
+    if (before != "exception") {
+      if (const size_t mark = letters.find(U'ˈ'); mark != std::u32string::npos) {
+        letters.erase(mark, 1);
+        stressed = mark;
+      }
+    }
+    // A second mark is still there, and so is one of an exception.
+    const bool marked_vowel = stressed && *stressed < letters.size() && IsPatternVowel(letters[*stressed]);
+    if ((stressed && !(marked_vowel && letters.find(U'ˈ') == std::u32string::npos)) || (before == "start" && !stressed)) {
+      return table.Fail(row.line, written + " needs one ˈ in front of a vowel");
+    }
+    if (!IsPattern(letters)) return table.Fail(row.line, written + " has a character that is not a letter");
+    if (!seen.insert(letters).second) return table.Fail(row.line, ToUtf8(letters) + " is listed twice");
     if (before == "exception") {
       if (row.columns[2] != "-") return table.Fail(row.line, "after must be - for an exception");
-      data->stress_exceptions.push_back(ToChars(letters));
+      data->stress_exceptions.push_back(letters);
       continue;
     }
     const auto kind = kinds.find(before);
-    if (kind == kinds.end()) return table.Fail(row.line, "before must be any, vowel, consonant or exception");
-    bool any_after;
-    if (!table.Choose(row, 2, "after", "any", "end", &any_after)) return false;
-    data->stress_suffixes.push_back({ToChars(letters), kind->second, !any_after});
+    if (kind == kinds.end()) {
+      return table.Fail(row.line, "before must be any, vowel, consonant, stem, start or exception");
+    }
+    const auto ending = endings.find(row.columns[2]);
+    if (ending == endings.end()) return table.Fail(row.line, "after must be any, end or person");
+    data->stress_suffixes.push_back({letters, kind->second, ending->second, stressed});
   }
   return table.ok();
 }
@@ -473,6 +516,21 @@ std::string ReadClock(std::string_view text, char separator) {
   return Cardinal(hour) + (IsZero(parts[1]) ? "" : " " + ReadDigits(parts[1]));
 }
 
+// Numbers that are read in groups although there is no space between them: the phone number 05321234567 and the postal
+// code 06420.
+std::string ReadCode(std::string_view text) {
+  if (text[0] != '0' || !AllDigits(text) || (text.size() != 11 && text.size() != 5)) return "";
+  std::string out;
+  for (size_t begin = 0; begin < text.size();) {
+    const size_t rest = text.size() - begin;
+    const size_t size = rest == 11 ? 4 : rest == 7 || rest == 3 ? 3 : 2;
+    if (!out.empty()) out += ' ';
+    out += ReadDigits(text.substr(begin, size));
+    begin += size;
+  }
+  return out;
+}
+
 // Any other mix of digits and separators, such as 3.5 and 1.2.3. A colon is silent.
 std::string ReadParts(std::string_view text) {
   std::string out;
@@ -495,6 +553,7 @@ std::string ReadNumberText(std::string_view text, bool clock, const Data& data) 
   if (clock) {
     if (std::string time = ReadClock(text, '.'); !time.empty()) return time;
   }
+  if (std::string code = ReadCode(text); !code.empty()) return code;
   if (const std::optional<Decimal> number = ParseDecimal(text)) {
     return ReadDigits(number->whole) + (number->fraction.empty() ? "" : " virgül " + ReadDigits(number->fraction));
   }
@@ -595,7 +654,55 @@ bool IsRomanOrdinal(const std::vector<Token>& tokens, size_t i, size_t next) {
   return !FollowsInitial(tokens, i) && !IsInitial(tokens, i + 2);
 }
 
-// Drops the decoration and writes Roman numerals as digits, so that no other rule has to know about them.
+// If the last tokens are 26/12/2026, makes one token of them: 26.12.2026.
+void JoinDate(std::vector<Token>* tokens, const Data& data) {
+  constexpr size_t kParts = 5;
+  if (tokens->size() < kParts) return;
+  const size_t first = tokens->size() - kParts;
+  Token &day = (*tokens)[first], &month = (*tokens)[first + 2], &year = (*tokens)[first + 4];
+  if (day.kind != Kind::Number || month.kind != Kind::Number || year.kind != Kind::Number || !day.suffix.empty() ||
+      !month.suffix.empty() || month.space_before || year.space_before || !IsJoined(*tokens, first + 1, "/") ||
+      !IsJoined(*tokens, first + 3, "/")) {
+    return;
+  }
+  const std::string date = day.text + "." + month.text + "." + year.text;
+  if (ReadDate(date, data.months).empty()) return;
+  day.text = date;
+  day.suffix = year.suffix;
+  day.end = year.end;
+  tokens->resize(first + 1);
+}
+
+// "Louis XIV" becomes "14. Louis". A suffix moves to the name: "Louis XIV'ün".
+std::vector<Token> MoveRulerNumerals(const std::vector<Token>& tokens, const Data& data) {
+  std::vector<Token> out;
+  out.reserve(tokens.size());
+  for (size_t i = 0; i < tokens.size(); ++i) {
+    const Token& numeral = tokens[i];
+    const uint64_t value = numeral.kind == Kind::Word && numeral.text.size() > 1 ? RomanValue(numeral.text) : 0;
+    const bool is_numeral =
+        value > 0 && i > 0 && numeral.space_before && tokens[i - 1].kind == Kind::Word &&
+        tokens[i - 1].suffix.empty() && data.ruler_names.count(LookupKey(tokens[i - 1].text)) > 0 &&
+        (i + 1 == tokens.size() || tokens[i + 1].space_before || tokens[i + 1].kind == Kind::Punct);
+    // In "Louis XIV. yüzyılda" the numeral belongs to the next word.
+    const bool is_ordinal = IsJoined(tokens, i + 1, ".") && IsWord(tokens, i + 2) && !StartsUpper(tokens[i + 2].text);
+    if (!is_numeral || is_ordinal) {
+      out.push_back(numeral);
+      continue;
+    }
+    Token name = std::move(out.back());
+    out.pop_back();
+    out.push_back({Kind::Number, std::to_string(value), "", numeral.begin, numeral.end, name.space_before});
+    out.push_back({Kind::Punct, ".", "", numeral.begin, numeral.end, false});
+    name.suffix = AttachHarmonized(name.text, numeral.suffix, false).substr(name.text.size());
+    name.space_before = true;
+    out.push_back(std::move(name));
+  }
+  return out;
+}
+
+// Drops the decoration and writes Roman numerals as digits and dates with periods, so that no other rule has to know
+// about them.
 std::vector<Token> Prepare(const std::vector<Token>& tokens, const Data& data) {
   std::vector<Token> out;
   out.reserve(tokens.size());
@@ -611,7 +718,9 @@ std::vector<Token> Prepare(const std::vector<Token>& tokens, const Data& data) {
     out.push_back(token);
     if (dropped) out.back().space_before = true;
     dropped = false;
+    JoinDate(&out, data);
   }
+  out = MoveRulerNumerals(out, data);
   const auto convert = [&out](size_t i, const auto& is_numeral) {
     const uint64_t value = out[i].kind == Kind::Word ? RomanValue(out[i].text) : 0;
     if (value == 0 || !is_numeral()) return false;
@@ -668,7 +777,8 @@ class Normalizer {
         ReadPunct();
       } else if (token.kind == Kind::Url || token.kind == Kind::Email) {
         ReadAddress();
-      } else if (!ReadSign() && !ReadNumara() && !ReadAbbreviation() && !ReadLexeme() && !ReadLoneUnit()) {
+      } else if (!ReadSign() && !ReadSlash() && !ReadNumara() && !ReadAddressLetter() && !ReadAbbreviation() &&
+                 !ReadLexeme() && !ReadLoneUnit()) {
         ReadWord();
       }
     }
@@ -687,7 +797,10 @@ class Normalizer {
     size_t tokens;
   };
 
-  struct ScaleMatch {
+  // Where a unit is looked for. Behind a number, "KM" and "tl" are units too, but "M" is not. Behind a slash, "H" is one.
+  enum class UnitPlace { Lone, Number, Slash };
+
+  struct WordMatch {
     std::string word, suffix;
   };
 
@@ -700,35 +813,67 @@ class Normalizer {
   bool IsNumber(size_t i) const { return i < tokens_.size() && tokens_[i].kind == Kind::Number; }
 
   // A symbol can be two tokens: ° and C.
-  std::optional<UnitMatch> FindUnit(size_t i) const {
+  std::optional<UnitMatch> FindUnit(size_t i, UnitPlace place) const {
     if (i >= tokens_.size()) return std::nullopt;
+    const auto find = [&](const std::string& symbol) {
+      const auto found = data_.units.find(symbol);
+      if (found != data_.units.end() || place == UnitPlace::Lone) return found;
+      if (place == UnitPlace::Number && ToChars(symbol).size() < 2) return found;
+      const auto written = data_.unit_symbols.find(LookupKey(symbol));
+      return written == data_.unit_symbols.end() ? found : data_.units.find(written->second);
+    };
     const Token& first = tokens_[i];
     if (i + 1 < tokens_.size() && first.suffix.empty() && !tokens_[i + 1].space_before) {
       const Token& second = tokens_[i + 1];
-      const auto found = data_.units.find(first.text + second.text);
-      if (found != data_.units.end()) {
+      if (const auto found = find(first.text + second.text); found != data_.units.end()) {
+        if (const Token* suffix = FindDetachedSuffix(i + 2)) {  // "m²'lik"
+          return UnitMatch{&found->second, found->first, suffix->text, first.begin, suffix->end, 4};
+        }
         return UnitMatch{&found->second, found->first, second.suffix, first.begin, second.end, 2};
       }
     }
-    const auto found = data_.units.find(first.text);
+    const auto found = find(first.text);
     if (found == data_.units.end()) return std::nullopt;
     return UnitMatch{&found->second, found->first, first.suffix, first.begin, first.end, 1};
   }
 
-  // "milyon", also with a suffix: the tokenizer turns "milyon'a" into "milyona". The suffix has to fit the word:
-  // "bine" is "bin" with a suffix, but "bina" is another word.
-  std::optional<ScaleMatch> FindScale(size_t i) const {
+  // The unit that belongs to the number or scale word in front of i. In "15 ₺50" the sign belongs to the number behind
+  // it.
+  std::optional<UnitMatch> FindUnitOfNumber(size_t i) const {
+    if (i < tokens_.size() && IsCurrencyPrefix(i) && tokens_[i].space_before) return std::nullopt;
+    return FindUnit(i, UnitPlace::Number);
+  }
+
+  // The word that the token at i is, also with a suffix: the tokenizer turns "milyon'a" into "milyona". The suffix has
+  // to fit the word: "bine" is "bin" with a suffix, but "bina" is another word. "saat" takes front vowels.
+  std::optional<WordMatch> FindWord(size_t i, const std::set<std::string>& words) const {
     if (i >= tokens_.size() || tokens_[i].kind != Kind::Word) return std::nullopt;
     const std::string text = LowerTr(tokens_[i].text + tokens_[i].suffix);
-    for (const std::string& word : data_.scale_words) {
+    for (const std::string& word : words) {
       if (text.compare(0, word.size(), word) != 0) continue;
       const std::string suffix = text.substr(word.size());
       if (suffix.empty() ||
-          (IsSuffix(ToChars(suffix), data_.suffixes) && AttachHarmonized(word, suffix, false) == text)) {
-        return ScaleMatch{word, suffix};
+          (IsSuffix(ToChars(suffix), data_.suffixes) &&
+           (AttachHarmonized(word, suffix, false) == text || AttachHarmonized(word, suffix, true) == text))) {
+        return WordMatch{word, suffix};
       }
     }
     return std::nullopt;
+  }
+
+  // "milyon"
+  std::optional<WordMatch> FindScale(size_t i) const { return FindWord(i, data_.scale_words); }
+
+  // True if scale words and then a unit are at pos_: "300 bin km". An amount has every scale word at most once, which
+  // also bounds the search.
+  bool AtScaledUnit() const {
+    size_t i = pos_;
+    for (size_t n = 0; n < data_.scale_words.size(); ++n, ++i) {
+      const std::optional<WordMatch> scale = FindScale(i++);
+      if (!scale || !scale->suffix.empty()) return false;
+      if (!IsNumber(i) || !tokens_[i].suffix.empty() || !FindScale(i + 1)) return FindUnitOfNumber(i).has_value();
+    }
+    return false;
   }
 
   // The longest entry of the lexicon that the text begins with, if the rest of the text can be a suffix.
@@ -769,12 +914,26 @@ class Normalizer {
 
   bool StartsAmount(size_t i) const { return IsNumber(i) || IsPercent(i) || IsCurrencyPrefix(i); }
 
+  // True if a sign touches what is behind it but nothing in front of it: "-5" and "(+5". In "5+-3" the plus does not
+  // count, because it is read as a word.
+  bool IsPrefix(size_t i) const {
+    return !tokens_[i + 1].space_before && (i == 0 || i == operator_end_ || tokens_[i].space_before ||
+                                            tokens_[i - 1].kind == Kind::Punct);
+  }
+
+  // True for an amount, also with a sign: "-5".
+  bool StartsSignedAmount(size_t i) const {
+    if (StartsAmount(i)) return true;
+    return i + 1 < tokens_.size() && (IsDash(tokens_[i]) || Is(i, "+")) && StartsAmount(i + 1) &&
+           !tokens_[i + 1].space_before;
+  }
+
   void Emit(std::string_view words, int begin, int end) {
     for (const std::string& word : Split(words, ' ')) {
       if (word.empty()) continue;
       // Composed again, because a letter that got another case or vowel can fit the combining mark behind it. If that
       // happened only the next time, the result would not be stable.
-      out_.push_back({ToUtf8(ToChars(word)), begin, end, Boundary::None});
+      out_.push_back({ToUtf8(ToChars(word)), begin, end, Boundary::None, ""});
     }
   }
 
@@ -794,7 +953,7 @@ class Normalizer {
     in_amount_ = false;
   }
 
-  // A dash, % or currency sign that belongs to the number behind it, or the dash of "D-100".
+  // A sign that belongs to the number behind it, the dash of "D-100", or + and = between two amounts.
   bool ReadSign() {
     const Token& token = tokens_[pos_];
     if (IsCurrencyPrefix(pos_)) {
@@ -817,10 +976,18 @@ class Normalizer {
         ++pos_;
         return true;
       }
-      const bool detached = pos_ == 0 || token.space_before || tokens_[pos_ - 1].kind == Kind::Punct;
-      if (space_behind || !detached) return false;
+      if (!IsPrefix(pos_)) return false;
       StartAmount();
       Emit("eksi", token.begin, token.end);
+    } else if ((token.text == "+" || token.text == "=") && after_ != After::Other &&
+               StartsSignedAmount(pos_ + 1)) {
+      Emit(token.text == "+" ? "artı" : "eşittir", token.begin, token.end);
+      Leave();
+      operator_end_ = pos_;
+      return true;
+    } else if (token.text == "+" && StartsAmount(pos_ + 1) && IsPrefix(pos_)) {
+      StartAmount();
+      Emit("artı", token.begin, token.end);
     } else {
       return false;
     }
@@ -831,41 +998,52 @@ class Normalizer {
     return true;
   }
 
+  // "Kadıköy/İstanbul"
+  bool ReadSlash() {
+    const auto is_name = [this](size_t i) {
+      return IsWord(tokens_, i) && StartsUpper(tokens_[i].text) && !FindUnit(i, UnitPlace::Lone);
+    };
+    if (pos_ == 0 || !IsJoined(tokens_, pos_, "/") || !is_name(pos_ - 1) || !is_name(pos_ + 1) ||
+        tokens_[pos_ + 1].space_before) {
+      return false;
+    }
+    Leave();
+    last_word_.clear();
+    return true;
+  }
+
   // Reads the number at pos_ and the unit behind it. `currency` is the sign in front of it or null.
   void ReadNumber(const Token* currency) {
-    const Token& number = tokens_[pos_++];
     const std::string last_word = std::exchange(last_word_, "");
     clock_ = last_word.rfind("saat", 0) == 0 || (in_amount_ && clock_);
     StartAmount();
     in_amount_ = false;
     after_ = After::Number;
-
     if (currency) {
-      const Unit& unit = data_.units.at(currency->text);
-      const UnitMatch match{&unit, currency->text, number.suffix, currency->begin, currency->end, 0};
-      if (number.suffix.empty() && FindScale(pos_)) {
-        ReadScaledAmount(number, match);
-      } else {
-        ReadQuantity(number, match);
-      }
+      ReadNumberWithCurrency(*currency);
       return;
     }
+
+    const Token& number = tokens_[pos_++];
     if (number.suffix.empty()) {
-      const std::optional<UnitMatch> unit = FindUnit(pos_);
-      // In "15 ₺50" the sign belongs to the number behind it.
-      if (unit && !(IsCurrencyPrefix(pos_) && tokens_[pos_].space_before)) {
+      if (ReadPercentBehind(number)) return;
+      if (const std::optional<UnitMatch> unit = FindUnitOfNumber(pos_)) {
         ReadQuantity(number, *unit);
+        SkipUnitPeriod();
+        return;
+      }
+      if (AtScaledUnit()) {
+        ReadScaledAmount(number, nullptr);
         SkipUnitPeriod();
         return;
       }
       if (AllDigits(number.text) && Is(pos_, ".") && !tokens_[pos_].space_before && GoesOn(pos_ + 1) &&
           data_.not_ordinal_after.count(last_word) == 0) {
         Emit(ReadOrdinal(number.text), number.begin, tokens_[pos_].end);
-        ++pos_;
+        ordinal_end_ = ++pos_;
         return;
       }
-      if (pos_ < tokens_.size() && tokens_[pos_].suffix.empty() &&
-          data_.half_before.count(LowerTr(tokens_[pos_].text)) > 0) {
+      if (FindWord(pos_, data_.half_before)) {
         if (const std::string half = ReadHalf(number.text); !half.empty()) {
           Emit(half, number.begin, number.end);
           return;
@@ -873,18 +1051,70 @@ class Normalizer {
       }
     }
     Emit(AttachSuffix(ReadNumberText(number.text, clock_, data_), number.suffix), number.begin, number.end);
-    if (number.suffix.empty() && Is(pos_, "/") && IsNumber(pos_ + 1)) {
+    if (number.suffix.empty() && Is(pos_, "/") && (IsNumber(pos_ + 1) || IsHouseLetter(pos_ + 1))) {
       Emit("bölü", tokens_[pos_].begin, tokens_[pos_].end);
       ++pos_;
-      in_amount_ = true;
+      in_amount_ = IsNumber(pos_);
     }
   }
 
-  // "₺5 milyon 300 bin": the currency comes after the last scale word and takes its suffix. pos_ is at the first one.
-  void ReadScaledAmount(const Token& number, const UnitMatch& currency) {
+  // "₺150", "₺10-20 milyon": the currency comes after the last number.
+  void ReadNumberWithCurrency(const Token& currency) {
+    const Token* number = &tokens_[pos_++];
+    while (GoesOnToRange(*number)) {
+      Emit(ReadNumberText(number->text, false, data_), number->begin, number->end);
+      number = &tokens_[pos_ + 1];
+      pos_ += 2;
+    }
+    const Unit& unit = data_.units.at(currency.text);
+    const UnitMatch match{&unit, currency.text, number->suffix, currency.begin, currency.end, 0};
+    if (number->suffix.empty() && FindScale(pos_)) {
+      ReadScaledAmount(*number, &match);
+    } else {
+      ReadQuantity(*number, match);
+    }
+  }
+
+  // True if a dash and another number with the same currency are at pos_. "₺1,50-2" is two amounts, because the first
+  // one needs its own words: "bir lira elli kuruş".
+  bool GoesOnToRange(const Token& number) const {
+    if (!number.suffix.empty() || pos_ + 1 >= tokens_.size() || !IsDash(tokens_[pos_]) || !IsNumber(pos_ + 1)) {
+      return false;
+    }
+    const std::optional<Decimal> decimal = ParseDecimal(number.text);
+    return decimal && decimal->fraction.empty() && tokens_[pos_].space_before == tokens_[pos_ + 1].space_before &&
+           !FindUnitOfNumber(pos_ + 2);
+  }
+
+  // The A of "No: 12/A" at i, behind a slash.
+  bool IsHouseLetter(size_t i) const {
+    return i >= 2 && IsJoined(tokens_, i - 1, "/") && IsNumber(i - 2) && IsWord(tokens_, i) &&
+           !tokens_[i].space_before && ToChars(tokens_[i].text).size() == 1 && StartsUpper(tokens_[i].text);
+  }
+
+  // "20%": the sign is spoken before the amount. In "%10-20%" it is there already.
+  bool ReadPercentBehind(const Token& number) {
+    if (!Is(pos_, "%") || IsPercent(pos_)) return false;
+    size_t start = amount_start_;
+    if (start < out_.size() && (out_[start].text == "eksi" || out_[start].text == "artı")) ++start;
+    if (start == out_.size() || out_[start].text != "yüzde") {
+      Emit("yüzde", tokens_[pos_].begin, tokens_[pos_].end);
+      std::rotate(out_.begin() + std::ptrdiff_t(start), out_.end() - 1, out_.end());
+    }
+    const Token* suffix = FindDetachedSuffix(pos_ + 1);
+    Emit(AttachSuffix(ReadNumberText(number.text, false, data_), suffix ? suffix->text : ""), number.begin,
+         (suffix ? *suffix : number).end);
+    pos_ += suffix ? 3 : 1;
+    after_ = After::Unit;
+    return true;
+  }
+
+  // "₺5 milyon 300 bin", "300 bin km": the unit comes after the last scale word. pos_ is at the first one. `currency` is
+  // the sign in front of the number, which takes the suffix of the scale word, or null if the unit is behind it.
+  void ReadScaledAmount(const Token& number, const UnitMatch* currency) {
     const Token* count = &number;
     std::string suffix;
-    for (std::optional<ScaleMatch> scale = FindScale(pos_); scale; scale = FindScale(pos_)) {
+    for (std::optional<WordMatch> scale = FindScale(pos_); scale; scale = FindScale(pos_)) {
       const std::string half = data_.half_before.count(scale->word) > 0 ? ReadHalf(count->text) : "";
       Emit(half.empty() ? ReadNumberText(count->text, false, data_) : half, count->begin, count->end);
       Emit(scale->word, tokens_[pos_].begin, tokens_[pos_].end);
@@ -893,15 +1123,23 @@ class Normalizer {
       if (!suffix.empty() || !IsNumber(pos_) || !tokens_[pos_].suffix.empty() || !FindScale(pos_ + 1)) break;
       count = &tokens_[pos_++];
     }
+    std::optional<UnitMatch> behind;
+    if (!currency) {
+      behind = FindUnitOfNumber(pos_);
+      if (!behind) return;
+      pos_ += behind->tokens;
+      suffix = behind->suffix;
+    }
+    const UnitMatch& unit = currency ? *currency : *behind;
     after_ = After::Unit;
     ReadPer(&suffix);
-    EmitUnit(currency.unit->spoken, currency.unit->front_suffix, suffix, currency.begin, currency.end);
+    EmitUnit(unit.unit->spoken, unit.unit->front_suffix, suffix, unit.begin, unit.end);
   }
 
   // "100 km/sa": what is behind the slash is spoken before the amount, and its suffix moves to the end.
   void ReadPer(std::string* suffix) {
     if (!suffix->empty() || !Is(pos_, "/")) return;
-    const std::optional<UnitMatch> per = FindUnit(pos_ + 1);
+    const std::optional<UnitMatch> per = FindUnit(pos_ + 1, UnitPlace::Slash);
     if (!per) return;
     std::vector<Spoken> amount(std::make_move_iterator(out_.begin() + std::ptrdiff_t(amount_start_)),
                                std::make_move_iterator(out_.end()));
@@ -950,6 +1188,7 @@ class Normalizer {
   void SkipUnitPeriod() {
     const Token& unit = tokens_[pos_ - 1];
     if (unit.kind != Kind::Word || !unit.suffix.empty() || !IsJoined(tokens_, pos_, ".")) return;
+    if (pos_ > 1 && Is(pos_ - 2, "'")) return;  // the suffix of "m²'lik"
     if (IsWord(tokens_, pos_ + 1) && !StartsUpper(tokens_[pos_ + 1].text)) ++pos_;
   }
 
@@ -966,9 +1205,40 @@ class Normalizer {
     return true;
   }
 
+  // "D: 5": the word for the letter if there is a number behind it, or an empty text.
+  std::string_view AddressLetter(size_t i) const {
+    if (!IsJoined(tokens_, i + 1, ":") || !IsNumber(i + 2) || !tokens_[i].suffix.empty()) return "";
+    return Is(i, "K") ? "kat" : Is(i, "D") ? "daire" : "";
+  }
+
+  // True if a number in front of i has a word or letter of an address: "No: 12/3", "Kat 2".
+  bool FollowsAddressPart(size_t i) const {
+    if (i > 0 && Is(i - 1, ",")) --i;
+    if (i > 2 && Is(i - 2, "/")) i -= 2;  // the 3 of "12/3"
+    if (i < 2 || !IsNumber(i - 1)) return false;
+    i -= i > 2 && (Is(i - 2, ":") || Is(i - 2, ".")) ? 3 : 2;
+    for (const char* part : {"no", "kat", "daire", "k", "d"}) {
+      if (LowerTr(tokens_[i].text) == part) return true;
+    }
+    return false;
+  }
+
+  // "No: 5 D: 3", "K: 2 D: 5": the letters for the floor and the door. They can be anything else too, so they need
+  // another part of an address next to them.
+  bool ReadAddressLetter() {
+    const std::string_view spoken = AddressLetter(pos_);
+    if (spoken.empty()) return false;
+    const size_t next = pos_ + (Is(pos_ + 3, ",") ? 4 : 3);
+    if (!FollowsAddressPart(pos_) && AddressLetter(next).empty()) return false;
+    Emit(spoken, tokens_[pos_].begin, tokens_[pos_].end);
+    Leave(2);
+    last_word_ = "numara";  // the period in "D: 3." is the same as in "No: 3."
+    return true;
+  }
+
   // A unit without a number in front of it.
   bool ReadLoneUnit() {
-    const std::optional<UnitMatch> match = FindUnit(pos_);
+    const std::optional<UnitMatch> match = FindUnit(pos_, UnitPlace::Lone);
     if (!match || (match->suffix.empty() && !StandsAlone(match->symbol))) return false;
     EmitUnit(match->unit->spoken, match->unit->front_suffix, match->suffix, match->begin, match->end);
     Leave(match->tokens);
@@ -977,10 +1247,32 @@ class Normalizer {
     return true;
   }
 
+  // "MÖ 500": the abbreviation with a period behind every letter.
+  const Abbreviation* FindWithoutPeriods() const {
+    const Token& token = tokens_[pos_];
+    if (!token.suffix.empty() || !IsAllUpper(token.text) || !IsNumber(pos_ + 1) || !tokens_[pos_ + 1].space_before) {
+      return nullptr;
+    }
+    std::string written;
+    for (const char32_t cp : ToChars(token.text)) written += Encode(&cp, 1) + ".";
+    const auto found = data_.abbreviations.find(written);
+    return found == data_.abbreviations.end() ? nullptr : &found->second;
+  }
+
+  // Joins the suffix to the abbreviation. Behind an ordinal, "Sok." is "Sokak": "1453. Sok.'ta". A suffix with n, as in
+  // "Sok.'nda", was written for the possessive "Sokağı".
+  static std::string AttachToAbbreviation(const Abbreviation& abbreviation, const std::string& suffix, bool numbered) {
+    const char32_t first = suffix.empty() ? 0 : LowerTr(ToChars(suffix)[0]);
+    std::string spoken = abbreviation.behind_ordinal;
+    if (!numbered || spoken.empty() || first == U'n') return AttachHarmonized(abbreviation.spoken, suffix, false);
+    if (IsVowel(first) && spoken.back() == 'k') spoken.replace(spoken.size() - 1, 1, "ğ");
+    return AttachHarmonized(spoken, suffix, false);
+  }
+
   // "Doç.", "M.Ö.", "Cad.'nde". Of several written forms, the longest one counts.
   bool ReadAbbreviation() {
-    const Abbreviation* abbreviation = nullptr;
-    size_t count = 0;
+    const Abbreviation* abbreviation = FindWithoutPeriods();
+    size_t count = 1;
     std::string written;
     for (size_t n = 1; n <= data_.abbreviation_tokens && pos_ + n <= tokens_.size(); ++n) {
       const Token& token = tokens_[pos_ + n - 1];
@@ -993,9 +1285,12 @@ class Normalizer {
     }
     if (!abbreviation) return false;
     const int begin = tokens_[pos_].begin;
+    const bool numbered = pos_ == ordinal_end_;
+    const bool has_colon = Is(pos_ + count - 1, ":");
     const Token* suffix = FindDetachedSuffix(pos_ + count);
     Leave(count + (suffix ? 2 : 0));
-    Emit(AttachHarmonized(abbreviation->spoken, suffix ? suffix->text : "", false), begin, tokens_[pos_ - 1].end);
+    Emit(AttachToAbbreviation(*abbreviation, suffix ? suffix->text : "", numbered), begin, tokens_[pos_ - 1].end);
+    if (has_colon) out_.back().after = Boundary::Comma;
     if (abbreviation->ends_sentence && !suffix && EndsSentence(pos_)) out_.back().after = Boundary::Period;
     last_word_ = LowerTr(out_.back().text);
     return true;
@@ -1024,8 +1319,10 @@ class Normalizer {
       if (!token.suffix.empty()) break;
     }
     if (!longest) return false;
-    Emit(AttachHarmonized(longest->lexeme->spoken, longest->suffix, false), tokens_[pos_].begin,
-         tokens_[pos_ + count - 1].end);
+    const auto& [spoken, stem, phones, sounds_like] = *longest->lexeme;
+    const std::string read = AttachHarmonized(spoken, longest->suffix, false);
+    Emit(read, tokens_[pos_].begin, tokens_[pos_ + count - 1].end);
+    if (!sounds_like.empty()) out_.back().sounds_like = sounds_like + read.substr(spoken.size());
     Leave(count);
     last_word_.clear();
     return true;
@@ -1094,6 +1391,9 @@ class Normalizer {
     last_word_.clear();
   }
 
+  // True if the letter at pos_ is no initial, so that the period behind it can end the sentence: "Plan B. Sonra".
+  bool IsLabel() const { return data_.letter_labels.count(last_word_) > 0 || IsHouseLetter(pos_); }
+
   // A word in capitals. The period behind a single letter is silent if a word follows: "M. Kemal", "T.C.'nin".
   void ReadCapitals() {
     const Token& token = tokens_[pos_];
@@ -1105,7 +1405,7 @@ class Normalizer {
         suffix = detached->text;
         end = detached->end;
         count = 4;
-      } else if (IsWord(tokens_, pos_ + 2)) {
+      } else if (IsWord(tokens_, pos_ + 2) && !(IsLabel() && EndsSentence(pos_ + 2))) {
         count = 2;
       }
     }
@@ -1146,9 +1446,8 @@ class Normalizer {
       if (word.after == Boundary::Period) {
         const auto abbreviation = data_.abbreviations.find(word.text + ".");
         if (abbreviation != data_.abbreviations.end()) {
-          const auto& [spoken, ends_sentence] = abbreviation->second;
-          Emit(spoken, word.begin, word.end);
-          if (ends_sentence && (i + 1 == words.size() || StartsUpper(words[i + 1].text))) {
+          Emit(abbreviation->second.spoken, word.begin, word.end);
+          if (abbreviation->second.ends_sentence && (i + 1 == words.size() || StartsUpper(words[i + 1].text))) {
             out_.back().after = Boundary::Period;
           }
           continue;
@@ -1179,6 +1478,8 @@ class Normalizer {
   After after_ = After::Other;
   bool in_amount_ = false;   // the next number continues the amount that starts at amount_start_
   size_t amount_start_ = 0;  // index in out_
+  size_t ordinal_end_ = std::string::npos;   // where the last ordinal ended
+  size_t operator_end_ = std::string::npos;  // where the last + or = between two amounts ended
   bool clock_ = false;       // the last number came after "saat", so 15.30 is a time
 };
 
@@ -1213,12 +1514,15 @@ std::optional<Data> LoadData(const std::string& dir, std::string* error) {
   if (!LoadUnits(dir, &data, error) || !LoadWords(dir, "not_ordinal_after.tsv", &data.not_ordinal_after, error) ||
       !LoadWords(dir, "half_before.tsv", &data.half_before, error) || !LoadMonths(dir, &data.months, error) ||
       !LoadWords(dir, "scale_words.tsv", &data.scale_words, error) || !LoadSuffixes(dir, &data.suffixes, error) ||
-      !LoadAbbreviations(dir, &data, error) || !LoadAcronyms(dir, &data, error) ||
+      !LoadAbbreviations(dir, &data, error) || !LoadNumberedStreets(dir, &data, error) ||
+      !LoadAcronyms(dir, &data, error) ||
       !LoadNames(dir, "letter_names.tsv", &data.letter_names, error) || !LoadPhoneInventory(dir, &data, error) ||
       !LoadForeignLetters(dir, &data, error) || !LoadLexicon(dir, &data, error) ||
       !LoadStressSuffixes(dir, &data, error) || !LoadPlaceNames(dir, &data, error) ||
       !LoadNames(dir, "address_symbols.tsv", &data.address_symbols, error) ||
-      !LoadRomanKeywords(dir, &data.roman_keywords, error)) {
+      !LoadRomanKeywords(dir, &data.roman_keywords, error) ||
+      !LoadWords(dir, "ruler_names.tsv", &data.ruler_names, error) ||
+      !LoadWords(dir, "letter_labels.tsv", &data.letter_labels, error)) {
     return std::nullopt;
   }
   return data;

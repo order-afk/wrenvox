@@ -1,14 +1,18 @@
 # Units and currencies. Columns: symbol, spoken, front_suffix.
+# Behind a number, a symbol with two or more letters is found in any case: "5 KM", "50 tl".
 # front_suffix is y if the spoken word takes front vowels although its last vowel is a back one: "saatte".
 m	metre	n
 km	kilometre	n
 cm	santimetre	n
 mm	milimetre	n
+m²	metrekare	n
+km²	kilometrekare	n
 kg	kilogram	n
 g	gram	n
 L	litre	n
 ml	mililitre	n
 sa	saat	y
+h	saat	y
 dk	dakika	n
 sn	saniye	n
 TL	lira	n

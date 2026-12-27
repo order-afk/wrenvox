@@ -26,6 +26,12 @@ TEST_CASE("the words know their place in the original text") {
       {"%20'si", "yüzde 0-1 | yirmisi 1-6"},
       {"100 km/sa", "saatte 7-9 | yüz 0-3 | kilometre 4-6"},
       {"-5°C", "eksi 0-1 | beş 1-2 | derece 2-4"},
+      {"20%'si", "yüzde 2-3 | yirmisi 0-6"},
+      {"120 m²'lik", "yüz 0-3 | yirmi 0-3 | metrekarelik 4-10"},
+      {"300 bin km/sn", "saniyede 11-13 | üç 0-3 | yüz 0-3 | bin 4-7 | kilometre 8-10"},
+      {"₺10-20 bin", "on 1-3 | yirmi 4-6 | bin 7-10 | lira 0-1"},
+      {"1/5/2026", "bir 0-8 | mayıs 0-8 | iki 0-8 | bin 0-8 | yirmi 0-8 | altı 0-8"},
+      {"5+3", "beş 0-1 | artı 1-2 | üç 2-3"},
       {"No: 12/3", "numara 0-2 | on 4-6 | iki 4-6 | bölü 6-7 | üç 7-8"},
       {"TBMM'nin", "te 0-8 | be 0-8 | me 0-8 | menin 0-8"},
   };
@@ -127,12 +133,13 @@ TEST_CASE("a dash is a range, a minus or a symbol") {
 
 TEST_CASE("every unit gives its suffix away and the suffix fits the spoken word") {
   for (const auto& [symbol, unit] : TestData().units) {
-    if (symbol == "°C") continue;  // two tokens
     CAPTURE(symbol);
-    const std::vector<Token> tokens = Tokenize("5 " + symbol + "'de");
-    REQUIRE(tokens.size() == 2);
-    CHECK(tokens[1].text == symbol);
-    CHECK(tokens[1].suffix == "de");
+    if (Tokenize(symbol).size() == 1) {  // not °C and m²
+      const std::vector<Token> tokens = Tokenize("5 " + symbol + "'de");
+      REQUIRE(tokens.size() == 2);
+      CHECK(tokens[1].text == symbol);
+      CHECK(tokens[1].suffix == "de");
+    }
     CHECK(Normalize("5 " + symbol + "'de") == "beş " + AttachHarmonized(unit.spoken, "de", unit.front_suffix));
   }
   CheckRows({
@@ -168,6 +175,56 @@ TEST_CASE("a unit without a number is read only if it cannot be a word or a lett
   });
 }
 
+TEST_CASE("square metres") {
+  CheckRows({
+      {"120 m²", "yüz yirmi metrekare"},
+      {"120 m²'lik ev", "yüz yirmi metrekarelik ev"},
+      {"120 m²'lik. sonra", "yüz yirmi metrekarelik. sonra"},
+      {"2,5 km².", "iki buçuk kilometrekare."},
+      {"m² fiyatı", "metrekare fiyatı"},
+      {"50 TL/m²", "metrekarede elli lira"},
+      {"x²'a", "x ² a"},
+  });
+}
+
+TEST_CASE("behind a number a unit is found in any case") {
+  CheckRows({
+      {"5 KM", "beş kilometre"},
+      {"5 KM'ye", "beş kilometreye"},
+      {"5 Km sonra", "beş kilometre sonra"},
+      {"50 tl", "elli lira"},
+      {"16 gb", "on altı gigabayt"},
+      {"100 KM/SA", "saatte yüz kilometre"},
+      {"110 KM/H", "saatte yüz on kilometre"},
+      {"110 km/h'lik", "saatte yüz on kilometrelik"},
+      {"2,5 h", "iki buçuk saat"},
+      // Otherwise the letters count, and a single one always does.
+      {"KM taşı", "ke me taşı"},
+      {"5 H", "beş he"},
+      {"5 G", "beş ge"},
+      {"h harfi", "h harfi"},
+  });
+}
+
+TEST_CASE("a unit can stand behind a scale word") {
+  CheckRows({
+      {"300 bin km/sn", "saniyede üç yüz bin kilometre"},
+      {"5 bin m", "beş bin metre"},
+      {"5 bin m'lik", "beş bin metrelik"},
+      {"5 bin KM", "beş bin kilometre"},
+      {"1,5 milyon km", "bir virgül beş milyon kilometre"},
+      {"5 milyon 300 bin TL'ye", "beş milyon üç yüz bin liraya"},
+      {"5-10 bin km/sa", "saatte beş on bin kilometre"},
+      {"-5 bin m", "eksi beş bin metre"},
+      {"5 bin km. sonra", "beş bin kilometre sonra"},
+      {"5 bin km. Sonra", "beş bin kilometre. Sonra"},
+      {"5 bin kişi", "beş bin kişi"},
+      {"5 bine km", "beş bine kilometre"},
+      {"5 bin ₺50", "beş bin elli lira"},
+      {"5 milyon 300 kg", "beş milyon üç yüz kilogram"},
+  });
+}
+
 TEST_CASE("half is used only before a unit and some words") {
   CheckRows({
       {"3,5 saat", "üç buçuk saat"},
@@ -182,6 +239,15 @@ TEST_CASE("half is used only before a unit and some words") {
       {"3,50 km", "üç virgül elli kilometre"},
       {"3,25 km", "üç virgül yirmi beş kilometre"},
       {"4,5 yıldız", "dört virgül beş yıldız"},
+      // The words can have suffixes.
+      {"3,5 saatte", "üç buçuk saatte"},
+      {"3,5 SAATLİK", "üç buçuk saatlik"},
+      {"0,5 saat'te", "yarım saatte"},
+      {"1,5 yılda", "bir buçuk yılda"},
+      {"2,5 günlük", "iki buçuk günlük"},
+      {"2,5 haftadır", "iki buçuk haftadır"},
+      {"2,5 günde", "iki buçuk günde"},
+      {"2,5 gündoğumu", "iki virgül beş gündoğumu"},
   });
 }
 
@@ -196,6 +262,13 @@ TEST_CASE("amounts of money") {
       {"1.000.000 €", "bir milyon avro"},
       {"iPad 15 ₺50", "iPad on beş elli lira"},
       {"₺50/kg", "kilogramda elli lira"},
+      {"₺10-20", "on yirmi lira"},
+      {"₺10 – 20'ye", "on yirmi liraya"},
+      {"₺10-20-30 olur", "on yirmi otuz lira olur"},
+      {"₺10-20 milyon", "on yirmi milyon lira"},
+      {"₺10-15,50", "on on beş lira elli kuruş"},
+      {"₺10-20 kg", "on lira yirmi kilogram"},
+      {"₺10 -20", "on lira eksi yirmi"},
   });
 }
 
@@ -235,6 +308,10 @@ TEST_CASE("dates") {
       {"32.05.2026", "otuz iki nokta sıfır beş nokta iki bin yirmi altı"},
       {"12.13.2026", "on iki nokta on üç nokta iki bin yirmi altı"},
       {"00.05.2026", "sıfır sıfır nokta sıfır beş nokta iki bin yirmi altı"},
+      {"26/12/2026", "yirmi altı aralık iki bin yirmi altı"},
+      {"1/5/2026'da", "bir mayıs iki bin yirmi altıda"},
+      {"32/12/2026", "otuz iki bölü on iki bölü iki bin yirmi altı"},
+      {"26 / 12 / 2026", "yirmi altı bölü on iki bölü iki bin yirmi altı"},
   });
 }
 
@@ -253,8 +330,33 @@ TEST_CASE("separators") {
   });
 }
 
+TEST_CASE("phone numbers and postal codes without spaces") {
+  CheckRows({
+      {"05321234567", "sıfır beş yüz otuz iki yüz yirmi üç kırk beş altmış yedi"},
+      {"02120050607'yi", "sıfır iki yüz on iki sıfır sıfır beş sıfır altı sıfır yediyi"},
+      {"06420", "sıfır altı dört yüz yirmi"},
+      {"01100 Seyhan", "sıfır bir yüz Seyhan"},
+      {"06000", "sıfır altı sıfır sıfır sıfır"},
+      {"34710", "otuz dört bin yedi yüz on"},
+      {"0500", "sıfır beş yüz"},
+      {"05321", "sıfır beş üç yüz yirmi bir"},
+  });
+}
+
 TEST_CASE("percentages") {
   CheckRows({
+      {"20%", "yüzde yirmi"},
+      {"15% indirim", "yüzde on beş indirim"},
+      {"20 %", "yüzde yirmi"},
+      {"3,5%'i", "yüzde üç virgül beşi"},
+      {"20%'si.", "yüzde yirmisi."},
+      {"10-20% arası", "yüzde on yirmi arası"},
+      {"10%-20%", "yüzde on yüzde yirmi"},
+      {"%10-20%", "yüzde on yirmi"},
+      {"-5%", "eksi yüzde beş"},
+      {"20% 5", "yüzde yirmi beş"},
+      {"%20 %30", "yüzde yirmi yüzde otuz"},
+      {"5 km %", "beş kilometre %"},
       {"% 20", "yüzde yirmi"},
       {"%0,5", "yüzde sıfır virgül beş"},
       {"%100.", "yüzde yüz."},
@@ -262,14 +364,72 @@ TEST_CASE("percentages") {
   });
 }
 
+TEST_CASE("plus and equals between numbers") {
+  CheckRows({
+      {"+90", "artı doksan"},
+      {"+90 532 123 45 67", "artı doksan beş yüz otuz iki yüz yirmi üç kırk beş altmış yedi"},
+      {"(+5°C)", "artı beş derece"},
+      {"+%5", "artı yüzde beş"},
+      {"+5 km/sa", "saatte artı beş kilometre"},
+      {"1+1 daire", "bir artı bir daire"},
+      {"5 + 3 = 8", "beş artı üç eşittir sekiz"},
+      {"5+3=8", "beş artı üç eşittir sekiz"},
+      {"5 km + 3 km = 8 km", "beş kilometre artı üç kilometre eşittir sekiz kilometre"},
+      {"5 km/sa + 3 km/sa", "saatte beş kilometre artı saatte üç kilometre"},
+      {"5 = %5", "beş eşittir yüzde beş"},
+      // The amount behind them can have a sign.
+      {"-5 + 3 = -2", "eksi beş artı üç eşittir eksi iki"},
+      {"5 + -3 = 2", "beş artı eksi üç eşittir iki"},
+      {"5+-3=+2", "beş artı eksi üç eşittir artı iki"},
+      {"5 + −3°C", "beş artı eksi üç derece"},
+      {"5 km/sa + -3 km/sa", "saatte beş kilometre artı saatte eksi üç kilometre"},
+      {"5 = -%5", "beş eşittir eksi yüzde beş"},
+      {"5 = -x", "beş = - x"},
+      {"5 + - 3", "beş + - üç"},
+      {"C++5", "ce + + beş"},
+      {"a + 5", "a + beş"},
+      {"a+5", "a + beş"},
+      {"x = 5", "x = beş"},
+      {"5 + x", "beş + x"},
+      {"18+", "on sekiz +"},
+      {"5, + 3", "beş, + üç"},
+  });
+}
+
 TEST_CASE("house numbers") {
   CheckRows({
+      {"No: 12/A", "numara on iki bölü a"},
+      {"7/B'de", "yedi bölü bede"},
+      {"No: 7/B. Kat 2", "numara yedi bölü be. Kat iki"},
+      {"12 / A", "on iki / a"},
+      {"12/a", "on iki / a"},
+      {"12/AB", "on iki / a be"},
+      {"5 km/A", "beş kilometre / a"},
       {"No:5", "numara beş"},
       {"no 5", "numara beş"},
       {"NO.5", "numara beş"},
       {"No: 12", "numara on iki"},
       {"No: A", "No, a"},
       {"no", "no"},
+  });
+}
+
+TEST_CASE("the letters for the floor and the door are read next to another part of the address") {
+  CheckRows({
+      {"No: 5 D: 3", "numara beş daire üç"},
+      {"K: 2 D: 5", "kat iki daire beş"},
+      {"No:12/3 K:2 D:5", "numara on iki bölü üç kat iki daire beş"},
+      {"No: 12/A, D: 3'te", "numara on iki bölü a, daire üçte"},
+      {"No.5 D:3", "numara beş daire üç"},
+      {"Kat 2 D: 5", "Kat iki daire beş"},
+      {"Daire: 5 K: 2", "Daire, beş kat iki"},
+      {"No: 5 D: 3. Kapı", "numara beş daire üç. Kapı"},
+      {"D: 3", "de, üç"},
+      {"K: 2", "ke, iki"},
+      {"K: 2 E: 5", "ke, iki e, beş"},
+      {"Saat 5 D: 3", "Saat beş de, üç"},
+      {"No: 5 D 3", "numara beş de üç"},
+      {"No: 5 d: 3", "numara beş d, üç"},
   });
 }
 
@@ -283,7 +443,7 @@ TEST_CASE("what no rule reads passes through") {
 
 TEST_CASE("the data files load") {
   const Data& data = TestData();
-  CHECK(data.units.size() == 19);
+  CHECK(data.units.size() == 22);
   CHECK(data.units.at("kg").spoken == "kilogram");
   CHECK(!data.units.at("kg").front_suffix);
   CHECK(data.units.at("sa").front_suffix);
@@ -348,7 +508,9 @@ TEST_CASE("random input does not crash and its reading is stable") {
   const char* pieces[] = {"5", "0", "12", "2026", "3,5", ",75", "15:30", "15.30", "12.05.2026", "1.500", "m", "km",
                           "sa", "TL", "T", "L", "₺", "$", "°", "C", "%", "-", "–", "/", ".", ",", ":", "?", "!", "'",
                           "'de", "'e", "No", "Saat", "saat", "yıl", " ", " ", " ", " ", "www.", "a@b.co", "👍",
-                          "\u0327", "s", "\xFF", "\xF0\x9F"};
+                          "\u0327", "s", "\xFF", "\xF0\x9F",
+                          "+", "=", "²", "h", "KM", "bin", "12/05/2026", "05321234567", "06420", "K:", "D:", "A",
+                          "saatte"};
   std::mt19937 random(1);
   for (int round = 0; round < 20000; ++round) {
     std::string text;
@@ -375,7 +537,8 @@ TEST_CASE("random input does not crash and its reading is stable") {
 }
 
 TEST_CASE("long input takes linear time") {
-  for (std::string unit : {"a", "5", "5.", "5-", "5/", "5 km/sa-", "5-5 km/sa ", "-", "%", "₺5", "5. ", "1,", ".", "No:5 "}) {
+  for (std::string unit : {"a", "5", "5.", "5-", "5/", "5 km/sa-", "5-5 km/sa ", "-", "%", "₺5", "5. ", "1,", ".", "No:5 ",
+                           "₺5-5-", "5 bin ", "5 bin 5 bin", "5%", "5+", "5=", "1/1/2026/", "K:5 ", "m²'de", "5/A"}) {
     CAPTURE(unit);
     std::string text;
     while (text.size() < 200000) text += unit;

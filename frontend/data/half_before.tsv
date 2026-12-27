@@ -1,4 +1,5 @@
 # Before these words and the symbols in units.tsv, 3,5 is read "üç buçuk" and 0,5 is read "yarım".
+# The words can have suffixes: "3,5 saatte".
 saat
 gün
 hafta

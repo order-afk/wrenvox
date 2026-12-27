@@ -6,6 +6,10 @@
 # somebody has checked it, but its tab has to be there. A suffix keeps following the rules: "kalpten" is kalp and ten.
 # A ˈ in front of a vowel stresses it, also if suffixes follow. Without one, the stress follows the rules.
 # If written and spoken are exactly the same, the row only gives the phones and the text stays as it is.
+# If a row above gives the spoken word its phones, those of a later row count only where its written form was read:
+# "çekin" is a verb, but "check-in" is read "çekin" too and sounds different.
+# The longest row that a word begins with decides, so "iskelet" needs its row: without it, "iskeleti" would be "iskele"
+# with a suffix. A stem also tells stress_suffixes.tsv that the word is a noun or an adjective.
 &	ve	exact	
 com	kom	exact	
 SIM	sim	exact	
@@ -30,18 +34,62 @@ Apple	epıl	stem
 Microsoft	maykrosoft	stem	
 Windows	vindovs	stem	
 Chrome	krom	stem	
-Bluetooth	blutut	stem	
+Bluetooth	blutut	stem	blutut
 e-mail	imeyl	stem	
 email	imeyl	stem	
 e-posta	e posta	stem	
 Covid	kovid	stem	
 BMW	be me ve	stem	
 IBAN	iban	stem	
-FIFA	fifa	stem	
+FIFA	fifa	stem	fˈifa
 UNICEF	unisef	stem	
+UNESCO	unesko	stem	unˈesko
+nato	nato	stem	nˈato
+Play	pley	stem	plej
+Huawei	huavey	stem	
+Zoom	zum	stem	
+Louis	lui	stem	lui
+New	niv	exact	
+York	york	stem	jˈoɾk
+café	kafe	stem	
+cafe	kafe	stem	
+online	onlayn	stem	onlajn
+selfie	selfi	stem	sˈelfi
+show	şov	stem	
+çekin	çekin	exact	tʃecˈin
+check-in	çekin	stem	tʃˈecin
+taxi	taxi	stem	tˈaksi
+
+# Words with a palatal l, a long vowel or a pair of consonants that the rules read differently
 kalp	kalp	stem	kalp
+kalb	kalb	stem	kalb
 rol	rol	stem	ɾol
 hayal	hayal	stem	hajaːl
+petrol	petrol	stem	petɾol
+kontrol	kontrol	stem	kontɾol
+terminal	terminal	stem	teɾminal
+plan	plan	stem	plan
+normal	normal	stem	noɾmal
+final	final	stem	final
+klasik	klasik	stem	klasic
+klasiğ	klasiğ	stem	klasij
+iptal	iptal	stem	iptaːl
+istiklal	istiklal	stem	isticlaːl
+Kemal	Kemal	stem	cemaːl
+lale	lale	stem	laːle
+hâl	hâl	stem	haːl
+resmî	resmî	stem	ɾesmiː
+işaret	işaret	stem	iʃaːɾet
+milat	milat	stem	miːlat
+tarih	tarih	stem	taːɾih
+haziran	haziran	stem	haziːɾan
+cumhuriyet	cumhuriyet	stem	dʒumhuːɾijet
+daire	daire	stem	daːiɾe
+mesafe	mesafe	stem	mesaːfe
+saniye	saniye	stem	saːnije
+sanayi	sanayi	stem	sanaːji
+dikkat	dikkat	stem	dikkat
+mahalle	mahalle	stem	mahalle
 kilo	kilo	stem	cilo
 kilogram	kilogram	stem	ciloɡɾam
 kilometre	kilometre	stem	cilomˈetɾe
@@ -50,8 +98,23 @@ santimetre	santimetre	stem	santimˈetɾe
 milimetre	milimetre	stem	milimˈetɾe
 litre	litre	stem	lˈitɾe
 mililitre	mililitre	stem	mililˈitɾe
-kilometrekare	kilometrekare	stem	cilometɾekaɾe
+metrekare	metrekare	stem	mˈetɾekaɾe
+kilometrekare	kilometrekare	stem	cilomˈetɾekaɾe
 kilovat	kilovat	stem	cilovat
+
+# Nouns and adjectives that follow the rules. They are here for stress_suffixes.tsv: "trenle", "güzeldi".
+tren	tren	stem	tɾen
+otobüs	otobüs	stem	otobys
+uçak	uçak	stem	utʃak
+vapur	vapur	stem	vapuɾ
+feribot	feribot	stem	feɾibot
+tramvay	tramvay	stem	tɾamvaj
+bisiklet	bisiklet	stem	bisiclet
+güzel	güzel	stem	ɟyzel
+mümkün	mümkün	stem	mymcyn
+eşit	eşit	stem	eʃit
+
+# Adverbs, pronouns and particles with a stress of their own
 bence	bence	exact	bˈendʒe
 sence	sence	exact	sˈendʒe
 bizce	bizce	exact	bˈizdʒe
@@ -69,4 +132,72 @@ henüz	henüz	exact	hˈenyz
 evet	evet	exact	ˈevet
 hayır	hayır	exact	hˈajɯɾ
 lütfen	lütfen	exact	lˈytfen
+yoksa	yoksa	exact	jˈoksa
+varsa	varsa	exact	vˈaɾsa
+önce	önce	exact	ˈøndʒe
+yeniden	yeniden	exact	jˈeniden
+hemen	hemen	exact	hˈemen
+başka	başka	exact	bˈaʃka
+örneğin	örneğin	exact	ˈøɾnejin
+bugün	bugün	stem	bˈuɟyn
+bugünkü	bugünkü	stem	bˈuɟyncy
+yarın	yarın	stem	jˈaɾɯn
+ileri	ileri	stem	ilˈeɾi
+içeri	içeri	stem	itʃˈeɾi
+dışarı	dışarı	stem	dɯʃˈaɾɯ
+yukarı	yukarı	stem	jukˈaɾɯ
+aşağı	aşağı	stem	aʃˈaɯ
+aşağıla	aşağıla	stem	aʃaɯɫa
+aşağılık	aşağılık	stem	aʃaɯɫɯk
+Türkçe	Türkçe	stem	tˈyɾctʃe
+merhaba	merhaba	stem	mˈeɾhaba
+vesaire	vesaire	exact	vesˈaːiɾe
+
+# -mAdAn is a negation in these verbs: "gelmeden". In "uygulamadan" it is a noun.
+gelmeden	gelmeden	exact	ɟˈelmeden
+gitmeden	gitmeden	exact	ɟˈitmeden
+varmadan	varmadan	exact	vˈaɾmadan
+dönmeden	dönmeden	exact	dˈønmeden
+geçmeden	geçmeden	exact	ɟˈetʃmeden
+girmeden	girmeden	exact	ɟˈiɾmeden
+çıkmadan	çıkmadan	exact	tʃˈɯkmadan
+olmadan	olmadan	exact	ˈoɫmadan
+yapmadan	yapmadan	exact	jˈapmadan
+almadan	almadan	exact	ˈaɫmadan
+durmadan	durmadan	exact	dˈuɾmadan
+görmeden	görmeden	exact	ɟˈøɾmeden
+
+# Compounds and days of the week
+yüzyıl	yüzyıl	stem	jˈyzjɯɫ
+karayol	karayol	stem	kaɾˈajoɫ
+havaliman	havaliman	stem	havˈaliman
+kuzeybatı	kuzeybatı	stem	kuzˈejbatɯ
+kuzeydoğu	kuzeydoğu	stem	kuzˈejdou
+güneybatı	güneybatı	stem	ɟynˈejbatɯ
+güneydoğu	güneydoğu	stem	ɟynˈejdou
+pazartesi	pazartesi	stem	pazˈaɾtesi
+çarşamba	çarşamba	stem	tʃaɾʃˈamba
+perşembe	perşembe	stem	peɾʃˈembe
+cumartesi	cumartesi	stem	dʒumˈaɾtesi
+
+# Loanwords and places with a stress of their own
 kilise	kilise	stem	cilˈise
+numara	numara	stem	numˈaɾa
+lira	lira	stem	lˈiɾa
+avro	avro	stem	ˈavɾo
+rota	rota	stem	ɾˈota
+kamera	kamera	stem	kamˈeɾa
+gişe	gişe	stem	ɟˈiʃe
+iskele	iskele	stem	iscˈele
+iskelet	iskelet	stem	iscelet
+posta	posta	stem	pˈosta
+postane	postane	stem	postane
+radyo	radyo	stem	ɾˈadjo
+taksi	taksi	stem	tˈaksi
+taksit	taksit	stem	taksit
+dosya	dosya	stem	dˈosja
+kablo	kablo	stem	kˈabɫo
+banka	banka	stem	bˈanka
+lamba	lamba	stem	lˈamba
+Londra	Londra	stem	lˈondɾa
+Fatih	Fatih	stem	fˈaːtih

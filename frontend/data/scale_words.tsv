@@ -1,4 +1,4 @@
-# The words that can stand between a number and its currency: "₺5 milyon" is "beş milyon lira".
+# The words that can stand between a number and its currency or unit: "₺5 milyon" is "beş milyon lira".
 bin
 milyon
 milyar

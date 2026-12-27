@@ -36,7 +36,7 @@ std::string Frontend::Normalize(std::string_view utf8) const {
 std::vector<Word> Frontend::Process(std::string_view utf8) const {
   std::vector<Word> words;
   for (Spoken& spoken : NormalizeTokens(Tokenize(utf8), impl_->data)) {
-    const std::string lower = LowerTr(spoken.text);
+    const std::string lower = LowerTr(spoken.sounds_like.empty() ? spoken.text : spoken.sounds_like);
     std::vector<Phone> phones = ToPhones(lower, impl_->data);
     AssignStress(lower, &phones, impl_->data);
     words.push_back({std::move(spoken.text), std::move(phones), spoken.begin, spoken.end, spoken.after});

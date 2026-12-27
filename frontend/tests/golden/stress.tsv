@@ -1,0 +1,140 @@
+# Single words: sounds and stress.
+# Columns: input, expected_text, expected_phones, approved.
+# Only the project owner sets approved to y or n. A new row has a ?. tools/golden_report.py explains the rest.
+
+# --- Sounds: the table of Task 6 ---
+kar	kar	kˈaɾ	y
+kâr	kâr	cˈaɾ	y
+kitap	kitap	citˈap	y
+ekmek	ekmek	ecmˈec	y
+gel	gel	ɟˈel	y
+kol	kol	kˈoɫ	y
+yıl	yıl	jˈɯɫ	y
+dağ	dağ	dˈaː	y
+saat	saat	saˈat	y
+dağı	dağı	daˈɯ	y
+yağmur	yağmur	jaːmˈuɾ	y
+değil	değil	dejˈil	y
+eğlence	eğlence	ejlendʒˈe	y
+öğretmen	öğretmen	øːɾetmˈen	y
+soğuk	soğuk	soˈuk	y
+ağaç	ağaç	aˈatʃ	y
+kalp	kalp	kˈalp	y
+rol	rol	ɾˈol	y
+hayal	hayal	hajˈaːl	y
+
+# --- Stress: the table of Task 7 ---
+okulda	okulda	okuɫdˈa	y
+elma	elma	elmˈa	y
+dondurma	dondurma	donduɾmˈa	y
+Ankara	Ankara	ˈankaɾa	y
+İstanbul'a	İstanbula	istˈanbuɫa	y
+gelmedi	gelmedi	ɟˈelmedi	y
+gelmiyor	gelmiyor	ɟˈelmijoɾ	y
+geliyor	geliyor	ɟelˈijoɾ	y
+arabayla	arabayla	aɾabˈajɫa	y
+yayla	yayla	jajɫˈa	y
+çocukken	çocukken	tʃodʒˈukcen	y
+bence	bence	bˈendʒe	y
+
+# --- Places ---
+İzmir'de	İzmirde	ˈizmiɾde	y
+Adana	Adana	adˈana	y
+Antalya'ya	Antalyaya	antˈaɫjaja	y
+Eskişehir'de	Eskişehirde	escˈiʃehiɾde	y
+Diyarbakır	Diyarbakır	dijˈaɾbakɯɾ	y
+Trabzon'un	Trabzonun	tɾˈabzonun	y
+Kahramanmaraş	Kahramanmaraş	kahɾamˈanmaɾaʃ	y
+Gaziantep'ten	Gaziantepten	ɡaziˈantepten	y
+Zonguldak	Zonguldak	zonɡˈuɫdak	y
+Tunceli	Tunceli	tˈundʒeli	y
+Kırıkkale	Kırıkkale	kɯɾˈɯkkale	y
+Türkiye'nin	Türkiyenin	tˈyɾcijenin	y
+Avrupa	Avrupa	avɾˈupa	y
+Almanya'da	Almanyada	aɫmˈanjada	y
+Fransa	Fransa	fɾˈansa	y
+Londra'dan	Londradan	lˈondɾadan	y
+Paris	Paris	pˈaɾis	y
+Amerika	Amerika	amˈeɾika	y
+Kıbrıs	Kıbrıs	kˈɯbɾɯs	y
+
+# --- Ordinary words that look like a place ---
+konyak	konyak	konjˈak	y
+ordusu	ordusu	oɾdusˈu	y
+aydınlık	aydınlık	ajdɯnɫˈɯk	y
+
+# --- Negation, and words that only look like it ---
+yapmadım	yapmadım	jˈapmadɯm	y
+görmedik	görmedik	ɟˈøɾmedic	y
+bilmiyorum	bilmiyorum	bˈilmijoɾum	y
+olmayacak	olmayacak	ˈoɫmajadʒak	y
+gitmemiş	gitmemiş	ɟˈitmemiʃ	y
+gelmez	gelmez	ɟelmˈez	y
+komedi	komedi	komedˈi	y
+uygulama	uygulama	ujɡuɫamˈa	y
+
+# --- -yor ---
+okuyorlar	okuyorlar	okˈujoɾɫaɾ	y
+gidiyorum	gidiyorum	ɟidˈijoɾum	y
+yorgun	yorgun	joɾɡˈun	y
+
+# --- -ken ---
+gelirken	gelirken	ɟelˈiɾcen	y
+evdeyken	evdeyken	evdˈejcen	y
+erken	erken	eɾcˈen	y
+yelken	yelken	jelcˈen	y
+
+# --- -yla ---
+kapıyla	kapıyla	kapˈɯjɫa	y
+öyle	öyle	ˈøjle	y
+böyle	böyle	bˈøjle	y
+söyle	söyle	søjlˈe	y
+abla	abla	abɫˈa	y
+tarla	tarla	taɾɫˈa	y
+
+# --- Words with a stress of their own ---
+sonra	sonra	sˈonɾa	y
+şimdi	şimdi	ʃˈimdi	y
+nasıl	nasıl	nˈasɯɫ	y
+nerede	nerede	nˈeɾede	y
+hangisi	hangisi	hˈanɟisi	y
+belki	belki	bˈelci	y
+ancak	ancak	ˈandʒak	y
+henüz	henüz	hˈenyz	y
+yalnız	yalnız	jˈaɫnɯz	y
+önce	önce	ˈøndʒe	y
+bugün	bugün	bˈuɟyn	y
+yarın	yarın	jˈaɾɯn	y
+hemen	hemen	hˈemen	y
+Türkçe	Türkçe	tˈyɾctʃe	y
+içeri	içeri	itʃˈeɾi	y
+dışarı	dışarı	dɯʃˈaɾɯ	y
+yukarıda	yukarıda	jukˈaɾɯda	y
+aşağıda	aşağıda	aʃˈaɯda	y
+
+# --- Deferred from Tasks 6 and 7 ---
+# In "dikkat" the rules give the first k another sound than the second one. "kalbi" loses the l of "kalp".
+metrekare	metrekare	mˈetɾekaɾe	y
+kilometrekare	kilometrekare	cilomˈetɾekaɾe	y
+kalbi	kalbi	kalbˈi	y
+dikkat	dikkat	dikkˈat	y
+dikkatli	dikkatli	dikkatlˈi	y
+resmî	resmî	ɾesmˈiː	y
+
+# --- Other endings that are not stressed ---
+# Behind a consonant, -lA, -CA and the copula need the word in lexicon.tsv, and so does -mAdAn. docs/known-limitations.md
+# has examples of words that are not there.
+trenle	trenle	tɾˈenle	y
+güzeldi	güzeldi	ɟyzˈeldi	y
+hastaymış	hastaymış	hastˈajmɯʃ	y
+gelmeden	gelmeden	ɟˈelmeden	y
+gelmesin	gelmesin	ɟˈelmesin	y
+güzelce	güzelce	ɟyzˈeldʒe	y
+banka	banka	bˈanka	y
+
+# --- The endings for "you", "I am" and "if" ---
+# They are never stressed: "varacAksınız".
+geleceksiniz	geleceksiniz	ɟeledʒˈecsiniz	y
+öğretmensiniz	öğretmensiniz	øːɾetmˈensiniz	y
+iyiyim	iyiyim	ijˈijim	y
+yoksa	yoksa	jˈoksa	y

@@ -132,6 +132,11 @@ TEST_CASE("ToIpa writes the stress before the vowel, the length behind it and th
   CHECK(ToIpa({}) == "");
 }
 
+TEST_CASE("check-in does not sound like the verb with the same spelling") {
+  CHECK(TestFrontend().Normalize("Check-in'den sonra sağa çekin.") == "çekinden sonra sağa çekin.");
+  CHECK(Ipa("Check-in'den sonra sağa çekin.") == "tʃˈecinden sˈonɾa saˈa tʃecˈin.");
+}
+
 TEST_CASE("a word that nobody can pronounce has no phones and leaves no gap in ToIpa") {
   CHECK(TestFrontend().Normalize("Ankara - İzmir") == "Ankara - İzmir");
   const std::vector<Word> words = TestFrontend().Process("Ankara - İzmir");
@@ -158,7 +163,7 @@ TEST_CASE("Normalize and Process read the same words, and reading them again cha
     CAPTURE(row.input);
     CHECK(TestFrontend().Normalize(row.input) == row.expected);
     CHECK(TestFrontend().Normalize(row.expected) == row.expected);
-    // The phones follow from the reading alone.
+    // The phones follow from the reading alone, unless a word such as "check-in" has phones of its own.
     CHECK(Ipa(row.input) == Ipa(row.expected));
     std::string words;
     for (const Word& word : TestFrontend().Process(row.input)) words += word.text + " ";

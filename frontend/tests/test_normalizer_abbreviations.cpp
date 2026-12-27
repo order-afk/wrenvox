@@ -77,6 +77,9 @@ TEST_CASE("the words know their place in the original text") {
       {"Tamam 👍", "Tamam 0-5"},
       {"👍👍 Ali 👍 Veli", "Ali 5-8 | Veli 12-16"},
       {"www.x.com'a", "iks 0-11 | nokta 0-11 | koma 0-11"},
+      {"MÖ 500", "milattan 0-2 | önce 0-2 | beş 3-6 | yüz 3-6"},
+      {"Tel: 5", "Telefon 0-4 | beş 5-6"},
+      {"Louis XIV'ün", "on 6-12 | dördüncü 6-12 | luinin 0-5"},
   };
   for (const Row& row : rows) {
     CAPTURE(row.input);
@@ -135,6 +138,49 @@ TEST_CASE("abbreviations in capitals, joined and with a suffix") {
   });
 }
 
+TEST_CASE("a street with a number has no possessive") {
+  CheckRows({
+      {"1453. Sok.", "bin dört yüz elli üçüncü Sokak"},
+      {"1453. Sk. No: 9", "bin dört yüz elli üçüncü Sokak numara dokuz"},
+      {"3. Cad. No: 14", "üçüncü Cadde numara on dört"},
+      {"7. CD.", "yedinci Cadde"},
+      {"7. Blv.", "yedinci Bulvar"},
+      {"XIV. Cad.", "on dördüncü Cadde"},
+      {"3. Cad.'ye", "üçüncü Caddeye"},
+      {"3. Sok.'ta", "üçüncü Sokakta"},
+      {"3. Sok.'a", "üçüncü Sokağa"},
+      {"3. Sok.'nda", "üçüncü Sokağında"},  // written for "Sokağı"
+      {"5. Lale Sok.", "beşinci Lale Sokağı"},
+      {"No: 5. Sok.", "numara beş. Sokağı"},
+      {"5. Dr. Ali", "beşinci Doktor Ali"},
+  });
+}
+
+TEST_CASE("an abbreviation can end with a colon") {
+  CheckRows({
+      {"Tel: 0216", "Telefon, sıfır iki yüz on altı"},
+      {"TEL:5", "Telefon, beş"},
+      {"Tel.: 5", "Telefon, beş"},
+      {"Tel : 5", "Tel, beş"},
+      {"tel: 5", "tel, beş"},
+      {"Tel:", "Telefon,"},
+  });
+}
+
+TEST_CASE("an era before a number needs no periods") {
+  CheckRows({
+      {"MÖ 500", "milattan önce beş yüz"},
+      {"MÖ IV. yüzyıl", "milattan önce dördüncü yüzyıl"},
+      {"MS 2. yüzyıl", "milattan sonra ikinci yüzyıl"},
+      {"MÖ", "mö"},
+      {"MÖ500", "mö beş yüz"},
+      {"MS hastası", "me se hastası"},
+      {"MS'li 5", "me seli beş"},
+      {"Mö 500", "Mö beş yüz"},
+      {"TC 5", "te ce beş"},
+  });
+}
+
 TEST_CASE("a word that only looks like an abbreviation stays") {
   CheckRows({
       {"Onu içeri sok.", "Onu içeri sok."},
@@ -167,6 +213,44 @@ TEST_CASE("initials do not end the sentence") {
       {"T.C.'nin", "te cenin"},
       {"T.C.", "te ce."},
       {"K.K.T.C.", "ke ke te ce."},
+  });
+}
+
+TEST_CASE("a letter behind words such as plan is no initial") {
+  CheckRows({
+      {"Plan B. Sonra", "Plan be. Sonra"},
+      {"VİTAMİN C. Ayrıca", "vitamin ce. Ayrıca"},
+      {"Plan B. sonra", "Plan be sonra"},
+      {"Plan, B. Sonra", "Plan, be Sonra"},
+      {"Kapı A.", "Kapı a."},
+      {"Yazar B. Sonra", "Yazar be Sonra"},
+  });
+}
+
+TEST_CASE("a Roman numeral behind the name of a ruler is spoken before it") {
+  CheckRows({
+      {"Louis XIV", "on dördüncü lui"},
+      {"Kral LOUIS XIV.", "Kral on dördüncü lui."},
+      {"Louis XIV'ün sarayı", "on dördüncü luinin sarayı"},
+      {"Louis XIV. Sonra", "on dördüncü lui. Sonra"},
+      {"Elizabeth II, kraliçe", "ikinci Elizabeth, kraliçe"},
+      {"Elizabeth II'nin", "ikinci Elizabethin"},
+      // The numeral belongs to the next word here.
+      {"Louis XIV. yüzyılda", "lui on dördüncü yüzyılda"},
+      {"Louis V", "lui ve"},
+      {"Louis Iv", "lui Iv"},
+      {"Louis-XIV", "lui - xıv"},
+      {"Ali XIV", "Ali xıv"},
+  });
+}
+
+TEST_CASE("a slash between two names is silent") {
+  CheckRows({
+      {"Kadıköy/İstanbul", "Kadıköy İstanbul"},
+      {"Kadıköy/İstanbul/Türkiye", "Kadıköy İstanbul Türkiye"},
+      {"Kadıköy / İstanbul", "Kadıköy / İstanbul"},
+      {"ve/veya", "ve / veya"},
+      {"TL/Gün", "lira / Gün"},
   });
 }
 
@@ -298,6 +382,10 @@ TEST_CASE("web addresses") {
       {"www.turk-telekom.com.tr", "turk tire telekom nokta kom nokta te re"},
       {"https://ali:gizli@ornek.com/x", "ornek nokta kom"},
       {"https://www.", "çift ve çift ve çift ve."},
+      {"ornek.com adresine gidin.", "ornek nokta kom adresine gidin."},
+      {"Ornek.com.tr'ye", "ornek nokta kom nokta te reye"},
+      {"ornek.com/haber?a=1 adresi", "ornek nokta kom adresi"},
+      {"Bitti.Net değil", "Bitti. Net değil"},
   });
 }
 
@@ -336,8 +424,9 @@ TEST_CASE("every entry of the tables is read as it says, and the reading is stab
   for (const auto& [written, abbreviation] : data.abbreviations) {
     CAPTURE(written);
     const std::string& spoken = abbreviation.spoken;
-    CHECK(Normalize(written + " ev") == spoken + " ev");
-    CHECK(Normalize(written) == spoken + (abbreviation.ends_sentence ? "." : ""));
+    const std::string mark = written.back() == ':' ? "," : "";
+    CHECK(Normalize(written + " ev") == spoken + mark + " ev");
+    CHECK(Normalize(written) == spoken + (abbreviation.ends_sentence ? "." : mark));
     CHECK(Normalize(spoken) == spoken);
     CHECK(Normalize(spoken + ".") == spoken + ".");
   }
@@ -389,7 +478,8 @@ TEST_CASE("the phones of the lexicon are loaded for the next step") {
 
 TEST_CASE("a missing data file is reported by name") {
   for (const char* name : {"scale_words.tsv", "suffixes.tsv", "abbreviations.tsv", "acronyms.tsv", "letter_names.tsv",
-                           "lexicon.tsv", "address_symbols.tsv", "roman_keywords.tsv"}) {
+                           "lexicon.tsv", "address_symbols.tsv", "roman_keywords.tsv", "numbered_streets.tsv",
+                           "ruler_names.tsv", "letter_labels.tsv"}) {
     CAPTURE(name);
     const DataCopy copy;
     copy.Remove(name);
@@ -403,8 +493,11 @@ TEST_CASE("a bad line is reported with its number") {
   } rows[] = {
       {"abbreviations.tsv", "Dr.\tDoktor\n", ":1: expected 3 columns"},
       {"abbreviations.tsv", "Dr.\tDoktor\tx\n", ":1: ends_sentence must be y or n"},
-      {"abbreviations.tsv", "Dr\tDoktor\tn\n", ":1: Dr has no period at the end"},
+      {"abbreviations.tsv", "Dr\tDoktor\tn\n", ":1: Dr has no period or colon at the end"},
       {"abbreviations.tsv", "vb.\tve benzeri\ty\nVb.\tve benzeri\ty\n", ":2: Vb. is listed twice"},
+      {"numbered_streets.tsv", "Cad.\n", ":1: expected 2 columns"},
+      {"numbered_streets.tsv", "Cadd.\tCadde\n", ":1: Cadd. is not in abbreviations.tsv"},
+      {"numbered_streets.tsv", "Cad.\tCadde\nCad.\tCadde\n", ":2: Cad. is listed twice"},
       {"acronyms.tsv", "ABD\tx\n", ":1: type must be spell or word"},
       {"acronyms.tsv", "ABD\tspell\nabd\tword\n", ":2: abd is listed twice"},
       {"letter_names.tsv", "ab\tabe\n", ":1: ab is not one letter"},
@@ -449,7 +542,8 @@ TEST_CASE("random input does not crash and its reading is stable") {
                           "IV.", "I.", "C.", "Bölüm", "Madde", "TBMM", "NATO", "ABD", "saat", "WhatsApp", "GOOGLE",
                           "Instagram", "Wi", "Fi", "com", "km", "KM", "m", "TL", "₺", "milyon", "bin", "5", "3,5", "12",
                           ".", ".", ",", "…", "?", "(", ")", "'", "’", "-", "–", "/", "&", "@", "%", "👍", "\uFE0F",
-                          "•", "+", "www.trt.net", "www.örn", "https://a", "a@b.com", "a@b.no", "a", "b", "e", "u",
+                          "•", "+", "MÖ", "MS", "Louis", "XIV", "Plan", "plan", "Tel", "Tel:", "D:", "K:", ".com",
+                          "x.com", "Ankara", "5.", "Cad.", "m²", "=", "www.trt.net", "www.örn", "https://a", "a@b.com", "a@b.no", "a", "b", "e", "u",
                           "da", "nin", "ye", "si", "r", "z", " ", " ", " ", " ", " ", " ", " ", " "};
   std::mt19937 random(1);
   for (int round = 0; round < 40000; ++round) {
@@ -481,7 +575,8 @@ TEST_CASE("random input does not crash and its reading is stable") {
 TEST_CASE("long input takes linear time") {
   for (std::string unit : {"A", "B", "IV. ", "I.", "M.Ö.", "Dr.", "vb.(", "vb. ", "Wi-", "Wi-Fi", "google", "Google ",
                            "googlela", "TBMM'nin ", "D-5", "&", "👍", "www.a.", "www.b/", "a@b.co ", "₺5 bin ",
-                           "₺5 bin 5 bin ", "'", "(", "A.'"}) {
+                           "₺5 bin 5 bin ", "'", "(", "A.'",
+                           "Louis XIV ", "Plan B. ", "MÖ 5 ", "Tel:", "Ali/", "a.com ", "5. Sok.", "XIV "}) {
     CAPTURE(unit);
     std::string text;
     while (text.size() < 200000) text += unit;

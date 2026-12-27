@@ -196,6 +196,28 @@ TEST_CASE("web addresses end before the punctuation of the sentence") {
   });
 }
 
+TEST_CASE("a web address without a prefix ends in a domain that is well known") {
+  CheckRows({
+      {"ornek.com", "Url[ornek.com] 0-9"},
+      {"ORNEK.COM'a", "Url[ORNEK.COM] 0-9 | Punct['] 9-10 | Word[a] 10-11"},
+      {"BILGI.INFO", "Url[BILGI.INFO] 0-10"},
+      {"(a1-b.com.tr).", "Punct[(] 0-1 | Url[a1-b.com.tr] 1-12 | Punct[)] 12-13 | Punct[.] 13-14"},
+      {"3dornek.net", "Url[3dornek.net] 0-11"},
+      {"ornek.com/a?b=1, x", "Url[ornek.com/a?b=1] 0-15 | Punct[,] 15-16 | _Word[x] 17-18"},
+      {"ornek.com:8080/a", "Url[ornek.com:8080/a] 0-16"},
+      {"ornek.com: x", "Url[ornek.com] 0-9 | Punct[:] 9-10 | _Word[x] 11-12"},
+      {"ornek.com.Sonra", "Url[ornek.com] 0-9 | Punct[.] 9-10 | Word[Sonra] 10-15"},
+      // A space is missing here. A domain is never written like this.
+      {"Bitti.Net", "Word[Bitti] 0-5 | Punct[.] 5-6 | Word[Net] 6-9"},
+      {"ornek.comda", "Word[ornek] 0-5 | Punct[.] 5-6 | Word[comda] 6-11"},
+      {"ornek.xyz", "Word[ornek] 0-5 | Punct[.] 5-6 | Word[xyz] 6-9"},
+      {"5.com", "Number[5] 0-1 | Punct[.] 1-2 | Word[com] 2-5"},
+      {".com", "Punct[.] 0-1 | Word[com] 1-4"},
+      {"ornek..com", "Word[ornek] 0-5 | Punct[.] 5-6 | Punct[.] 6-7 | Word[com] 7-10"},
+      {"a.com@", "Word[a] 0-1 | Punct[.] 1-2 | Word[com] 2-5 | Symbol[@] 5-6"},
+  });
+}
+
 TEST_CASE("email addresses") {
   CheckRows({
       {"ali@ornek.com.", "Email[ali@ornek.com] 0-13 | Punct[.] 13-14"},
@@ -255,7 +277,7 @@ TEST_CASE("broken UTF-8 is skipped") {
 TEST_CASE("random input does not crash and gives ordered tokens") {
   // Pieces that reach every branch, mixed with raw bytes.
   const char* pieces[] = {"a", "N", "TL", "sa", "5", "'", "’", ".", ",", ":", "-", "@", "/", " ", "www.", "https://",
-                          "ş", "\u0327", "₺", "👍", "\u200B", "_", "com", "\xFF", "\xF0\x9F"};
+                          "ş", "\u0327", "₺", "👍", "\u200B", "_", "com", ".com", "\xFF", "\xF0\x9F"};
   std::mt19937 random(1);
   bool valid = true;
   for (int round = 0; round < 2000; ++round) {
@@ -282,7 +304,8 @@ TEST_CASE("random input does not crash and gives ordered tokens") {
 
 TEST_CASE("long input without spaces takes linear time") {
   // Each unit restarts the search for an email address or a web address, which must not scan the whole rest again.
-  for (std::string unit : {"a", "5", "a.", "a@", "a@b.", "a'", "www.", "https://", "1.", "👍", "'", "a@b.5"}) {
+  for (std::string unit : {"a", "5", "a.", "a@", "a@b.", "a'", "www.", "https://", "1.", "👍", "'", "a@b.5",
+                           "a.com.", "a.com,", "a.com/'", "a-", "com.@"}) {
     CAPTURE(unit);
     std::string text;
     while (text.size() < 200000) text += unit;

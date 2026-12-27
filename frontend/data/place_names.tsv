@@ -104,6 +104,38 @@ Tarsus	1
 Türkiye	1
 Urfa	1
 
+# Districts, regions, countries and names in addresses. Londra and Fatih are in lexicon.tsv, because their phones do not
+# follow the rules either.
+Akdeniz	1
+Almanya	2
+Amerika	2
+Anadolu	2
+Atatürk	2
+Avrasya	2
+Avrupa	2
+Bağdat	1
+Beşiktaş	2
+Bodrum	1
+Bornova	1
+Büyükdere	2
+Çankaya	1
+Ege	1
+Fransa	1
+İnönü	2
+Kadıköy	2
+Karadeniz	2
+Karşıyaka	2
+Kıbrıs	1
+Kızılay	2
+Konak	1
+Levent	1
+Maltepe	1
+Marmara	1
+Paris	1
+Şişli	1
+Taksim	1
+Üsküdar	2
+
 # Other words
 ağrılar	-
 ağrılı	-
@@ -113,8 +145,10 @@ aydınlan	-
 aydınlar	-
 aydınlat	-
 aydınlık	-
+egemen	-
 hatayı	-
 hataya	-
 hatayla	-
+konakla	-
 ordular	-
 ordusu	-
