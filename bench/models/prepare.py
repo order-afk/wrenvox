@@ -25,6 +25,7 @@ PIPER_URL = (
 )
 PIPER_SHA256 = "2ee3c18b5dc0a5faf913f995b027163befa6e7a6ad2f5c6b8a2e99fe1aad8b6d"
 PIPER_MODEL = "vits-piper-tr_TR-fahrettin-medium/tr_TR-fahrettin-medium.onnx"
+PIPER_CONFIG = "vits-piper-tr_TR-fahrettin-medium/tr_TR-fahrettin-medium.onnx.json"
 
 
 class SplitInfo(NamedTuple):
@@ -35,25 +36,34 @@ class SplitInfo(NamedTuple):
 
 def fetch(url: str, sha256: str, member: str, dest: Path) -> None:
     """Downloads a .tar.bz2 archive, verifies it and extracts one file of it to dest."""
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
-        archive, model = Path(tmp, "archive"), Path(tmp, "model")
+    fetch_all(url, sha256, {member: dest.name}, dest.parent)
+
+
+def fetch_all(url: str, sha256: str, members: dict[str, str], out_dir: Path) -> None:
+    """The same for several files of one archive. members has the name of each in out_dir."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=out_dir) as tmp:
+        archive = Path(tmp, "archive")
         with urllib.request.urlopen(url) as src, archive.open("wb") as out:
             shutil.copyfileobj(src, out)
         with archive.open("rb") as f:
             actual = hashlib.file_digest(f, "sha256").hexdigest()
         if actual != sha256:
             raise ValueError(f"SHA-256 of {url} is {actual}, expected {sha256}")
-        with tarfile.open(archive, "r:bz2") as tar, model.open("wb") as out:
-            shutil.copyfileobj(tar.extractfile(member), out)
-        model.replace(dest)  # only a verified, complete file gets the final name
+        with tarfile.open(archive, "r:bz2") as tar:
+            for member, name in members.items():
+                with Path(tmp, name).open("wb") as out:
+                    shutil.copyfileobj(tar.extractfile(member), out)
+        for name in members.values():
+            Path(tmp, name).replace(out_dir / name)  # only a verified, complete file gets the final name
 
 
 def fetch_piper(out_dir: Path) -> Path:
-    model = out_dir / "piper.onnx"
-    if not model.exists():
-        fetch(PIPER_URL, PIPER_SHA256, PIPER_MODEL, model)
-    return model
+    """Returns the voice. Its config, which has the phone ids, is next to it as piper.onnx.json."""
+    members = {PIPER_MODEL: "piper.onnx", PIPER_CONFIG: "piper.onnx.json"}
+    if not all((out_dir / name).exists() for name in members.values()):
+        fetch_all(PIPER_URL, PIPER_SHA256, members, out_dir)
+    return out_dir / "piper.onnx"
 
 
 def split_piper(src: Path, out_dir: Path) -> SplitInfo:

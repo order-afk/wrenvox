@@ -16,9 +16,9 @@ SIM	sim	exact
 PIN	pin	exact	
 WC	ve ce	exact	
 WhatsApp	vatsap	stem	
-Wi-Fi	vayfay	stem	
-WiFi	vayfay	stem	
-Google	gugıl	stem	
+Wi-Fi	vayfay	stem	vˈajfaj
+WiFi	vayfay	stem	vˈajfaj
+Google	gugıl	stem	ɡˈuɡɯɫ
 Gmail	cimeyl	stem	
 YouTube	yutup	stem	
 Facebook	feysbuk	stem	
@@ -78,6 +78,7 @@ istiklal	istiklal	stem	isticlaːl
 Kemal	Kemal	stem	cemaːl
 lale	lale	stem	laːle
 hâl	hâl	stem	haːl
+kâr	kâr	stem	caːɾ
 resmî	resmî	stem	ɾesmiː
 işaret	işaret	stem	iʃaːɾet
 milat	milat	stem	miːlat
@@ -168,7 +169,6 @@ durmadan	durmadan	exact	dˈuɾmadan
 görmeden	görmeden	exact	ɟˈøɾmeden
 
 # Compounds and days of the week
-yüzyıl	yüzyıl	stem	jˈyzjɯɫ
 karayol	karayol	stem	kaɾˈajoɫ
 havaliman	havaliman	stem	havˈaliman
 kuzeybatı	kuzeybatı	stem	kuzˈejbatɯ

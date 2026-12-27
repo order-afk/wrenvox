@@ -1,0 +1,51 @@
+# Our symbols as symbols of the temporary Piper voice, tr_TR-fahrettin-medium.
+# Columns: our symbol, Piper symbols.
+# The second column has keys of phoneme_id_map in the config of the voice, with one space between two. If it is empty,
+# the symbol is left out.
+# The space between two words and the frame of a sentence (^ _ $) are not here: the code writes them.
+# Some symbols also depend on their neighbors in the word: see piper_phone in tools/piper_listen.py.
+
+# --- Phones: every symbol of frontend/data/phone_inventory.tsv ---
+# ɡ is the IPA letter U+0261. The voice has an id for the ASCII letter too, but it was not trained with it.
+# œ is ö for this voice. Its ø is a short ü. It heard c only in a few words, such as iki, so the palatal k is a k here.
+a	a
+e	e
+ɯ	ɯ
+i	i
+o	o
+ø	œ
+u	u
+y	y
+b	b
+dʒ	d ʒ
+tʃ	t ʃ
+d	d
+f	f
+ɡ	ɡ
+ɟ	ɟ
+h	h
+ʒ	ʒ
+k	k
+c	k
+ɫ	ɫ
+l	l
+m	m
+n	n
+p	p
+ɾ	ɾ
+s	s
+ʃ	ʃ
+t	t
+v	v
+j	j
+z	z
+
+# --- Stress, in front of the vowel, and length, behind it ---
+ˈ	ˈ
+ː	ː
+
+# --- Boundaries ---
+,	,
+.	.
+?	?
+!	!

@@ -247,7 +247,7 @@ Phone inventory: vowels `a e ɯ i o ø u y` (length `ː`); consonants `b dʒ tʃ
 | Word | Phones | Word | Phones |
 |---|---|---|---|
 | kar | `kaɾ` | dağı | `daɯ` |
-| kâr | `caɾ` | yağmur | `jaːmuɾ` |
+| kâr | `caːɾ` | yağmur | `jaːmuɾ` |
 | kitap | `citap` | değil | `dejil` |
 | ekmek | `ecmec` | eğlence | `ejlendʒe` |
 | gel | `ɟel` | öğretmen | `øːɾetmen` |
@@ -336,10 +336,10 @@ To check the text frontend by ear and to prepare the temporary voice for Phase 2
 
 **Interfaces:** Produces `piper_map.tsv` (`our_symbol ⇥ piper_symbols`, also read by C++ in Phase 2) and `python tools/piper_listen.py "text" --out output.wav`
 
-- [ ] **Step 1: Write the test:** every symbol in the phone inventory has a mapping, and its target exists among the keys of the model's `phoneme_id_map`.
-- [ ] **Step 2:** See it fail, then write the mapping and the tool. The model is `fahrettin-medium`; a script downloads it and it never enters the repo. The outputs are for development only.
-- [ ] **Step 3:** Generate 20 sentences from the golden set, let the project owner listen, and handle objections as in Task 10, step 4.
-- [ ] **Step 4:** `git commit -m "add Piper listening tool"`
+- [x] **Step 1: Write the test:** every symbol in the phone inventory has a mapping, and its target exists among the keys of the model's `phoneme_id_map`.
+- [x] **Step 2:** See it fail, then write the mapping and the tool. The model is `fahrettin-medium`; a script downloads it and it never enters the repo. The outputs are for development only.
+- [x] **Step 3:** Generate 20 sentences from the golden set, let the project owner listen, and handle objections as in Task 10, step 4.
+- [x] **Step 4:** `git commit -m "add Piper listening tool"`
 
 ## Definition of done
 

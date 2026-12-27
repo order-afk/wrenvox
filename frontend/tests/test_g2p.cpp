@@ -79,7 +79,7 @@ Data LoadCopy(const DataCopy& copy) {
 TEST_CASE("the table of the plan") {
   CheckWords({
       {"kar", "kaɾ"},
-      {"kâr", "caɾ"},
+      {"kâr", "caːɾ"},
       {"kitap", "citap"},
       {"ekmek", "ecmec"},
       {"gel", "ɟel"},
@@ -410,7 +410,7 @@ TEST_CASE("capitals, combining marks and characters without a phone") {
       {"KALPTEN", "kalpten"},
       {"IĞDIR", "ɯːdɯɾ"},
       {"dag\u0306", "daː"},
-      {"ka\u0302r", "caɾ"},
+      {"ka\u0302r", "caːɾ"},
       {"İstanbul'a", "istanbuɫa"},
       {"k-â", "ca"},
       {"", ""},

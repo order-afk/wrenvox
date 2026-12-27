@@ -120,7 +120,7 @@ TEST_CASE("ToIpa writes the stress before the vowel, the length behind it and th
       {"200 m sonra", "icˈi jˈyz mˈetɾe sˈonɾa"},
       {"200 m sonra sağa dönün.", "icˈi jˈyz mˈetɾe sˈonɾa saˈa dønˈyn."},
       {"Geldin mi?", "ɟeldˈin mˈi?"},
-      {"Dur! Kâr mı, zarar mı…", "dˈuɾ! cˈaɾ mˈɯ, zaɾˈaɾ mˈɯ."},
+      {"Dur! Kâr mı, zarar mı…", "dˈuɾ! cˈaːɾ mˈɯ, zaɾˈaɾ mˈɯ."},
       // The Turkish lowercase of the capitals.
       {"BENCE IŞIK", "bˈendʒe ɯʃˈɯk"},
       {"İstanbul'a", "istˈanbuɫa"},
@@ -156,14 +156,15 @@ TEST_CASE("Normalize and Process read the same words, and reading them again cha
   const Row rows[] = {
       {"200 m sonra 2. çıkıştan çıkın.", "iki yüz metre sonra ikinci çıkıştan çıkın."},
       {"Saat 15:30’da D-100'de ol!", "Saat on beş otuzda de yüzde ol!"},
-      {"Doç. Dr. Ayşe, TBMM'nin 16GB'ı", "Doçent Doktor Ayşe, te be me menin on altı gigabaytı"},
+      {"Doç. Dr. Ayşe, TBMM 16GB'ı", "Doçent Doktor Ayşe, te be me me on altı gigabaytı"},
       {"www.trt.net.tr?", "te re te nokta net nokta te re?"},
   };
   for (const Row& row : rows) {
     CAPTURE(row.input);
     CHECK(TestFrontend().Normalize(row.input) == row.expected);
     CHECK(TestFrontend().Normalize(row.expected) == row.expected);
-    // The phones follow from the reading alone, unless a word such as "check-in" has phones of its own.
+    // The phones follow from the reading alone, unless a word such as "check-in" has phones of its own or a suffix is
+    // behind a spelled acronym.
     CHECK(Ipa(row.input) == Ipa(row.expected));
     std::string words;
     for (const Word& word : TestFrontend().Process(row.input)) words += word.text + " ";
@@ -172,6 +173,35 @@ TEST_CASE("Normalize and Process read the same words, and reading them again cha
                                   [](char c) { return std::string_view(",.?!").find(c) != std::string_view::npos; }),
                    expected.end());
     CHECK(words == expected);
+  }
+}
+
+TEST_CASE("a suffix behind a spelled acronym leaves the stress on the last letter") {
+  struct Acronym {
+    std::string input, reading, phones;
+  };
+  const Acronym acronyms[] = {
+      {"ATM'den", "a te meden", "ˈa tˈe mˈeden"},
+      {"ATM’den", "a te meden", "ˈa tˈe mˈeden"},
+      {"TBMM'nin 16GB'ı", "te be me menin on altı gigabaytı", "tˈe bˈe mˈe mˈenin ˈon aɫtˈɯ ɟiɡabajtˈɯ"},
+      {"T.C.'nin", "te cenin", "tˈe dʒˈenin"},
+      {"ABD'liler", "a be deliler", "ˈa bˈe dˈelileɾ"},
+      // The names of these two letters are iks and çift ve.
+      {"TBX'e", "te be ikse", "tˈe bˈe ˈicse"},
+      {"TBW'ye", "te be çift veye", "tˈe bˈe tʃˈift vˈeje"},
+      // The word behind it follows the rules again, and so does an acronym that is read as a word.
+      {"ATM'den para", "a te meden para", "ˈa tˈe mˈeden paɾˈa"},
+      {"ODTÜ'de", "odtüde", "odtydˈe"},
+      {"ATM", "a te me", "ˈa tˈe mˈe"},
+      // Written as it is spoken, nothing shows that it is an acronym.
+      {"a te meden", "a te meden", "ˈa tˈe medˈen"},
+  };
+  for (const Acronym& row : acronyms) {
+    CAPTURE(row.input);
+    CHECK(TestFrontend().Normalize(row.input) == row.reading);
+    CHECK(TestFrontend().Normalize(row.reading) == row.reading);
+    CHECK(Ipa(row.input) == row.phones);
+    for (const Word& word : TestFrontend().Process(row.input)) CHECK(HasValidPhones(word));
   }
 }
 

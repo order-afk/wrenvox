@@ -5,6 +5,7 @@ The first run downloads the Piper voice (67 MB) into bench/out/models.
 import io
 import math
 import tarfile
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +14,7 @@ import onnxruntime
 import pytest
 from onnx import TensorProto, helper
 
+import prepare
 from prepare import fetch, fetch_piper, split_piper
 from skeleton import build_skeleton
 
@@ -146,3 +148,25 @@ def test_download_with_a_wrong_checksum_is_rejected(tmp_path):
     with pytest.raises(ValueError, match="SHA-256"):
         fetch(archive.as_uri(), "0" * 64, "voice/model.onnx", dest)
     assert not dest.exists()
+
+
+@pytest.mark.parametrize("present", [[], ["piper.onnx"], ["piper.onnx.json"]], ids=["none", "model", "config"])
+def test_the_voice_comes_with_its_config(tmp_path, monkeypatch, present):
+    archive, models = tmp_path / "voice.tar.bz2", tmp_path / "models"
+    with tarfile.open(archive, "w:bz2") as tar:
+        for name, content in {prepare.PIPER_MODEL: b"model", prepare.PIPER_CONFIG: b"config"}.items():
+            entry = tarfile.TarInfo(name)
+            entry.size = len(content)
+            tar.addfile(entry, io.BytesIO(content))
+    monkeypatch.setattr(prepare, "PIPER_URL", archive.as_uri())
+    monkeypatch.setattr(prepare, "PIPER_SHA256", sha256(archive.read_bytes()).hexdigest())
+    models.mkdir()
+    for name in present:
+        (models / name).write_bytes(b"old")
+
+    assert fetch_piper(models) == models / "piper.onnx"
+    assert {path.name: path.read_bytes() for path in models.iterdir()} == {
+        "piper.onnx": b"model", "piper.onnx.json": b"config"}
+
+    archive.unlink()  # Both files are there now, so nothing is downloaded.
+    assert fetch_piper(models) == models / "piper.onnx"
