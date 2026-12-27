@@ -270,13 +270,13 @@ Phone inventory: vowels `a e ɯ i o ø u y` (length `ː`); consonants `b dʒ tʃ
 
 **Interfaces:** Produces `void AssignStress(std::string_view lower_word, std::vector<Phone>* phones, const Data&)`. In every word, monosyllabic or not, exactly one vowel is stressed.
 
-- [ ] **Step 1:** Get the table approved by the project owner, then write the test.
+- [x] **Step 1:** Get the table approved by the project owner, then write the test.
 
 | Word | Phones | Rule |
 |---|---|---|
 | kitap | `citˈap` | default: final syllable |
 | okulda | `okuɫdˈa` | default |
-| elma, dondurma | `elmˈa`, `dondurmˈa` | `-ma` does not count as negation |
+| elma, dondurma | `elmˈa`, `donduɾmˈa` | `-ma` does not count as negation |
 | Ankara | `ˈankaɾa` | place name |
 | İstanbula | `istˈanbuɫa` | place name; the suffix does not move the stress |
 | gelmedi | `ɟˈelmedi` | syllable before `-mA` + tense suffix |
@@ -287,9 +287,9 @@ Phone inventory: vowels `a e ɯ i o ø u y` (length `ː`); consonants `b dʒ tʃ
 | çocukken | `tʃodʒˈukcen` | `-ken` |
 | bence | `bˈendʒe` | lexicon |
 
-- [ ] **Step 2:** See the tests fail.
-- [ ] **Step 3:** Implement. Priority: lexicon, place name, stress suffix, final syllable. Negation is recognized only in unambiguous forms: `-mAdI…, -mIyor…, -mAyAcAk…, -mAmIş…`. `-mAz` keeps final stress. Consonant + `-la/-le` ("trenle") is not solved in v1 and is documented in `docs/known-limitations.md`.
-- [ ] **Step 4:** Tests PASS. **Step 5:** `git commit -m "add stress rules"`
+- [x] **Step 2:** See the tests fail.
+- [x] **Step 3:** Implement. Priority: lexicon, place name, stress suffix, final syllable. Negation is recognized only in unambiguous forms: `-mAdI…, -mIyor…, -mAyAcAk…, -mAmIş…`. `-mAz` keeps final stress. Consonant + `-la/-le` ("trenle") is not solved in v1 and is documented in `docs/known-limitations.md`.
+- [x] **Step 4:** Tests PASS. **Step 5:** `git commit -m "add stress rules"`
 
 ### Task 8: Assembly and robustness
 

@@ -4,6 +4,7 @@
 # the same letter here.
 # phones overrides the spelling-to-phone rules for the spoken word, which has to be a single one. It is empty until
 # somebody has checked it, but its tab has to be there. A suffix keeps following the rules: "kalpten" is kalp and ten.
+# A ˈ in front of a vowel stresses it, also if suffixes follow. Without one, the stress follows the rules.
 # If written and spoken are exactly the same, the row only gives the phones and the text stays as it is.
 &	ve	exact	
 com	kom	exact	
@@ -43,6 +44,29 @@ rol	rol	stem	ɾol
 hayal	hayal	stem	hajaːl
 kilo	kilo	stem	cilo
 kilogram	kilogram	stem	ciloɡɾam
-kilometre	kilometre	stem	cilometɾe
+kilometre	kilometre	stem	cilomˈetɾe
+metre	metre	stem	mˈetɾe
+santimetre	santimetre	stem	santimˈetɾe
+milimetre	milimetre	stem	milimˈetɾe
+litre	litre	stem	lˈitɾe
+mililitre	mililitre	stem	mililˈitɾe
 kilometrekare	kilometrekare	stem	cilometɾekaɾe
 kilovat	kilovat	stem	cilovat
+bence	bence	exact	bˈendʒe
+sence	sence	exact	sˈendʒe
+bizce	bizce	exact	bˈizdʒe
+sizce	sizce	exact	sˈizdʒe
+sonra	sonra	exact	sˈonɾa
+şimdi	şimdi	exact	ʃˈimdi
+nasıl	nasıl	exact	nˈasɯɫ
+hangi	hangi	stem	hˈanɟi
+nere	nere	stem	nˈeɾe
+niçin	niçin	exact	nˈitʃin
+belki	belki	exact	bˈelci
+ancak	ancak	exact	ˈandʒak
+yalnız	yalnız	exact	jˈaɫnɯz
+henüz	henüz	exact	hˈenyz
+evet	evet	exact	ˈevet
+hayır	hayır	exact	hˈajɯɾ
+lütfen	lütfen	exact	lˈytfen
+kilise	kilise	stem	cilˈise

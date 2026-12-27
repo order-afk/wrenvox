@@ -1,4 +1,5 @@
-# The suffixes that a scale word or a stem of lexicon.tsv can take. Several can follow each other: "lardan" is lAr, DAn.
+# The suffixes that a scale word, a stem of lexicon.tsv or a name of place_names.tsv can take. Several can follow each
+# other: "lardan" is lAr, DAn.
 # A capital stands for the letters that change with the word: A is a/e, I is ı/i/u/ü, C is c/ç, D is d/t.
 lAr
 I

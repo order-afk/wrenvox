@@ -43,6 +43,15 @@ struct Pronunciation {
   bool stem = false;  // suffixes can follow
 };
 
+// A suffix that stresses the vowel before it.
+struct StressSuffix {
+  enum class Before { Any, Vowel, Consonant };
+
+  std::u32string letters;       // a pattern for BeginsWith
+  Before before = Before::Any;  // the kind of letter that has to be in front of it
+  bool at_end = false;          // nothing can follow it
+};
+
 // The tables of frontend/data. The comments at the top of each file explain it.
 struct Data {
   std::map<std::string, Unit> units;  // by symbol
@@ -65,16 +74,28 @@ struct Data {
   std::map<char32_t, std::u32string> foreign_letters;                   // by lowercase letter
   std::map<std::u32string, Pronunciation, std::less<>> pronunciations;  // by spoken word in lowercase
 
+  // For AssignStress.
+  std::vector<StressSuffix> stress_suffixes;
+  std::vector<std::u32string> stress_exceptions;  // word beginnings in which the letters of a suffix are none
+  // By name in lowercase: the number of its stressed vowel from 0, or nothing for the beginning of ordinary words that
+  // look like a place name with a suffix.
+  std::map<std::u32string, std::optional<size_t>, std::less<>> place_names;
+
   // The longest keys, which bound the search.
   size_t abbreviation_tokens = 0;
   size_t lexicon_tokens = 0;
   size_t lexicon_bytes = 0;
   size_t pronunciation_letters = 0;
+  size_t place_name_letters = 0;
 };
 
 // The form in which acronyms and foreign names are looked up: lowercase, and ı is i. Without that, LowerTr would keep
 // "Instagram", "instagram" and "İnstagram" apart.
 std::string LookupKey(std::string_view utf8);
+
+// True if the lowercase letters begin with the pattern. In a pattern, a capital A, I, C or D stands for the letters
+// that change with the word, as suffixes.tsv explains.
+bool BeginsWith(std::u32string_view letters, std::u32string_view pattern);
 
 // True if the lowercase letters are one or more suffixes in a row. This does not check that they fit each other.
 bool IsSuffix(std::u32string_view letters, const std::vector<std::u32string>& suffixes);
