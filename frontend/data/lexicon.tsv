@@ -1,0 +1,38 @@
+# Words that are not read as they are written. Columns: written, spoken, match, phones.
+# match is stem if Turkish suffixes can follow ("Google'da" is "gugılda"), or exact if the word has to stand alone,
+# because it begins other words too: "sima" is not "SIM" with a suffix. Capitals do not matter, and I, ı, İ and i are
+# the same letter here. phones overrides the spelling-to-phone rules; it is empty until somebody has checked it, but
+# its tab has to be there.
+&	ve	exact	
+com	kom	exact	
+SIM	sim	exact	
+PIN	pin	exact	
+WC	ve ce	exact	
+WhatsApp	vatsap	stem	
+Wi-Fi	vayfay	stem	
+WiFi	vayfay	stem	
+Google	gugıl	stem	
+Gmail	cimeyl	stem	
+YouTube	yutup	stem	
+Facebook	feysbuk	stem	
+Instagram	instagram	stem	
+Twitter	tivitır	stem	
+LinkedIn	linkdin	stem	
+TikTok	tiktok	stem	
+Netflix	netfliks	stem	
+Spotify	spotifay	stem	
+Skype	skayp	stem	
+iPhone	ayfon	stem	
+Apple	epıl	stem	
+Microsoft	maykrosoft	stem	
+Windows	vindovs	stem	
+Chrome	krom	stem	
+Bluetooth	blutut	stem	
+e-mail	imeyl	stem	
+email	imeyl	stem	
+e-posta	e posta	stem	
+Covid	kovid	stem	
+BMW	be me ve	stem	
+IBAN	iban	stem	
+FIFA	fifa	stem	
+UNICEF	unisef	stem	

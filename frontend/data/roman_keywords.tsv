@@ -1,0 +1,12 @@
+# Behind these words a Roman numeral is a number: "Bölüm IV". Columns: keyword, hundreds.
+# hundreds is y if a single C or L is a number too (100 and 50). Behind the other words they are letters: "Kitap C".
+# From Prosona's RomanNumerals.kt.
+perde	n
+sahne	n
+bölüm	y
+kısım	n
+kitap	n
+cilt	n
+fasıl	n
+madde	n
+kanto	n

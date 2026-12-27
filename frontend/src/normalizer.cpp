@@ -1,6 +1,7 @@
 #include "normalizer.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <fstream>
@@ -24,6 +25,55 @@ std::vector<std::string> Split(std::string_view text, char separator) {
   return parts;
 }
 
+std::u32string ToChars(std::string_view utf8) {
+  std::u32string out;
+  for (const Char& c : Decode(utf8)) out += c.cp;
+  return out;
+}
+
+std::string ToUtf8(std::u32string_view chars) { return Encode(chars.data(), chars.size()); }
+
+bool IsVowel(char32_t cp) { return std::u32string_view(U"aeıioöuüâîû").find(LowerTr(cp)) != std::u32string_view::npos; }
+
+bool HasVowel(std::string_view text) {
+  const std::u32string chars = ToChars(text);
+  return std::any_of(chars.begin(), chars.end(), IsVowel);
+}
+
+// Only the letters of LowerTr have a case.
+bool IsUpper(char32_t cp) { return LowerTr(cp) != cp; }
+
+bool StartsUpper(std::string_view text) {
+  const std::u32string chars = ToChars(text);
+  return !chars.empty() && IsUpper(chars[0]);
+}
+
+bool IsAllUpper(std::string_view text) {
+  const std::u32string chars = ToChars(text);
+  return !chars.empty() && std::all_of(chars.begin(), chars.end(), IsUpper);
+}
+
+bool IsDigit(char32_t cp) { return cp >= U'0' && cp <= U'9'; }
+
+// The letters that the tokenizer puts into words.
+bool IsLetter(char32_t cp) {
+  return (cp >= U'a' && cp <= U'z') || (cp >= U'A' && cp <= U'Z') ||
+         (cp >= 0xC0 && cp <= 0x24F && cp != U'×' && cp != U'÷') || (cp >= 0x1E00 && cp <= 0x1EFF);
+}
+
+// Emoji, arrows, bullets, stars and other marks that nobody reads aloud.
+bool IsDecoration(char32_t cp) {
+  constexpr struct {
+    char32_t first, last;
+  } kRanges[] = {
+      {0xA9, 0xA9},     {0xAE, 0xAE},     {0xB7, 0xB7},     {0x2022, 0x2023},   {0x2043, 0x2043},
+      {0x20E3, 0x20E3}, {0x2122, 0x2122}, {0x2190, 0x21FF}, {0x2300, 0x23FF},   {0x2500, 0x27BF},
+      {0x2900, 0x297F}, {0x2B00, 0x2BFF}, {0xFE00, 0xFE0F}, {0x1F000, 0x1FAFF}, {0xE0000, 0xE01EF},
+  };
+  return std::any_of(std::begin(kRanges), std::end(kRanges),
+                     [cp](const auto& range) { return cp >= range.first && cp <= range.last; });
+}
+
 // --- Data files ---
 
 struct TableRow {
@@ -34,7 +84,8 @@ struct TableRow {
 // One TSV file. Empty lines and lines that start with # are skipped. After an error, the file has no rows.
 class Table {
  public:
-  Table(const std::string& dir, const char* name, size_t columns, std::string* error)
+  // Only the last `optional` columns can be empty.
+  Table(const std::string& dir, const char* name, size_t columns, std::string* error, size_t optional = 0)
       : path_(dir + "/" + name), error_(error) {
     std::ifstream file(path_, std::ios::binary);
     if (!file) {
@@ -51,7 +102,8 @@ class Table {
         Fail(number, "expected " + std::to_string(columns) + " columns");
         return;
       }
-      if (std::any_of(parts.begin(), parts.end(), [](const std::string& part) { return part.empty(); })) {
+      if (std::any_of(parts.begin(), parts.end() - std::ptrdiff_t(optional),
+                      [](const std::string& part) { return part.empty(); })) {
         Fail(number, "empty column");
         return;
       }
@@ -67,6 +119,15 @@ class Table {
     return false;
   }
 
+  bool FailTwice(const TableRow& row) { return Fail(row.line, row.columns[0] + " is listed twice"); }
+
+  // Reads a column that has one of two values.
+  bool Choose(const TableRow& row, size_t column, const std::string& name, const std::string& yes,
+              const std::string& no, bool* out) {
+    *out = row.columns[column] == yes;
+    return *out || row.columns[column] == no || Fail(row.line, name + " must be " + yes + " or " + no);
+  }
+
   bool ok() const { return !rows_.empty(); }
   const std::vector<TableRow>& rows() const { return rows_; }
 
@@ -79,12 +140,10 @@ class Table {
 bool LoadUnits(const std::string& dir, Data* data, std::string* error) {
   Table units(dir, "units.tsv", 3, error);
   if (!units.ok()) return false;
-  for (const auto& [line, columns] : units.rows()) {
-    const std::string &symbol = columns[0], &front_suffix = columns[2];
-    if (front_suffix != "y" && front_suffix != "n") return units.Fail(line, "front_suffix must be y or n");
-    if (!data->units.insert({symbol, {columns[1], front_suffix == "y", ""}}).second) {
-      return units.Fail(line, symbol + " is listed twice");
-    }
+  for (const TableRow& row : units.rows()) {
+    Unit unit{row.columns[1], false, ""};
+    if (!units.Choose(row, 2, "front_suffix", "y", "n", &unit.front_suffix)) return false;
+    if (!data->units.insert({row.columns[0], unit}).second) return units.FailTwice(row);
   }
   Table subunits(dir, "subunits.tsv", 2, error);
   if (!subunits.ok()) return false;
@@ -108,6 +167,116 @@ bool LoadMonths(const std::string& dir, std::vector<std::string>* months, std::s
   if (table.rows().size() != 12) return table.Fail(0, "expected 12 rows");
   for (const TableRow& row : table.rows()) months->push_back(row.columns[0]);
   return true;
+}
+
+bool LoadSuffixes(const std::string& dir, std::vector<std::u32string>* suffixes, std::string* error) {
+  const Table table(dir, "suffixes.tsv", 1, error);
+  for (const TableRow& row : table.rows()) suffixes->push_back(ToChars(row.columns[0]));
+  return table.ok();
+}
+
+std::string AllUpper(std::string_view text) {
+  std::u32string chars = ToChars(text);
+  for (char32_t& cp : chars) cp = UpperTr(cp);
+  return ToUtf8(chars);
+}
+
+std::string FirstUpper(std::string_view text) {
+  std::u32string chars = ToChars(text);
+  if (!chars.empty()) chars[0] = UpperTr(chars[0]);
+  return ToUtf8(chars);
+}
+
+bool LoadAbbreviations(const std::string& dir, Data* data, std::string* error) {
+  Table table(dir, "abbreviations.tsv", 3, error);
+  for (const TableRow& row : table.rows()) {
+    const std::string &written = row.columns[0], &spoken = row.columns[1];
+    Abbreviation entry{spoken, false};
+    if (!table.Choose(row, 2, "ends_sentence", "y", "n", &entry.ends_sentence)) return false;
+    if (written.back() != '.') return table.Fail(row.line, written + " has no period at the end");
+    if (!data->abbreviations.insert({written, entry}).second) return table.FailTwice(row);
+    // Bkz. and BKZ. These do nothing for a form that is there already: M.Ö. is its own form in capitals.
+    if (!StartsUpper(written)) {
+      data->abbreviations.insert({FirstUpper(written), {FirstUpper(spoken), entry.ends_sentence}});
+    }
+    data->abbreviations.insert({AllUpper(written), entry});
+    data->abbreviation_tokens = std::max(data->abbreviation_tokens, Tokenize(written).size());
+  }
+  return table.ok();
+}
+
+bool LoadAcronyms(const std::string& dir, Data* data, std::string* error) {
+  Table table(dir, "acronyms.tsv", 2, error);
+  for (const TableRow& row : table.rows()) {
+    Acronym acronym{row.columns[0], false};
+    if (!table.Choose(row, 1, "type", "spell", "word", &acronym.spell)) return false;
+    if (!data->acronyms.insert({LookupKey(row.columns[0]), acronym}).second) return table.FailTwice(row);
+  }
+  return table.ok();
+}
+
+bool LoadLexicon(const std::string& dir, Data* data, std::string* error) {
+  Table table(dir, "lexicon.tsv", 4, error, 1);
+  for (const TableRow& row : table.rows()) {
+    bool exact;
+    if (!table.Choose(row, 2, "match", "exact", "stem", &exact)) return false;
+    const std::string key = LookupKey(row.columns[0]);
+    if (!data->lexicon.insert({key, {row.columns[1], !exact, row.columns[3]}}).second) return table.FailTwice(row);
+    data->lexicon_tokens = std::max(data->lexicon_tokens, Tokenize(row.columns[0]).size());
+    data->lexicon_bytes = std::max(data->lexicon_bytes, key.size());
+  }
+  return table.ok();
+}
+
+// A table of single letters or symbols and how they are read.
+bool LoadNames(const std::string& dir, const char* name, std::map<char32_t, std::string>* names, std::string* error) {
+  Table table(dir, name, 2, error);
+  for (const TableRow& row : table.rows()) {
+    const std::u32string chars = ToChars(row.columns[0]);
+    if (chars.size() != 1) return table.Fail(row.line, row.columns[0] + " is not one letter");
+    if (!names->insert({LowerTr(chars[0]), row.columns[1]}).second) return table.FailTwice(row);
+  }
+  return table.ok();
+}
+
+bool LoadRomanKeywords(const std::string& dir, std::map<std::string, bool>* keywords, std::string* error) {
+  Table table(dir, "roman_keywords.tsv", 2, error);
+  for (const TableRow& row : table.rows()) {
+    bool hundreds;
+    if (!table.Choose(row, 1, "hundreds", "y", "n", &hundreds)) return false;
+    if (!keywords->insert({LowerTr(row.columns[0]), hundreds}).second) return table.FailTwice(row);
+  }
+  return table.ok();
+}
+
+// --- Suffixes ---
+
+// `pattern` is a letter of suffixes.tsv.
+bool MatchesLetter(char32_t pattern, char32_t letter) {
+  switch (pattern) {
+    case U'A': return letter == U'a' || letter == U'e';
+    case U'I': return letter == U'ı' || letter == U'i' || letter == U'u' || letter == U'ü';
+    case U'C': return letter == U'c' || letter == U'ç';
+    case U'D': return letter == U'd' || letter == U't';
+    default: return letter == pattern;
+  }
+}
+
+// True if the lowercase letters are one or more suffixes in a row. This does not check that they fit each other.
+bool IsSuffix(std::u32string_view letters, const std::vector<std::u32string>& suffixes) {
+  constexpr size_t kMaxLength = 32;  // longer than any real one; it bounds the search in a long word
+  if (letters.empty() || letters.size() > kMaxLength) return false;
+  std::array<bool, kMaxLength + 1> reached{true};
+  for (size_t i = 0; i < letters.size(); ++i) {
+    if (!reached[i]) continue;
+    const std::u32string_view rest = letters.substr(i);
+    for (const std::u32string& suffix : suffixes) {
+      if (suffix.size() <= rest.size() && std::equal(suffix.begin(), suffix.end(), rest.begin(), MatchesLetter)) {
+        reached[i + suffix.size()] = true;
+      }
+    }
+  }
+  return reached[letters.size()];
 }
 
 // --- The text of a number token ---
@@ -222,6 +391,116 @@ bool IsDash(const Token& token) {
   return false;
 }
 
+// True if the token is `text` and nothing stands between it and the token before it.
+bool IsJoined(const std::vector<Token>& tokens, size_t i, std::string_view text) {
+  return i < tokens.size() && tokens[i].text == text && !tokens[i].space_before;
+}
+
+bool IsWord(const std::vector<Token>& tokens, size_t i) { return i < tokens.size() && tokens[i].kind == Kind::Word; }
+
+bool IsSingleLetter(const Token& token) {
+  return token.kind == Kind::Word && token.suffix.empty() && ToChars(token.text).size() == 1;
+}
+
+// --- Roman numerals. Based on Prosona's RomanNumerals. ---
+
+// The value of a strictly formed numeral in capitals from 1 to 399, or 0: there is no IIII, VX, IC, D or M.
+uint64_t RomanValue(std::string_view text) {
+  constexpr struct {
+    std::string_view digits;
+    uint64_t value;
+  } kDigits[] = {{"C", 100}, {"XC", 90}, {"L", 50}, {"XL", 40}, {"X", 10}, {"IX", 9}, {"V", 5}, {"IV", 4}, {"I", 1}};
+  constexpr size_t kLongest = 12;  // CCCLXXXVIII has 11
+  if (text.size() > kLongest) return 0;
+  uint64_t value = 0;
+  for (std::string_view rest = text; !rest.empty();) {
+    const auto digit = std::find_if(std::begin(kDigits), std::end(kDigits), [rest](const auto& d) {
+      return rest.substr(0, d.digits.size()) == d.digits;
+    });
+    if (digit == std::end(kDigits)) return 0;
+    value += digit->value;
+    rest.remove_prefix(digit->digits.size());
+  }
+  // A strict numeral is the one that the value is written with.
+  std::string strict;
+  uint64_t left = value;
+  for (const auto& digit : kDigits) {
+    for (; left >= digit.value; left -= digit.value) strict += digit.digits;
+  }
+  return value < 400 && strict == text ? value : 0;
+}
+
+// "A. I. teknolojisi": the numeral at i stands behind a single letter with a period. In "M.Ö. IV." it does not.
+bool FollowsInitial(const std::vector<Token>& tokens, size_t i) {
+  if (i < 2 || !IsJoined(tokens, i - 1, ".") || !IsSingleLetter(tokens[i - 2])) return false;
+  return i == 2 || tokens[i - 2].space_before || !(IsWord(tokens, i - 3) || tokens[i - 3].text == ".");
+}
+
+// "V. S. Naipaul": a single letter with a period begins at i.
+bool IsInitial(const std::vector<Token>& tokens, size_t i) {
+  return i < tokens.size() && IsSingleLetter(tokens[i]) && IsJoined(tokens, i + 1, ".") &&
+         !(IsWord(tokens, i + 2) && !tokens[i + 2].space_before);
+}
+
+// "Bölüm IV", "Perde I, Sahne II"
+bool IsRomanCardinal(const std::vector<Token>& tokens, size_t i, const Data& data) {
+  if (i == 0 || !tokens[i].space_before || !IsWord(tokens, i - 1)) return false;
+  const auto keyword = data.roman_keywords.find(LowerTr(tokens[i - 1].text));
+  if (keyword == data.roman_keywords.end()) return false;
+  if ((tokens[i].text == "C" || tokens[i].text == "L") && !keyword->second) return false;
+  if (i + 1 == tokens.size() || tokens[i + 1].space_before) return true;
+  return tokens[i + 1].kind == Kind::Punct || IsDash(tokens[i + 1]);
+}
+
+// "IV. Murat", and also "XV" in "XV.-XVI. yüzyıl": `next` is the index of the closest ordinal behind i, or the number
+// of tokens. A single C or L with a period is an initial far more often than an ordinal: "L. Frank Baum".
+bool IsRomanOrdinal(const std::vector<Token>& tokens, size_t i, size_t next) {
+  if (!tokens[i].suffix.empty() || tokens[i].text == "C" || tokens[i].text == "L") return false;
+  const size_t dash = i + (IsJoined(tokens, i + 1, ".") ? 2 : 1);
+  if (dash + 1 == next && next < tokens.size() && IsDash(tokens[dash]) && !tokens[dash].space_before &&
+      !tokens[next].space_before) {
+    return true;
+  }
+  if (!IsJoined(tokens, i + 1, ".") || !IsWord(tokens, i + 2) || !tokens[i + 2].space_before) return false;
+  if (i > 0 && !tokens[i].space_before) {
+    const Token& previous = tokens[i - 1];
+    if (previous.kind == Kind::Word || previous.kind == Kind::Number || previous.text == ".") return false;
+  }
+  return !FollowsInitial(tokens, i) && !IsInitial(tokens, i + 2);
+}
+
+// Drops the decoration and writes Roman numerals as digits, so that no other rule has to know about them.
+std::vector<Token> Prepare(const std::vector<Token>& tokens, const Data& data) {
+  std::vector<Token> out;
+  out.reserve(tokens.size());
+  bool dropped = false;
+  for (const Token& token : tokens) {
+    if (token.kind == Kind::Symbol) {
+      const std::u32string chars = ToChars(token.text);
+      if (std::all_of(chars.begin(), chars.end(), IsDecoration)) {
+        dropped = true;
+        continue;
+      }
+    }
+    out.push_back(token);
+    if (dropped) out.back().space_before = true;
+    dropped = false;
+  }
+  const auto convert = [&out](size_t i, const auto& is_numeral) {
+    const uint64_t value = out[i].kind == Kind::Word ? RomanValue(out[i].text) : 0;
+    if (value == 0 || !is_numeral()) return false;
+    out[i].kind = Kind::Number;
+    out[i].text = std::to_string(value);
+    return true;
+  };
+  for (size_t i = 0; i < out.size(); ++i) convert(i, [&] { return IsRomanCardinal(out, i, data); });
+  // Backwards, because the last ordinal of a range decides about the ones before it.
+  for (size_t i = out.size(), next = out.size(); i-- > 0;) {
+    if (convert(i, [&] { return IsRomanOrdinal(out, i, next); })) next = i;
+  }
+  return out;
+}
+
 Boundary BoundaryOf(const std::string& punct) {
   if (punct == "?") return Boundary::Question;
   if (punct == "!") return Boundary::Exclamation;
@@ -245,16 +524,14 @@ int Strength(Boundary boundary) {
 // True if the symbol means the unit even without a number: "5 milyon TL", "kg başına". A single letter (m, L) and a
 // symbol with a vowel (sa) can be something else.
 bool StandsAlone(const std::string& symbol) {
-  const std::vector<Char> chars = Decode(symbol);
-  for (const Char& c : chars) {
-    if (std::u32string_view(U"aeıioöuüâîû").find(LowerTr(c.cp)) != std::u32string_view::npos) return false;
-  }
-  return chars.size() > 1 || (!chars.empty() && LowerTr(chars[0].cp) == UpperTr(chars[0].cp));
+  const std::u32string chars = ToChars(symbol);
+  if (std::any_of(chars.begin(), chars.end(), IsVowel)) return false;
+  return chars.size() > 1 || (!chars.empty() && LowerTr(chars[0]) == UpperTr(chars[0]));
 }
 
 class Normalizer {
  public:
-  Normalizer(const std::vector<Token>& tokens, const Data& data) : tokens_(tokens), data_(data) {}
+  Normalizer(const std::vector<Token>& tokens, const Data& data) : tokens_(Prepare(tokens, data)), data_(data) {}
 
   std::vector<Spoken> Run() {
     while (pos_ < tokens_.size()) {
@@ -263,10 +540,13 @@ class Normalizer {
         ReadNumber(nullptr);
       } else if (token.kind == Kind::Punct) {
         ReadPunct();
-      } else if (!ReadSign() && !ReadNumara() && !ReadLoneUnit()) {
-        PassThrough();
+      } else if (token.kind == Kind::Url || token.kind == Kind::Email) {
+        ReadAddress();
+      } else if (!ReadSign() && !ReadNumara() && !ReadAbbreviation() && !ReadLexeme() && !ReadLoneUnit()) {
+        ReadWord();
       }
     }
+    ReadLateMatches();
     return std::move(out_);
   }
 
@@ -279,6 +559,15 @@ class Normalizer {
     std::string symbol, suffix;
     int begin, end;
     size_t tokens;
+  };
+
+  struct ScaleMatch {
+    std::string word, suffix;
+  };
+
+  struct LexemeMatch {
+    const Lexeme* lexeme;
+    std::string suffix;
   };
 
   bool Is(size_t i, std::string_view text) const { return i < tokens_.size() && tokens_[i].text == text; }
@@ -298,6 +587,46 @@ class Normalizer {
     const auto found = data_.units.find(first.text);
     if (found == data_.units.end()) return std::nullopt;
     return UnitMatch{&found->second, found->first, first.suffix, first.begin, first.end, 1};
+  }
+
+  // "milyon", also with a suffix: the tokenizer turns "milyon'a" into "milyona". The suffix has to fit the word:
+  // "bine" is "bin" with a suffix, but "bina" is another word.
+  std::optional<ScaleMatch> FindScale(size_t i) const {
+    if (i >= tokens_.size() || tokens_[i].kind != Kind::Word) return std::nullopt;
+    const std::string text = LowerTr(tokens_[i].text + tokens_[i].suffix);
+    for (const std::string& word : data_.scale_words) {
+      if (text.compare(0, word.size(), word) != 0) continue;
+      const std::string suffix = text.substr(word.size());
+      if (suffix.empty() ||
+          (IsSuffix(ToChars(suffix), data_.suffixes) && AttachHarmonized(word, suffix, false) == text)) {
+        return ScaleMatch{word, suffix};
+      }
+    }
+    return std::nullopt;
+  }
+
+  // The longest entry of the lexicon that the text begins with, if the rest of the text can be a suffix.
+  std::optional<LexemeMatch> FindLexeme(std::string_view text) const {
+    const std::string key = LookupKey(text);
+    for (size_t size = std::min(key.size(), data_.lexicon_bytes); size > 0; --size) {
+      const std::string_view begin = std::string_view(key).substr(0, size);
+      const auto found = data_.lexicon.find(begin);
+      if (found == data_.lexicon.end()) continue;
+      if (size == key.size()) return LexemeMatch{&found->second, ""};
+      if (!found->second.stem) continue;
+      // The key has as many letters as the text, but it has lost the ı of the suffix.
+      const std::u32string suffix = ToChars(LowerTr(text)).substr(ToChars(begin).size());
+      if (IsSuffix(suffix, data_.suffixes)) return LexemeMatch{&found->second, ToUtf8(suffix)};
+    }
+    return std::nullopt;
+  }
+
+  // The tokenizer leaves the suffix behind a period or an address alone: "Cad.'nde", "www.trt.net.tr'ye". Returns the
+  // token with its letters if the apostrophe is at i, or null.
+  const Token* FindDetachedSuffix(size_t i) const {
+    if (!IsJoined(tokens_, i, "'") || !IsWord(tokens_, i + 1) || tokens_[i + 1].space_before) return nullptr;
+    const Token& suffix = tokens_[i + 1];
+    return suffix.suffix.empty() && IsSuffix(ToChars(LowerTr(suffix.text)), data_.suffixes) ? &suffix : nullptr;
   }
 
   bool IsPercent(size_t i) const {
@@ -329,14 +658,14 @@ class Normalizer {
     if (!in_amount_) amount_start_ = out_.size();
   }
 
-  // Ends the handling of a token that is not part of an amount.
-  void Leave() {
-    ++pos_;
+  // Ends the handling of tokens that are not part of an amount.
+  void Leave(size_t tokens = 1) {
+    pos_ += tokens;
     after_ = After::Other;
     in_amount_ = false;
   }
 
-  // A dash, % or currency sign that belongs to the number behind it.
+  // A dash, % or currency sign that belongs to the number behind it, or the dash of "D-100".
   bool ReadSign() {
     const Token& token = tokens_[pos_];
     if (IsCurrencyPrefix(pos_)) {
@@ -353,6 +682,10 @@ class Normalizer {
         // A range: the dash is silent. A unit ends the amount, so "10 km-20 km/sa" has two of them.
         ++pos_;
         in_amount_ = after_ == After::Number;
+        return true;
+      }
+      if (pos_ > 0 && IsWord(tokens_, pos_ - 1) && !token.space_before && !space_behind && IsNumber(pos_ + 1)) {
+        ++pos_;
         return true;
       }
       const bool detached = pos_ == 0 || token.space_before || tokens_[pos_ - 1].kind == Kind::Punct;
@@ -380,7 +713,12 @@ class Normalizer {
 
     if (currency) {
       const Unit& unit = data_.units.at(currency->text);
-      ReadQuantity(number, {&unit, currency->text, number.suffix, currency->begin, currency->end, 0});
+      const UnitMatch match{&unit, currency->text, number.suffix, currency->begin, currency->end, 0};
+      if (number.suffix.empty() && FindScale(pos_)) {
+        ReadScaledAmount(number, match);
+      } else {
+        ReadQuantity(number, match);
+      }
       return;
     }
     if (number.suffix.empty()) {
@@ -388,6 +726,7 @@ class Normalizer {
       // In "15 ₺50" the sign belongs to the number behind it.
       if (unit && !(IsCurrencyPrefix(pos_) && tokens_[pos_].space_before)) {
         ReadQuantity(number, *unit);
+        SkipUnitPeriod();
         return;
       }
       if (AllDigits(number.text) && Is(pos_, ".") && !tokens_[pos_].space_before && GoesOn(pos_ + 1) &&
@@ -412,6 +751,38 @@ class Normalizer {
     }
   }
 
+  // "₺5 milyon 300 bin": the currency comes after the last scale word and takes its suffix. pos_ is at the first one.
+  void ReadScaledAmount(const Token& number, const UnitMatch& currency) {
+    const Token* count = &number;
+    std::string suffix;
+    for (std::optional<ScaleMatch> scale = FindScale(pos_); scale; scale = FindScale(pos_)) {
+      const std::string half = data_.half_before.count(scale->word) > 0 ? ReadHalf(count->text) : "";
+      Emit(half.empty() ? ReadNumberText(count->text, false, data_) : half, count->begin, count->end);
+      Emit(scale->word, tokens_[pos_].begin, tokens_[pos_].end);
+      ++pos_;
+      suffix = scale->suffix;
+      if (!suffix.empty() || !IsNumber(pos_) || !tokens_[pos_].suffix.empty() || !FindScale(pos_ + 1)) break;
+      count = &tokens_[pos_++];
+    }
+    after_ = After::Unit;
+    ReadPer(&suffix);
+    EmitUnit(currency.unit->spoken, currency.unit->front_suffix, suffix, currency.begin, currency.end);
+  }
+
+  // "100 km/sa": what is behind the slash is spoken before the amount, and its suffix moves to the end.
+  void ReadPer(std::string* suffix) {
+    if (!suffix->empty() || !Is(pos_, "/")) return;
+    const std::optional<UnitMatch> per = FindUnit(pos_ + 1);
+    if (!per) return;
+    std::vector<Spoken> amount(std::make_move_iterator(out_.begin() + std::ptrdiff_t(amount_start_)),
+                               std::make_move_iterator(out_.end()));
+    out_.resize(amount_start_);
+    EmitUnit(per->unit->spoken, per->unit->front_suffix, "de", per->begin, per->end);
+    std::move(amount.begin(), amount.end(), std::back_inserter(out_));
+    *suffix = per->suffix;
+    pos_ += 1 + per->tokens;
+  }
+
   // Reads a number with its unit. pos_ is behind the number.
   void ReadQuantity(const Token& number, const UnitMatch& match) {
     pos_ += match.tokens;
@@ -419,19 +790,7 @@ class Normalizer {
     const Unit& unit = *match.unit;
     std::string suffix = match.suffix;
 
-    // "100 km/sa": what is behind the slash is spoken first, and its suffix moves to the end.
-    if (suffix.empty() && Is(pos_, "/")) {
-      if (const std::optional<UnitMatch> per = FindUnit(pos_ + 1)) {
-        std::vector<Spoken> amount(std::make_move_iterator(out_.begin() + std::ptrdiff_t(amount_start_)),
-                                   std::make_move_iterator(out_.end()));
-        out_.resize(amount_start_);
-        EmitUnit(per->unit->spoken, per->unit->front_suffix, "de", per->begin, per->end);
-        std::move(amount.begin(), amount.end(), std::back_inserter(out_));
-        suffix = per->suffix;
-        pos_ += 1 + per->tokens;
-      }
-    }
-
+    ReadPer(&suffix);
     const std::optional<Decimal> decimal = ParseDecimal(number.text);
     if (!unit.subunit.empty() && decimal && decimal->fraction.size() == 2) {
       const bool has_subunits = !IsZero(decimal->fraction);
@@ -458,7 +817,14 @@ class Normalizer {
            (IsDash(token) && !token.space_before);
   }
 
-  // "No: 12", "No.5" and "no 5". Every other abbreviation belongs into a table.
+  // "5 km. sonra": the period belongs to the unit in front of pos_ if the sentence goes on with a lowercase word.
+  void SkipUnitPeriod() {
+    const Token& unit = tokens_[pos_ - 1];
+    if (unit.kind != Kind::Word || !unit.suffix.empty() || !IsJoined(tokens_, pos_, ".")) return;
+    if (IsWord(tokens_, pos_ + 1) && !StartsUpper(tokens_[pos_ + 1].text)) ++pos_;
+  }
+
+  // "No: 12", "No.5" and "no 5". Every other abbreviation is in abbreviations.tsv.
   bool ReadNumara() {
     const Token& token = tokens_[pos_];
     if (token.kind != Kind::Word || !token.suffix.empty() || LowerTr(token.text) != "no") return false;
@@ -476,22 +842,196 @@ class Normalizer {
     const std::optional<UnitMatch> match = FindUnit(pos_);
     if (!match || (match->suffix.empty() && !StandsAlone(match->symbol))) return false;
     EmitUnit(match->unit->spoken, match->unit->front_suffix, match->suffix, match->begin, match->end);
-    Leave();
-    pos_ += match->tokens - 1;
+    Leave(match->tokens);
+    SkipUnitPeriod();
     last_word_.clear();
     return true;
   }
 
-  void PassThrough() {
+  // "Doç.", "M.Ö.", "Cad.'nde". Of several written forms, the longest one counts.
+  bool ReadAbbreviation() {
+    const Abbreviation* abbreviation = nullptr;
+    size_t count = 0;
+    std::string written;
+    for (size_t n = 1; n <= data_.abbreviation_tokens && pos_ + n <= tokens_.size(); ++n) {
+      const Token& token = tokens_[pos_ + n - 1];
+      if (!token.suffix.empty() || (n > 1 && token.space_before)) break;
+      written += token.text;
+      const auto found = data_.abbreviations.find(written);
+      if (found == data_.abbreviations.end()) continue;
+      abbreviation = &found->second;
+      count = n;
+    }
+    if (!abbreviation) return false;
+    const int begin = tokens_[pos_].begin;
+    const Token* suffix = FindDetachedSuffix(pos_ + count);
+    Leave(count + (suffix ? 2 : 0));
+    Emit(AttachHarmonized(abbreviation->spoken, suffix ? suffix->text : "", false), begin, tokens_[pos_ - 1].end);
+    if (abbreviation->ends_sentence && !suffix && EndsSentence(pos_)) out_.back().after = Boundary::Period;
+    last_word_ = LowerTr(out_.back().text);
+    return true;
+  }
+
+  // For the token behind the period of "vb." Quotes and brackets are silent, so they do not count.
+  bool EndsSentence(size_t i) const {
+    while (i < tokens_.size() && tokens_[i].kind == Kind::Punct && BoundaryOf(tokens_[i].text) == Boundary::None) ++i;
+    return i == tokens_.size() || (tokens_[i].kind == Kind::Word && StartsUpper(tokens_[i].text));
+  }
+
+  // "WhatsApp'tan", "Wi-Fi'ye", "&". An entry can be several tokens if there is no space between them.
+  bool ReadLexeme() {
+    std::optional<LexemeMatch> longest;
+    size_t count = 0;
+    std::string text;
+    for (size_t n = 1; n <= data_.lexicon_tokens && pos_ + n <= tokens_.size(); ++n) {
+      const Token& token = tokens_[pos_ + n - 1];
+      if (n > 1 && (token.space_before || token.kind == Kind::Punct)) break;
+      text += IsDash(token) ? "-" : token.text;
+      text += token.suffix;
+      if (std::optional<LexemeMatch> match = FindLexeme(text)) {
+        longest = std::move(match);
+        count = n;
+      }
+      if (!token.suffix.empty()) break;
+    }
+    if (!longest) return false;
+    Emit(AttachHarmonized(longest->lexeme->spoken, longest->suffix, false), tokens_[pos_].begin,
+         tokens_[pos_ + count - 1].end);
+    Leave(count);
+    last_word_.clear();
+    return true;
+  }
+
+  // "te he ye". A letter without a name stays as it is.
+  std::string Spell(std::string_view text) const {
+    std::string out;
+    for (const char32_t cp : ToChars(LowerTr(text))) {
+      const auto name = data_.letter_names.find(cp);
+      if (!out.empty()) out += ' ';
+      out += name != data_.letter_names.end() ? name->second : Encode(&cp, 1);
+    }
+    return out;
+  }
+
+  // The names of the letters if the word or acronym has to be spelled, or an empty text if it is read as a word.
+  std::string SpellAcronym(std::string_view text) const {
+    const auto acronym = data_.acronyms.find(LookupKey(text));
+    if (acronym != data_.acronyms.end()) return acronym->second.spell ? Spell(acronym->second.written) : "";
+    return HasVowel(text) ? "" : Spell(text);
+  }
+
+  // A part of an address between two symbols. Addresses have no ı, so the I of "BILGI.EDU.TR" is an i.
+  std::string ReadLabel(std::string_view label) const {
+    const std::string key = LookupKey(label);
+    if (const auto found = data_.lexicon.find(key); found != data_.lexicon.end()) return found->second.spoken;
+    const std::string spelled = SpellAcronym(label);
+    return spelled.empty() ? key : spelled;
+  }
+
+  // The scheme, the user name, "www.", the port and the path are silent.
+  static std::string_view HostOf(std::string_view url) {
+    const size_t scheme = url.find("://");
+    if (scheme != std::string_view::npos && scheme < url.find('.')) url.remove_prefix(scheme + 3);
+    url = url.substr(0, url.find_first_of("/?#"));
+    const size_t user_end = url.rfind('@');
+    if (user_end != std::string_view::npos && user_end + 1 < url.size()) url.remove_prefix(user_end + 1);
+    if (const size_t port = url.find(':'); port != std::string_view::npos && port > 0) url = url.substr(0, port);
+    if (url.size() > 4 && LookupKey(url.substr(0, 4)) == "www.") url.remove_prefix(4);
+    return url;
+  }
+
+  // "https://www.trt.net.tr/haber" is "te re te nokta net nokta te re".
+  void ReadAddress() {
+    const Token& token = tokens_[pos_];
+    const std::u32string address = ToChars(token.kind == Kind::Url ? HostOf(token.text) : token.text);
+    std::string spoken;
+    for (size_t begin = 0, end; begin < address.size(); begin = end) {
+      end = begin + 1;
+      std::string part;
+      if (IsDigit(address[begin]) || IsLetter(address[begin])) {
+        const auto same_kind = IsDigit(address[begin]) ? IsDigit : IsLetter;
+        while (end < address.size() && same_kind(address[end])) ++end;
+        const std::string text = Encode(&address[begin], end - begin);
+        part = same_kind == IsDigit ? ReadDigits(text) : ReadLabel(text);
+      } else if (const auto name = data_.address_symbols.find(address[begin]); name != data_.address_symbols.end()) {
+        part = name->second;
+      }
+      if (!spoken.empty() && !part.empty()) spoken += ' ';
+      spoken += part;
+    }
+    const Token* suffix = FindDetachedSuffix(pos_ + 1);
+    Emit(AttachHarmonized(spoken, suffix ? suffix->text : "", false), token.begin, (suffix ? *suffix : token).end);
+    Leave(suffix ? 3 : 1);
+    last_word_.clear();
+  }
+
+  // A word in capitals. The period behind a single letter is silent if a word follows: "M. Kemal", "T.C.'nin".
+  void ReadCapitals() {
+    const Token& token = tokens_[pos_];
+    std::string suffix = token.suffix;
+    int end = token.end;
+    size_t count = 1;
+    if (IsSingleLetter(token) && IsJoined(tokens_, pos_ + 1, ".")) {
+      if (const Token* detached = FindDetachedSuffix(pos_ + 2)) {
+        suffix = detached->text;
+        end = detached->end;
+        count = 4;
+      } else if (IsWord(tokens_, pos_ + 2)) {
+        count = 2;
+      }
+    }
+    const std::string spelled = SpellAcronym(token.text);
+    const std::string text =
+        spelled.empty() ? LowerTr(token.text + suffix) : AttachHarmonized(spelled, suffix, false);
+    Emit(text, token.begin, end);
+    last_word_ = text;
+    Leave(count);
+  }
+
+  // A word or symbol that no other rule reads.
+  void ReadWord() {
     const Token& token = tokens_[pos_];
     std::string text = token.text + token.suffix;
     // Joining can form a unit: T'L. It is read now, because it would be read the next time.
-    if (!token.suffix.empty() && StandsAlone(text)) {
-      if (const auto found = data_.units.find(text); found != data_.units.end()) text = found->second.spoken;
+    const auto unit = data_.units.find(text);
+    if (!token.suffix.empty() && StandsAlone(text) && unit != data_.units.end()) {
+      text = unit->second.spoken;
+    } else if (token.kind == Kind::Word && IsAllUpper(token.text)) {
+      ReadCapitals();
+      return;
     }
     last_word_ = token.kind == Kind::Word ? LowerTr(text) : "";
     Emit(text, token.begin, token.end);
     Leave();
+  }
+
+  // Finds the abbreviations and lexicon entries that only the output has, because they would be read the next time:
+  //   - "(Dr). Ahmet": the period did not touch the abbreviation, but in the output it does.
+  //   - "a@b.co'm": the suffix makes "com" of the last part.
+  void ReadLateMatches() {
+    std::vector<Spoken> words = std::move(out_);
+    out_.clear();
+    out_.reserve(words.size());
+    for (size_t i = 0; i < words.size(); ++i) {
+      Spoken& word = words[i];
+      if (word.after == Boundary::Period) {
+        const auto abbreviation = data_.abbreviations.find(word.text + ".");
+        if (abbreviation != data_.abbreviations.end()) {
+          const auto& [spoken, ends_sentence] = abbreviation->second;
+          Emit(spoken, word.begin, word.end);
+          if (ends_sentence && (i + 1 == words.size() || StartsUpper(words[i + 1].text))) {
+            out_.back().after = Boundary::Period;
+          }
+          continue;
+        }
+      }
+      if (const std::optional<LexemeMatch> match = FindLexeme(word.text)) {
+        Emit(AttachHarmonized(match->lexeme->spoken, match->suffix, false), word.begin, word.end);
+        out_.back().after = word.after;
+      } else {
+        out_.push_back(std::move(word));
+      }
+    }
   }
 
   void ReadPunct() {
@@ -502,7 +1042,7 @@ class Normalizer {
     Leave();
   }
 
-  const std::vector<Token>& tokens_;
+  const std::vector<Token> tokens_;
   const Data& data_;
   size_t pos_ = 0;
   std::vector<Spoken> out_;
@@ -515,10 +1055,21 @@ class Normalizer {
 
 }  // namespace
 
+std::string LookupKey(std::string_view utf8) {
+  std::u32string key;
+  for (const Char& c : Decode(utf8)) key += LowerTr(c.cp) == U'ı' ? U'i' : LowerTr(c.cp);
+  return Encode(key.data(), key.size());
+}
+
 std::optional<Data> LoadData(const std::string& dir, std::string* error) {
   Data data;
   if (!LoadUnits(dir, &data, error) || !LoadWords(dir, "not_ordinal_after.tsv", &data.not_ordinal_after, error) ||
-      !LoadWords(dir, "half_before.tsv", &data.half_before, error) || !LoadMonths(dir, &data.months, error)) {
+      !LoadWords(dir, "half_before.tsv", &data.half_before, error) || !LoadMonths(dir, &data.months, error) ||
+      !LoadWords(dir, "scale_words.tsv", &data.scale_words, error) || !LoadSuffixes(dir, &data.suffixes, error) ||
+      !LoadAbbreviations(dir, &data, error) || !LoadAcronyms(dir, &data, error) ||
+      !LoadNames(dir, "letter_names.tsv", &data.letter_names, error) || !LoadLexicon(dir, &data, error) ||
+      !LoadNames(dir, "address_symbols.tsv", &data.address_symbols, error) ||
+      !LoadRomanKeywords(dir, &data.roman_keywords, error)) {
     return std::nullopt;
   }
   return data;

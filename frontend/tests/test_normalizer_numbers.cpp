@@ -2,122 +2,23 @@
 #include "doctest.h"
 
 #include <chrono>
-#include <filesystem>
-#include <fstream>
+#include <iterator>
 #include <random>
 #include <string>
 #include <string_view>
 #include <vector>
 
-#include "normalizer.h"
+#include "normalizer_testing.h"
 #include "numbers.h"
-#include "tokenizer.h"
 
 using namespace wrenvox;
 
-namespace {
-
-const Data& TestData() {
-  static const Data data = [] {
-    std::string error;
-    std::optional<Data> loaded = LoadData(DATA_DIR, &error);
-    if (!loaded) FAIL(error);
-    return *loaded;
-  }();
-  return data;
-}
-
-std::vector<Spoken> Read(std::string_view text) { return NormalizeTokens(Tokenize(text), TestData()); }
-
-std::string Normalize(std::string_view text) { return Join(Read(text)); }
-
-// The words with their ranges: `iki 0-3 | yüz 0-3`.
-std::string Show(std::string_view text) {
-  std::string out;
-  for (const Spoken& word : Read(text)) {
-    if (!out.empty()) out += " | ";
-    out += word.text + " " + std::to_string(word.begin) + "-" + std::to_string(word.end);
-  }
-  return out;
-}
-
-struct Row {
-  std::string input, expected;
-};
-
-const Row kPlanTable[] = {
-    {"200 m sonra 2. çıkıştan çıkın.", "iki yüz metre sonra ikinci çıkıştan çıkın."},
-    {"3,5 km devam edin.", "üç buçuk kilometre devam edin."},
-    {"0,5 km", "yarım kilometre"},
-    {"3,5 kilo", "üç virgül beş kilo"},
-    {"2,05", "iki virgül sıfır beş"},
-    {"1.500 TL'ye", "bin beş yüz liraya"},
-    {"1.250,75 TL", "bin iki yüz elli lira yetmiş beş kuruş"},
-    {"₺150", "yüz elli lira"},
-    {"Saat 15:30'da", "Saat on beş otuzda"},
-    {"Saat 15.30'da", "Saat on beş otuzda"},
-    {"09:05", "dokuz sıfır beş"},
-    {"14:00'te", "on dörtte"},
-    {"12.05.2026", "on iki mayıs iki bin yirmi altı"},
-    {"29 Ekim 1923'te", "yirmi dokuz Ekim bin dokuz yüz yirmi üçte"},
-    {"%20'si", "yüzde yirmisi"},
-    {"%3,5'i", "yüzde üç virgül beşi"},
-    {"10-15 dakika", "on on beş dakika"},
-    {"No: 12/3", "numara on iki bölü üç"},
-    {"0532 123 45 67", "sıfır beş yüz otuz iki yüz yirmi üç kırk beş altmış yedi"},
-    {"100 km/sa", "saatte yüz kilometre"},
-    {"-5°C", "eksi beş derece"},
-    {"24°C", "yirmi dört derece"},
-    {"yıl 1990.", "yıl bin dokuz yüz doksan."},
-    {"Sultan 2. Mehmet", "Sultan ikinci Mehmet"},
-    {"Saat 5. Ahmet geldi.", "Saat beş. Ahmet geldi."},
-    {"12345678901234", "bir iki üç dört beş altı yedi sekiz dokuz sıfır bir iki üç dört"},
-};
-
-// Checks the reading, and that reading the result again does not change it.
-template <size_t N>
-void CheckRows(const Row (&rows)[N]) {
-  for (const Row& row : rows) {
-    CAPTURE(row.input);
-    CHECK(Normalize(row.input) == row.expected);
-    CHECK(Normalize(row.expected) == row.expected);
-  }
-}
-
-// A copy of the data directory in which one file can be replaced or removed.
-class DataCopy {
- public:
-  DataCopy() : dir_(std::filesystem::temp_directory_path() / ("wrenvox_data_" + std::to_string(std::random_device()()))) {
-    std::filesystem::copy(DATA_DIR, dir_);
-  }
-  ~DataCopy() { std::filesystem::remove_all(dir_); }
-
-  void Write(const char* name, std::string_view content) const {
-    std::ofstream(dir_ / name, std::ios::binary) << content;
-  }
-  void Remove(const char* name) const { std::filesystem::remove(dir_ / name); }
-  std::string dir() const { return dir_.string(); }
-
-  // Empty if the data loads.
-  std::string Error() const {
-    std::string error;
-    const bool loaded = LoadData(dir(), &error).has_value();
-    CHECK(loaded == error.empty());
-    return error;
-  }
-
- private:
-  std::filesystem::path dir_;
-};
-
-}  // namespace
-
-TEST_CASE("the table of the plan") { CheckRows(kPlanTable); }
+TEST_CASE("the table of the plan") { CheckRows(kNumbersTable); }
 
 TEST_CASE("the words know their place in the original text") {
   const Row rows[] = {
       {"200 m sonra", "iki 0-3 | yüz 0-3 | metre 4-5 | sonra 6-11"},
-      {"👍 200 m", "👍 0-2 | iki 3-6 | yüz 3-6 | metre 7-8"},
+      {"👍 200 m", "iki 3-6 | yüz 3-6 | metre 7-8"},
       {"2. çıkış", "ikinci 0-2 | çıkış 3-8"},
       {"1.500 TL'ye", "bin 0-5 | beş 0-5 | yüz 0-5 | liraya 6-11"},
       {"5,75 TL", "beş 0-4 | lira 5-7 | yetmiş 0-4 | beş 0-4 | kuruş 5-7"},
@@ -126,7 +27,7 @@ TEST_CASE("the words know their place in the original text") {
       {"100 km/sa", "saatte 7-9 | yüz 0-3 | kilometre 4-6"},
       {"-5°C", "eksi 0-1 | beş 1-2 | derece 2-4"},
       {"No: 12/3", "numara 0-2 | on 4-6 | iki 4-6 | bölü 6-7 | üç 7-8"},
-      {"TBMM'nin", "TBMMnin 0-8"},
+      {"TBMM'nin", "te 0-8 | be 0-8 | me 0-8 | menin 0-8"},
   };
   for (const Row& row : rows) {
     CAPTURE(row.input);
@@ -189,8 +90,9 @@ TEST_CASE("a number and a period are an ordinal only if the sentence goes on") {
 TEST_CASE("after some words the period ends the sentence") {
   for (std::string word : {"saat", "yıl", "sayfa", "madde", "oda", "kanal", "numara", "Sayfa", "YIL"}) {
     CAPTURE(word);
-    CHECK(Normalize(word + " 5. Sonra") == word + " beş. Sonra");
-    CHECK(Normalize(word + ": 5. Sonra") == word + ", beş. Sonra");
+    const std::string read = word == "YIL" ? "yıl" : word;
+    CHECK(Normalize(word + " 5. Sonra") == read + " beş. Sonra");
+    CHECK(Normalize(word + ": 5. Sonra") == read + ", beş. Sonra");
   }
   CheckRows({
       {"No: 5. Kat 2", "numara beş. Kat iki"},
@@ -260,8 +162,8 @@ TEST_CASE("a unit without a number is read only if it cannot be a word or a lett
       {"10-15 m", "on on beş metre"},
       {"16GB", "on altı gigabayt"},
       {"5 sa 30 dk", "beş saat otuz dakika"},
-      {"sa m g L", "sa m g L"},
-      {"5 M", "beş M"},
+      {"sa m g L", "sa m g le"},
+      {"5 M", "beş me"},
       {"T'L", "lira"},
   });
 }
@@ -319,7 +221,7 @@ TEST_CASE("times") {
       {"saati 15.30", "saati on beş otuz"},
       {"Saat: 09.05", "Saat, dokuz sıfır beş"},
       {"Saat 15.30-16.45 arası", "Saat on beş otuz on altı kırk beş arası"},
-      {"SAAT 14.00", "SAAT on dört"},
+      {"SAAT 14.00", "saat on dört"},
       {"Saat 25.30", "Saat yirmi beş nokta otuz"},
       {"15.30", "on beş nokta otuz"},
   });
@@ -366,17 +268,16 @@ TEST_CASE("house numbers") {
       {"no 5", "numara beş"},
       {"NO.5", "numara beş"},
       {"No: 12", "numara on iki"},
-      {"No: A", "No, A"},
+      {"No: A", "No, a"},
       {"no", "no"},
   });
 }
 
 TEST_CASE("what no rule reads passes through") {
   CheckRows({
-      {"TBMM'nin", "TBMMnin"},
       {"3'de", "üçte"},
-      {"Ali & Veli 👍.", "Ali & Veli 👍."},
-      {"https://www.trt.net.tr/haber, ali.veli@ornek.com.", "https://www.trt.net.tr/haber, ali.veli@ornek.com."},
+      {"Ali + Veli = 2.", "Ali + Veli = iki."},
+      {"я", "я"},
   });
 }
 

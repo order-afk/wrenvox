@@ -1,0 +1,31 @@
+# Words in capitals that do not follow the rule. Columns: written, type (spell or word).
+# The rule: without a vowel they are spelled ("THY"), with one they are read as a word ("NATO"). So the table needs
+# the ones that have a vowel but are spelled. Rows that the rule covers are here as examples.
+ABD	spell
+AB	spell
+THY	spell
+TBMM	spell
+İETT	spell
+İBB	spell
+ABB	spell
+DSİ	spell
+ÖSYM	spell
+AKP	spell
+AİHM	spell
+AYM	spell
+AÖF	spell
+TSE	spell
+EPDK	spell
+ÖTV	spell
+AVM	spell
+ATM	spell
+EFT	spell
+OGS	spell
+EDS	spell
+USB	spell
+ADSL	spell
+DNA	spell
+RNA	spell
+UV	spell
+ABS	spell
+NATO	word
