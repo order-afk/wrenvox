@@ -265,7 +265,7 @@ TEST_CASE("a stem of the lexicon keeps its phones in front of suffixes") {
   });
 }
 
-TEST_CASE("the l of kilo, kilogram and kilometre is palatal") {
+TEST_CASE("the l of kilo and of the units that begin with it is palatal") {
   CheckWords({
       {"kilo", "cilo"},
       {"kiloda", "ciloda"},
@@ -275,6 +275,10 @@ TEST_CASE("the l of kilo, kilogram and kilometre is palatal") {
       {"kilometre", "cilometɾe"},
       {"kilometreye", "cilometɾeje"},
       {"kilometrelik", "cilometɾelic"},
+      {"kilometrekare", "cilometɾekaɾe"},
+      {"kilometrekarede", "cilometɾekaɾede"},
+      {"kilovat", "cilovat"},
+      {"kilovatlık", "cilovatɫɯk"},
   });
   CHECK(Say(Read("5 km'ye").back().text) == "cilometɾeje");
 }
