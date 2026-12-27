@@ -14,11 +14,22 @@ add_compile_options(-Wall -Wextra)
 add_library(wrenvox_frontend STATIC src/text.cpp src/numbers.cpp src/tokenizer.cpp src/normalizer.cpp
   src/g2p.cpp src/stress.cpp src/frontend.cpp)
 target_include_directories(wrenvox_frontend PUBLIC include PRIVATE src)
+# The Python module is a shared library and links this one.
+set_target_properties(wrenvox_frontend PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_executable(wvfront src/wvfront_main.cpp)
 target_link_libraries(wvfront PRIVATE wrenvox_frontend)
 
-if(NOT ANDROID)
+if(SKBUILD)
+  # pip builds the Python package: see python/pyproject.toml.
+  find_package(Python REQUIRED COMPONENTS Interpreter Development.Module)
+  find_package(pybind11 CONFIG REQUIRED)
+  pybind11_add_module(_native python/bindings.cpp)
+  target_include_directories(_native PRIVATE src)
+  target_link_libraries(_native PRIVATE wrenvox_frontend)
+  install(TARGETS _native DESTINATION wrenvox_frontend)
+  install(DIRECTORY data DESTINATION wrenvox_frontend FILES_MATCHING PATTERN "*.tsv")
+elseif(NOT ANDROID)
   set(DOCTEST ${CMAKE_CURRENT_SOURCE_DIR}/../bench/third_party/runtimes/doctest)
   if(NOT EXISTS ${DOCTEST}/doctest.h)
     message(FATAL_ERROR "doctest is missing. Run bench/scripts/fetch_runtimes.sh first.")

@@ -313,8 +313,8 @@ Phone inventory: vowels `a e ɯ i o ø u y` (length `ː`); consonants `b dʒ tʃ
 
 **Interfaces:** Produces the module `wrenvox_frontend`: `normalize(text: str) -> str`, `to_ipa(text: str) -> str`, `process(text: str) -> list[Word]`. Data files are included in the package.
 
-- [ ] **Step 1: Write the test:** for every input in `golden/`, `normalize` and `to_ipa` match the `wvfront` output exactly. `process` positions are defined in UTF-16 units, not Python `str` indices; the `👍 200 m` example tests this.
-- [ ] **Step 2-4:** See it fail, implement, see PASS. **Step 5:** `git commit -m "add Python bindings"`
+- [x] **Step 1: Write the test:** for every input in `golden/`, `normalize` and `to_ipa` match the `wvfront` output exactly. `process` positions are defined in UTF-16 units, not Python `str` indices; the `👍 200 m` example tests this.
+- [x] **Step 2-4:** See it fail, implement, see PASS. **Step 5:** `git commit -m "add Python bindings"`
 
 ### Task 10: Golden set and language approval
 

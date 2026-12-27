@@ -1,0 +1,18 @@
+# The Python module wrenvox_frontend: the C++ text frontend and its tables in one package.
+#   pip install ./frontend/python
+# The C++ code and the tables come from the folder above, so build a wheel straight from the repo and not from an sdist.
+# After a change of the code or the tables, install it again.
+[build-system]
+requires = ["scikit-build-core==1.2.1", "pybind11==3.1.0"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "wrenvox-frontend"
+version = "0.1.0"
+description = "Turkish text frontend of Wrenvox: text in, spoken words with their phones out"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+
+[tool.scikit-build]
+cmake.source-dir = ".."
+build.targets = ["_native"]
