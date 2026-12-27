@@ -3,71 +3,71 @@
 # Only the project owner sets approved to y or n. A new row has a ?. tools/golden_report.py explains the rest.
 
 # --- Streets ---
-Lale Sok.	Lale Sokağı	laːlˈe sokaˈɯ	?
-Barış Sk.	Barış Sokağı	baɾˈɯʃ sokaˈɯ	?
-Atatürk Cad. üzerinden	Atatürk Caddesi üzerinden	atˈatyɾc dʒaddesˈi yzeɾindˈen	?
-Atatürk Cad.'nde	Atatürk Caddesinde	atˈatyɾc dʒaddesindˈe	?
-Okul Sok.'nda	Okul Sokağında	okˈuɫ sokaɯndˈa	?
-Zafer Cd.	Zafer Caddesi	zafˈeɾ dʒaddesˈi	?
-Bağdat Cad.	Bağdat Caddesi	bˈaːdat dʒaddesˈi	?
-İnönü Blv.	İnönü Bulvarı	inˈøny buɫvaɾˈɯ	?
-Eskişehir Yolu 9. km	Eskişehir Yolu dokuzuncu kilometre	escˈiʃehiɾ joɫˈu dokuzundʒˈu cilomˈetɾe	?
+Lale Sok.	Lale Sokağı	laːlˈe sokaˈɯ	y
+Barış Sk.	Barış Sokağı	baɾˈɯʃ sokaˈɯ	y
+Atatürk Cad. üzerinden	Atatürk Caddesi üzerinden	atˈatyɾc dʒaddesˈi yzeɾindˈen	y
+Atatürk Cad.'nde	Atatürk Caddesinde	atˈatyɾc dʒaddesindˈe	y
+Okul Sok.'nda	Okul Sokağında	okˈuɫ sokaɯndˈa	y
+Zafer Cd.	Zafer Caddesi	zafˈeɾ dʒaddesˈi	y
+Bağdat Cad.	Bağdat Caddesi	bˈaːdat dʒaddesˈi	y
+İnönü Blv.	İnönü Bulvarı	inˈøny buɫvaɾˈɯ	y
+Eskişehir Yolu 9. km	Eskişehir Yolu dokuzuncu kilometre	escˈiʃehiɾ joɫˈu dokuzundʒˈu cilomˈetɾe	y
 
 # --- Streets and quarters with a number ---
 # Behind an ordinal it is "Sokak" and "Cadde", not "Sokağı" and "Caddesi".
-1453. Sok.	bin dört yüz elli üçüncü Sokak	bˈin dˈøɾt jˈyz ellˈi ytʃyndʒˈy sokˈak	?
-1453. Sk. No: 9	bin dört yüz elli üçüncü Sokak numara dokuz	bˈin dˈøɾt jˈyz ellˈi ytʃyndʒˈy sokˈak numˈaɾa dokˈuz	?
-8. Sokak No: 4	sekizinci Sokak numara dört	secizindʒˈi sokˈak numˈaɾa dˈøɾt	?
-3. Cad. No: 14	üçüncü Cadde numara on dört	ytʃyndʒˈy dʒaddˈe numˈaɾa ˈon dˈøɾt	?
-7. Cd.	yedinci Cadde	jedindʒˈi dʒaddˈe	?
-100. Yıl Mah.	yüzüncü Yıl Mahallesi	jyzyndʒˈy jˈɯɫ mahallesˈi	?
-75. Yıl Cad.	yetmiş beşinci Yıl Caddesi	jetmˈiʃ beʃindʒˈi jˈɯɫ dʒaddesˈi	?
-19 Mayıs Mah.	on dokuz Mayıs Mahallesi	ˈon dokˈuz majˈɯs mahallesˈi	?
-23 Nisan Cad. No: 6	yirmi üç Nisan Caddesi numara altı	jiɾmˈi ˈytʃ nisˈan dʒaddesˈi numˈaɾa aɫtˈɯ	?
+1453. Sok.	bin dört yüz elli üçüncü Sokak	bˈin dˈøɾt jˈyz ellˈi ytʃyndʒˈy sokˈak	y
+1453. Sk. No: 9	bin dört yüz elli üçüncü Sokak numara dokuz	bˈin dˈøɾt jˈyz ellˈi ytʃyndʒˈy sokˈak numˈaɾa dokˈuz	y
+8. Sokak No: 4	sekizinci Sokak numara dört	secizindʒˈi sokˈak numˈaɾa dˈøɾt	y
+3. Cad. No: 14	üçüncü Cadde numara on dört	ytʃyndʒˈy dʒaddˈe numˈaɾa ˈon dˈøɾt	y
+7. Cd.	yedinci Cadde	jedindʒˈi dʒaddˈe	y
+100. Yıl Mah.	yüzüncü Yıl Mahallesi	jyzyndʒˈy jˈɯɫ mahallesˈi	y
+75. Yıl Cad.	yetmiş beşinci Yıl Caddesi	jetmˈiʃ beʃindʒˈi jˈɯɫ dʒaddesˈi	y
+19 Mayıs Mah.	on dokuz Mayıs Mahallesi	ˈon dokˈuz majˈɯs mahallesˈi	y
+23 Nisan Cad. No: 6	yirmi üç Nisan Caddesi numara altı	jiɾmˈi ˈytʃ nisˈan dʒaddesˈi numˈaɾa aɫtˈɯ	y
 
 # --- Building numbers ---
-No: 12/3	numara on iki bölü üç	numˈaɾa ˈon icˈi bølˈy ˈytʃ	?
-No:5	numara beş	numˈaɾa bˈeʃ	?
-no 5	numara beş	numˈaɾa bˈeʃ	?
-No: 12 B	numara on iki be	numˈaɾa ˈon icˈi bˈe	?
-Atatürk Blv. No: 12/3	Atatürk Bulvarı numara on iki bölü üç	atˈatyɾc buɫvaɾˈɯ numˈaɾa ˈon icˈi bølˈy ˈytʃ	?
-ATATÜRK CAD. NO: 5	atatürk Caddesi numara beş	atˈatyɾc dʒaddesˈi numˈaɾa bˈeʃ	?
-İstiklal Cad. No: 78	İstiklal Caddesi numara yetmiş sekiz	isticlˈaːl dʒaddesˈi numˈaɾa jetmˈiʃ secˈiz	?
-Cumhuriyet Cad. No: 101/4	Cumhuriyet Caddesi numara yüz bir bölü dört	dʒumhuːɾijˈet dʒaddesˈi numˈaɾa jˈyz bˈiɾ bølˈy dˈøɾt	?
-Büyükdere Cad. No: 185	Büyükdere Caddesi numara yüz seksen beş	byjˈycdeɾe dʒaddesˈi numˈaɾa jˈyz secsˈen bˈeʃ	?
-Çiçek Sok. No: 3/2	Çiçek Sokağı numara üç bölü iki	tʃitʃˈec sokaˈɯ numˈaɾa ˈytʃ bølˈy icˈi	?
-Marmara Sok. No: 27	Marmara Sokağı numara yirmi yedi	mˈaɾmaɾa sokaˈɯ numˈaɾa jiɾmˈi jedˈi	?
-Akdeniz Cad. No: 60	Akdeniz Caddesi numara altmış	ˈakdeniz dʒaddesˈi numˈaɾa aɫtmˈɯʃ	?
-Karadeniz Cad. No: 33	Karadeniz Caddesi numara otuz üç	kaɾˈadeniz dʒaddesˈi numˈaɾa otˈuz ˈytʃ	?
-Ankara Yolu 12. km No: 5	Ankara Yolu on ikinci kilometre numara beş	ˈankaɾa joɫˈu ˈon icindʒˈi cilomˈetɾe numˈaɾa bˈeʃ	?
+No: 12/3	numara on iki bölü üç	numˈaɾa ˈon icˈi bølˈy ˈytʃ	y
+No:5	numara beş	numˈaɾa bˈeʃ	y
+no 5	numara beş	numˈaɾa bˈeʃ	y
+No: 12 B	numara on iki be	numˈaɾa ˈon icˈi bˈe	y
+Atatürk Blv. No: 12/3	Atatürk Bulvarı numara on iki bölü üç	atˈatyɾc buɫvaɾˈɯ numˈaɾa ˈon icˈi bølˈy ˈytʃ	y
+ATATÜRK CAD. NO: 5	atatürk Caddesi numara beş	atˈatyɾc dʒaddesˈi numˈaɾa bˈeʃ	y
+İstiklal Cad. No: 78	İstiklal Caddesi numara yetmiş sekiz	isticlˈaːl dʒaddesˈi numˈaɾa jetmˈiʃ secˈiz	y
+Cumhuriyet Cad. No: 101/4	Cumhuriyet Caddesi numara yüz bir bölü dört	dʒumhuːɾijˈet dʒaddesˈi numˈaɾa jˈyz bˈiɾ bølˈy dˈøɾt	y
+Büyükdere Cad. No: 185	Büyükdere Caddesi numara yüz seksen beş	byjˈycdeɾe dʒaddesˈi numˈaɾa jˈyz secsˈen bˈeʃ	y
+Çiçek Sok. No: 3/2	Çiçek Sokağı numara üç bölü iki	tʃitʃˈec sokaˈɯ numˈaɾa ˈytʃ bølˈy icˈi	y
+Marmara Sok. No: 27	Marmara Sokağı numara yirmi yedi	mˈaɾmaɾa sokaˈɯ numˈaɾa jiɾmˈi jedˈi	y
+Akdeniz Cad. No: 60	Akdeniz Caddesi numara altmış	ˈakdeniz dʒaddesˈi numˈaɾa aɫtmˈɯʃ	y
+Karadeniz Cad. No: 33	Karadeniz Caddesi numara otuz üç	kaɾˈadeniz dʒaddesˈi numˈaɾa otˈuz ˈytʃ	y
+Ankara Yolu 12. km No: 5	Ankara Yolu on ikinci kilometre numara beş	ˈankaɾa joɫˈu ˈon icindʒˈi cilomˈetɾe numˈaɾa bˈeʃ	y
 
 # --- Quarter, street and building ---
-Cumhuriyet Mah. Lale Sok. No: 4	Cumhuriyet Mahallesi Lale Sokağı numara dört	dʒumhuːɾijˈet mahallesˈi laːlˈe sokaˈɯ numˈaɾa dˈøɾt	?
-Fatih Mah. 1453. Sok. No: 5	Fatih Mahallesi bin dört yüz elli üçüncü Sokak numara beş	fˈaːtih mahallesˈi bˈin dˈøɾt jˈyz ellˈi ytʃyndʒˈy sokˈak numˈaɾa bˈeʃ	?
-Ege Mh. Deniz Cd. No: 44	Ege Mahallesi Deniz Caddesi numara kırk dört	ˈeɟe mahallesˈi denˈiz dʒaddesˈi numˈaɾa kˈɯɾk dˈøɾt	?
-Levent Mah. Gül Sok. No: 17	Levent Mahallesi Gül Sokağı numara on yedi	lˈevent mahallesˈi ɟˈyl sokaˈɯ numˈaɾa ˈon jedˈi	?
-Sanayi Mah. 5. Cad. No: 20	Sanayi Mahallesi beşinci Cadde numara yirmi	sanaːjˈi mahallesˈi beʃindʒˈi dʒaddˈe numˈaɾa jiɾmˈi	?
-Bahçe Mah. Okul Sk. No: 7/B	Bahçe Mahallesi Okul Sokağı numara yedi bölü be	bahtʃˈe mahallesˈi okˈuɫ sokaˈɯ numˈaɾa jedˈi bølˈy bˈe	?
+Cumhuriyet Mah. Lale Sok. No: 4	Cumhuriyet Mahallesi Lale Sokağı numara dört	dʒumhuːɾijˈet mahallesˈi laːlˈe sokaˈɯ numˈaɾa dˈøɾt	y
+Fatih Mah. 1453. Sok. No: 5	Fatih Mahallesi bin dört yüz elli üçüncü Sokak numara beş	fˈaːtih mahallesˈi bˈin dˈøɾt jˈyz ellˈi ytʃyndʒˈy sokˈak numˈaɾa bˈeʃ	y
+Ege Mh. Deniz Cd. No: 44	Ege Mahallesi Deniz Caddesi numara kırk dört	ˈeɟe mahallesˈi denˈiz dʒaddesˈi numˈaɾa kˈɯɾk dˈøɾt	y
+Levent Mah. Gül Sok. No: 17	Levent Mahallesi Gül Sokağı numara on yedi	lˈevent mahallesˈi ɟˈyl sokaˈɯ numˈaɾa ˈon jedˈi	y
+Sanayi Mah. 5. Cad. No: 20	Sanayi Mahallesi beşinci Cadde numara yirmi	sanaːjˈi mahallesˈi beʃindʒˈi dʒaddˈe numˈaɾa jiɾmˈi	y
+Bahçe Mah. Okul Sk. No: 7/B	Bahçe Mahallesi Okul Sokağı numara yedi bölü be	bahtʃˈe mahallesˈi okˈuɫ sokaˈɯ numˈaɾa jedˈi bølˈy bˈe	y
 
 # --- Floors, flats and blocks ---
-Menekşe Apt. No: 10	Menekşe Apartmanı numara on	menecʃˈe apaɾtmanˈɯ numˈaɾa ˈon	?
-Menekşe Apt. Kat 3 Daire 7	Menekşe Apartmanı Kat üç Daire yedi	menecʃˈe apaɾtmanˈɯ kˈat ˈytʃ daːiɾˈe jedˈi	?
-B Blok Kat 4 Daire 15	be Blok Kat dört Daire on beş	bˈe bɫˈok kˈat dˈøɾt daːiɾˈe ˈon bˈeʃ	?
-A Blok No: 5	a Blok numara beş	ˈa bɫˈok numˈaɾa bˈeʃ	?
-2. kat, sol kapı	ikinci kat, sol kapı	icindʒˈi kˈat, sˈoɫ kapˈɯ	?
-Zemin kat, No: 1	Zemin kat, numara bir	zemˈin kˈat, numˈaɾa bˈiɾ	?
-Kat 2, Daire 8	Kat iki, Daire sekiz	kˈat icˈi, daːiɾˈe secˈiz	?
+Menekşe Apt. No: 10	Menekşe Apartmanı numara on	menecʃˈe apaɾtmanˈɯ numˈaɾa ˈon	y
+Menekşe Apt. Kat 3 Daire 7	Menekşe Apartmanı Kat üç Daire yedi	menecʃˈe apaɾtmanˈɯ kˈat ˈytʃ daːiɾˈe jedˈi	y
+B Blok Kat 4 Daire 15	be Blok Kat dört Daire on beş	bˈe bɫˈok kˈat dˈøɾt daːiɾˈe ˈon bˈeʃ	y
+A Blok No: 5	a Blok numara beş	ˈa bɫˈok numˈaɾa bˈeʃ	y
+2. kat, sol kapı	ikinci kat, sol kapı	icindʒˈi kˈat, sˈoɫ kapˈɯ	y
+Zemin kat, No: 1	Zemin kat, numara bir	zemˈin kˈat, numˈaɾa bˈiɾ	y
+Kat 2, Daire 8	Kat iki, Daire sekiz	kˈat icˈi, daːiɾˈe secˈiz	y
 # K and D are "kat" and "daire" in an address.
-No: 5 D: 3	numara beş daire üç	numˈaɾa bˈeʃ daːiɾˈe ˈytʃ	?
-K: 2 D: 5	kat iki daire beş	kˈat icˈi daːiɾˈe bˈeʃ	?
+No: 5 D: 3	numara beş daire üç	numˈaɾa bˈeʃ daːiɾˈe ˈytʃ	y
+K: 2 D: 5	kat iki daire beş	kˈat icˈi daːiɾˈe bˈeʃ	y
 
 # --- Postal codes, districts and provinces ---
-34710 Kadıköy/İstanbul	otuz dört bin yedi yüz on Kadıköy İstanbul	otˈuz dˈøɾt bˈin jedˈi jˈyz ˈon kadˈɯcøj istˈanbuɫ	?
-06420 Çankaya/Ankara	sıfır altı dört yüz yirmi Çankaya Ankara	sɯfˈɯɾ aɫtˈɯ dˈøɾt jˈyz jiɾmˈi tʃˈankaja ˈankaɾa	?
-35220 Konak, İzmir	otuz beş bin iki yüz yirmi Konak, İzmir	otˈuz bˈeʃ bˈin icˈi jˈyz jiɾmˈi kˈonak, ˈizmiɾ	?
-Posta kodu 34710	Posta kodu otuz dört bin yedi yüz on	pˈosta kodˈu otˈuz dˈøɾt bˈin jedˈi jˈyz ˈon	?
-Şişli, İstanbul	Şişli, İstanbul	ʃˈiʃli, istˈanbuɫ	?
-Bornova, İzmir	Bornova, İzmir	bˈoɾnova, ˈizmiɾ	?
-Bodrum, Muğla	Bodrum, Muğla	bˈodɾum, mˈuːɫa	?
-Karşıyaka'da	Karşıyakada	kaɾʃˈɯjakada	?
-Maltepe Mah.	Maltepe Mahallesi	mˈaɫtepe mahallesˈi	?
+34710 Kadıköy/İstanbul	otuz dört bin yedi yüz on Kadıköy İstanbul	otˈuz dˈøɾt bˈin jedˈi jˈyz ˈon kadˈɯcøj istˈanbuɫ	y
+06420 Çankaya/Ankara	sıfır altı dört yüz yirmi Çankaya Ankara	sɯfˈɯɾ aɫtˈɯ dˈøɾt jˈyz jiɾmˈi tʃˈankaja ˈankaɾa	y
+35220 Konak, İzmir	otuz beş bin iki yüz yirmi Konak, İzmir	otˈuz bˈeʃ bˈin icˈi jˈyz jiɾmˈi kˈonak, ˈizmiɾ	y
+Posta kodu 34710	Posta kodu otuz dört bin yedi yüz on	pˈosta kodˈu otˈuz dˈøɾt bˈin jedˈi jˈyz ˈon	y
+Şişli, İstanbul	Şişli, İstanbul	ʃˈiʃli, istˈanbuɫ	y
+Bornova, İzmir	Bornova, İzmir	bˈoɾnova, ˈizmiɾ	y
+Bodrum, Muğla	Bodrum, Muğla	bˈodɾum, mˈuːɫa	y
+Karşıyaka'da	Karşıyakada	kaɾʃˈɯjakada	y
+Maltepe Mah.	Maltepe Mahallesi	mˈaɫtepe mahallesˈi	y

@@ -3,81 +3,81 @@
 # Only the project owner sets approved to y or n. A new row has a ?. tools/golden_report.py explains the rest.
 
 # --- Apps and brands ---
-WhatsApp'tan	vatsaptan	vatsaptˈan	?
-Wi-Fi	vayfay	vajfˈaj	?
-Wi-Fi'ye bağlanın.	vayfaya bağlanın.	vajfajˈa baːɫanˈɯn.	?
-Google'da	gugılda	ɡuɡɯɫdˈa	?
-Google Play	gugıl pley	ɡuɡˈɯɫ plˈej	?
-Instagram	instagram	instaɡɾˈam	?
-Instagram'da	instagramda	instaɡɾamdˈa	?
-YouTube	yutup	jutˈup	?
-YouTube'dan	yutuptan	jutuptˈan	?
-Bluetooth	blutut	blutˈut	?
-Bluetooth'u açın.	blututu açın.	blututˈu atʃˈɯn.	?
-Facebook'ta	feysbukta	fejsbuktˈa	?
-Twitter'da	tivitırda	tivitɯɾdˈa	?
-LinkedIn'de	linkdinde	lincdindˈe	?
-TikTok'ta	tiktokta	tictoktˈa	?
-Netflix'te	netflikste	netflicstˈe	?
-Spotify'dan	spotifaydan	spotifajdˈan	?
-Gmail'e	cimeyle	dʒimejlˈe	?
-iPhone'um	ayfonum	ajfonˈum	?
-Microsoft	maykrosoft	majkɾosˈoft	?
-Windows 11	vindovs on bir	vindˈovs ˈon bˈiɾ	?
-Chrome	krom	kɾˈom	?
-BMW'ye	be me veye	bˈe mˈe vejˈe	?
-Huawei	huavey	huavˈej	?
-Zoom	zum	zˈum	?
-FIFA	fifa	fˈifa	?
-IBAN	iban	ibˈan	?
-e-mail	imeyl	imˈejl	?
-Covid-19	kovid on dokuz	kovˈid ˈon dokˈuz	?
+WhatsApp'tan	vatsaptan	vatsaptˈan	y
+Wi-Fi	vayfay	vajfˈaj	y
+Wi-Fi'ye bağlanın.	vayfaya bağlanın.	vajfajˈa baːɫanˈɯn.	y
+Google'da	gugılda	ɡuɡɯɫdˈa	y
+Google Play	gugıl pley	ɡuɡˈɯɫ plˈej	y
+Instagram	instagram	instaɡɾˈam	y
+Instagram'da	instagramda	instaɡɾamdˈa	y
+YouTube	yutup	jutˈup	y
+YouTube'dan	yutuptan	jutuptˈan	y
+Bluetooth	blutut	blutˈut	y
+Bluetooth'u açın.	blututu açın.	blututˈu atʃˈɯn.	y
+Facebook'ta	feysbukta	fejsbuktˈa	y
+Twitter'da	tivitırda	tivitɯɾdˈa	y
+LinkedIn'de	linkdinde	lincdindˈe	y
+TikTok'ta	tiktokta	tictoktˈa	y
+Netflix'te	netflikste	netflicstˈe	y
+Spotify'dan	spotifaydan	spotifajdˈan	y
+Gmail'e	cimeyle	dʒimejlˈe	y
+iPhone'um	ayfonum	ajfonˈum	y
+Microsoft	maykrosoft	majkɾosˈoft	y
+Windows 11	vindovs on bir	vindˈovs ˈon bˈiɾ	y
+Chrome	krom	kɾˈom	y
+BMW'ye	be me veye	bˈe mˈe vejˈe	y
+Huawei	huavey	huavˈej	y
+Zoom	zum	zˈum	y
+FIFA	fifa	fˈifa	y
+IBAN	iban	ibˈan	y
+e-mail	imeyl	imˈejl	y
+Covid-19	kovid on dokuz	kovˈid ˈon dokˈuz	y
 
 # --- Common foreign words ---
-café	kafe	kafˈe	?
-check-in	çekin	tʃˈecin	?
-online	onlayn	onlˈajn	?
-selfie	selfi	sˈelfi	?
-show	şov	ʃˈov	?
-New York'ta	niv yorkta	nˈiv jˈoɾkta	?
+café	kafe	kafˈe	y
+check-in	çekin	tʃˈecin	y
+online	onlayn	onlˈajn	y
+selfie	selfi	sˈelfi	y
+show	şov	ʃˈov	y
+New York'ta	niv yorkta	nˈiv jˈoɾkta	y
 
 # --- q, w and x ---
-web sitesi	web sitesi	vˈeb sitesˈi	?
-taxi	taxi	tˈaksi	?
-box	box	bˈoks	?
-Max	Max	mˈaks	?
-quiz	quiz	kuˈiz	?
+web sitesi	web sitesi	vˈeb sitesˈi	y
+taxi	taxi	tˈaksi	y
+box	box	bˈoks	y
+Max	Max	mˈaks	y
+quiz	quiz	kuˈiz	y
 
 # --- Loanwords with a clear l ---
-petrol	petrol	petɾˈol	?
-petrolün	petrolün	petɾolˈyn	?
-kontrol	kontrol	kontɾˈol	?
-kontrol edin	kontrol edin	kontɾˈol edˈin	?
-terminal	terminal	teɾminˈal	?
-terminalden	terminalden	teɾminaldˈen	?
-plan	plan	plˈan	?
-planı	planı	planˈɯ	?
-lale	lale	laːlˈe	?
-hâl	hâl	hˈaːl	?
-hâlde	hâlde	haːldˈe	?
-normal	normal	noɾmˈal	?
-final	final	finˈal	?
-lamba	lamba	lˈamba	?
-klasik	klasik	klasˈic	?
+petrol	petrol	petɾˈol	y
+petrolün	petrolün	petɾolˈyn	y
+kontrol	kontrol	kontɾˈol	y
+kontrol edin	kontrol edin	kontɾˈol edˈin	y
+terminal	terminal	teɾminˈal	y
+terminalden	terminalden	teɾminaldˈen	y
+plan	plan	plˈan	y
+planı	planı	planˈɯ	y
+lale	lale	laːlˈe	y
+hâl	hâl	hˈaːl	y
+hâlde	hâlde	haːldˈe	y
+normal	normal	noɾmˈal	y
+final	final	finˈal	y
+lamba	lamba	lˈamba	y
+klasik	klasik	klasˈic	y
 
 # --- Loanwords with a dark l ---
 # Their endings have back vowels: "futbolu", but "petrolü".
-futbol	futbol	futbˈoɫ	?
+futbol	futbol	futbˈoɫ	y
 
 # --- Loanwords with â ---
-rüzgâr	rüzgâr	ɾyzɟˈaɾ	?
-dükkân	dükkân	dyccˈan	?
-kâğıt	kâğıt	caˈɯt	?
+rüzgâr	rüzgâr	ɾyzɟˈaɾ	y
+dükkân	dükkân	dyccˈan	y
+kâğıt	kâğıt	caˈɯt	y
 
 # --- Loanwords that are stressed on the last syllable ---
-internette	internette	inteɾnettˈe	?
+internette	internette	inteɾnettˈe	y
 
 # --- Loanwords that are not stressed on the last syllable ---
-radyo	radyo	ɾˈadjo	?
-taksi	taksi	tˈaksi	?
-posta	posta	pˈosta	?
+radyo	radyo	ɾˈadjo	y
+taksi	taksi	tˈaksi	y
+posta	posta	pˈosta	y

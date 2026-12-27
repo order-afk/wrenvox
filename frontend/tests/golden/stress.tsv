@@ -3,138 +3,138 @@
 # Only the project owner sets approved to y or n. A new row has a ?. tools/golden_report.py explains the rest.
 
 # --- Sounds: the table of Task 6 ---
-kar	kar	kˈaɾ	?
-kâr	kâr	cˈaɾ	?
-kitap	kitap	citˈap	?
-ekmek	ekmek	ecmˈec	?
-gel	gel	ɟˈel	?
-kol	kol	kˈoɫ	?
-yıl	yıl	jˈɯɫ	?
-dağ	dağ	dˈaː	?
-saat	saat	saˈat	?
-dağı	dağı	daˈɯ	?
-yağmur	yağmur	jaːmˈuɾ	?
-değil	değil	dejˈil	?
-eğlence	eğlence	ejlendʒˈe	?
-öğretmen	öğretmen	øːɾetmˈen	?
-soğuk	soğuk	soˈuk	?
-ağaç	ağaç	aˈatʃ	?
-kalp	kalp	kˈalp	?
-rol	rol	ɾˈol	?
-hayal	hayal	hajˈaːl	?
+kar	kar	kˈaɾ	y
+kâr	kâr	cˈaɾ	y
+kitap	kitap	citˈap	y
+ekmek	ekmek	ecmˈec	y
+gel	gel	ɟˈel	y
+kol	kol	kˈoɫ	y
+yıl	yıl	jˈɯɫ	y
+dağ	dağ	dˈaː	y
+saat	saat	saˈat	y
+dağı	dağı	daˈɯ	y
+yağmur	yağmur	jaːmˈuɾ	y
+değil	değil	dejˈil	y
+eğlence	eğlence	ejlendʒˈe	y
+öğretmen	öğretmen	øːɾetmˈen	y
+soğuk	soğuk	soˈuk	y
+ağaç	ağaç	aˈatʃ	y
+kalp	kalp	kˈalp	y
+rol	rol	ɾˈol	y
+hayal	hayal	hajˈaːl	y
 
 # --- Stress: the table of Task 7 ---
-okulda	okulda	okuɫdˈa	?
-elma	elma	elmˈa	?
-dondurma	dondurma	donduɾmˈa	?
-Ankara	Ankara	ˈankaɾa	?
-İstanbul'a	İstanbula	istˈanbuɫa	?
-gelmedi	gelmedi	ɟˈelmedi	?
-gelmiyor	gelmiyor	ɟˈelmijoɾ	?
-geliyor	geliyor	ɟelˈijoɾ	?
-arabayla	arabayla	aɾabˈajɫa	?
-yayla	yayla	jajɫˈa	?
-çocukken	çocukken	tʃodʒˈukcen	?
-bence	bence	bˈendʒe	?
+okulda	okulda	okuɫdˈa	y
+elma	elma	elmˈa	y
+dondurma	dondurma	donduɾmˈa	y
+Ankara	Ankara	ˈankaɾa	y
+İstanbul'a	İstanbula	istˈanbuɫa	y
+gelmedi	gelmedi	ɟˈelmedi	y
+gelmiyor	gelmiyor	ɟˈelmijoɾ	y
+geliyor	geliyor	ɟelˈijoɾ	y
+arabayla	arabayla	aɾabˈajɫa	y
+yayla	yayla	jajɫˈa	y
+çocukken	çocukken	tʃodʒˈukcen	y
+bence	bence	bˈendʒe	y
 
 # --- Places ---
-İzmir'de	İzmirde	ˈizmiɾde	?
-Adana	Adana	adˈana	?
-Antalya'ya	Antalyaya	antˈaɫjaja	?
-Eskişehir'de	Eskişehirde	escˈiʃehiɾde	?
-Diyarbakır	Diyarbakır	dijˈaɾbakɯɾ	?
-Trabzon'un	Trabzonun	tɾˈabzonun	?
-Kahramanmaraş	Kahramanmaraş	kahɾamˈanmaɾaʃ	?
-Gaziantep'ten	Gaziantepten	ɡaziˈantepten	?
-Zonguldak	Zonguldak	zonɡˈuɫdak	?
-Tunceli	Tunceli	tˈundʒeli	?
-Kırıkkale	Kırıkkale	kɯɾˈɯkkale	?
-Türkiye'nin	Türkiyenin	tˈyɾcijenin	?
-Avrupa	Avrupa	avɾˈupa	?
-Almanya'da	Almanyada	aɫmˈanjada	?
-Fransa	Fransa	fɾˈansa	?
-Londra'dan	Londradan	lˈondɾadan	?
-Paris	Paris	pˈaɾis	?
-Amerika	Amerika	amˈeɾika	?
-Kıbrıs	Kıbrıs	kˈɯbɾɯs	?
+İzmir'de	İzmirde	ˈizmiɾde	y
+Adana	Adana	adˈana	y
+Antalya'ya	Antalyaya	antˈaɫjaja	y
+Eskişehir'de	Eskişehirde	escˈiʃehiɾde	y
+Diyarbakır	Diyarbakır	dijˈaɾbakɯɾ	y
+Trabzon'un	Trabzonun	tɾˈabzonun	y
+Kahramanmaraş	Kahramanmaraş	kahɾamˈanmaɾaʃ	y
+Gaziantep'ten	Gaziantepten	ɡaziˈantepten	y
+Zonguldak	Zonguldak	zonɡˈuɫdak	y
+Tunceli	Tunceli	tˈundʒeli	y
+Kırıkkale	Kırıkkale	kɯɾˈɯkkale	y
+Türkiye'nin	Türkiyenin	tˈyɾcijenin	y
+Avrupa	Avrupa	avɾˈupa	y
+Almanya'da	Almanyada	aɫmˈanjada	y
+Fransa	Fransa	fɾˈansa	y
+Londra'dan	Londradan	lˈondɾadan	y
+Paris	Paris	pˈaɾis	y
+Amerika	Amerika	amˈeɾika	y
+Kıbrıs	Kıbrıs	kˈɯbɾɯs	y
 
 # --- Ordinary words that look like a place ---
-konyak	konyak	konjˈak	?
-ordusu	ordusu	oɾdusˈu	?
-aydınlık	aydınlık	ajdɯnɫˈɯk	?
+konyak	konyak	konjˈak	y
+ordusu	ordusu	oɾdusˈu	y
+aydınlık	aydınlık	ajdɯnɫˈɯk	y
 
 # --- Negation, and words that only look like it ---
-yapmadım	yapmadım	jˈapmadɯm	?
-görmedik	görmedik	ɟˈøɾmedic	?
-bilmiyorum	bilmiyorum	bˈilmijoɾum	?
-olmayacak	olmayacak	ˈoɫmajadʒak	?
-gitmemiş	gitmemiş	ɟˈitmemiʃ	?
-gelmez	gelmez	ɟelmˈez	?
-komedi	komedi	komedˈi	?
-uygulama	uygulama	ujɡuɫamˈa	?
+yapmadım	yapmadım	jˈapmadɯm	y
+görmedik	görmedik	ɟˈøɾmedic	y
+bilmiyorum	bilmiyorum	bˈilmijoɾum	y
+olmayacak	olmayacak	ˈoɫmajadʒak	y
+gitmemiş	gitmemiş	ɟˈitmemiʃ	y
+gelmez	gelmez	ɟelmˈez	y
+komedi	komedi	komedˈi	y
+uygulama	uygulama	ujɡuɫamˈa	y
 
 # --- -yor ---
-okuyorlar	okuyorlar	okˈujoɾɫaɾ	?
-gidiyorum	gidiyorum	ɟidˈijoɾum	?
-yorgun	yorgun	joɾɡˈun	?
+okuyorlar	okuyorlar	okˈujoɾɫaɾ	y
+gidiyorum	gidiyorum	ɟidˈijoɾum	y
+yorgun	yorgun	joɾɡˈun	y
 
 # --- -ken ---
-gelirken	gelirken	ɟelˈiɾcen	?
-evdeyken	evdeyken	evdˈejcen	?
-erken	erken	eɾcˈen	?
-yelken	yelken	jelcˈen	?
+gelirken	gelirken	ɟelˈiɾcen	y
+evdeyken	evdeyken	evdˈejcen	y
+erken	erken	eɾcˈen	y
+yelken	yelken	jelcˈen	y
 
 # --- -yla ---
-kapıyla	kapıyla	kapˈɯjɫa	?
-öyle	öyle	ˈøjle	?
-böyle	böyle	bˈøjle	?
-söyle	söyle	søjlˈe	?
-abla	abla	abɫˈa	?
-tarla	tarla	taɾɫˈa	?
+kapıyla	kapıyla	kapˈɯjɫa	y
+öyle	öyle	ˈøjle	y
+böyle	böyle	bˈøjle	y
+söyle	söyle	søjlˈe	y
+abla	abla	abɫˈa	y
+tarla	tarla	taɾɫˈa	y
 
 # --- Words with a stress of their own ---
-sonra	sonra	sˈonɾa	?
-şimdi	şimdi	ʃˈimdi	?
-nasıl	nasıl	nˈasɯɫ	?
-nerede	nerede	nˈeɾede	?
-hangisi	hangisi	hˈanɟisi	?
-belki	belki	bˈelci	?
-ancak	ancak	ˈandʒak	?
-henüz	henüz	hˈenyz	?
-yalnız	yalnız	jˈaɫnɯz	?
-önce	önce	ˈøndʒe	?
-bugün	bugün	bˈuɟyn	?
-yarın	yarın	jˈaɾɯn	?
-hemen	hemen	hˈemen	?
-Türkçe	Türkçe	tˈyɾctʃe	?
-içeri	içeri	itʃˈeɾi	?
-dışarı	dışarı	dɯʃˈaɾɯ	?
-yukarıda	yukarıda	jukˈaɾɯda	?
-aşağıda	aşağıda	aʃˈaɯda	?
+sonra	sonra	sˈonɾa	y
+şimdi	şimdi	ʃˈimdi	y
+nasıl	nasıl	nˈasɯɫ	y
+nerede	nerede	nˈeɾede	y
+hangisi	hangisi	hˈanɟisi	y
+belki	belki	bˈelci	y
+ancak	ancak	ˈandʒak	y
+henüz	henüz	hˈenyz	y
+yalnız	yalnız	jˈaɫnɯz	y
+önce	önce	ˈøndʒe	y
+bugün	bugün	bˈuɟyn	y
+yarın	yarın	jˈaɾɯn	y
+hemen	hemen	hˈemen	y
+Türkçe	Türkçe	tˈyɾctʃe	y
+içeri	içeri	itʃˈeɾi	y
+dışarı	dışarı	dɯʃˈaɾɯ	y
+yukarıda	yukarıda	jukˈaɾɯda	y
+aşağıda	aşağıda	aʃˈaɯda	y
 
 # --- Deferred from Tasks 6 and 7 ---
 # In "dikkat" the rules give the first k another sound than the second one. "kalbi" loses the l of "kalp".
-metrekare	metrekare	mˈetɾekaɾe	?
-kilometrekare	kilometrekare	cilomˈetɾekaɾe	?
-kalbi	kalbi	kalbˈi	?
-dikkat	dikkat	dikkˈat	?
-dikkatli	dikkatli	dikkatlˈi	?
-resmî	resmî	ɾesmˈiː	?
+metrekare	metrekare	mˈetɾekaɾe	y
+kilometrekare	kilometrekare	cilomˈetɾekaɾe	y
+kalbi	kalbi	kalbˈi	y
+dikkat	dikkat	dikkˈat	y
+dikkatli	dikkatli	dikkatlˈi	y
+resmî	resmî	ɾesmˈiː	y
 
 # --- Known limitations of v1 ---
 # The expected phones are the spoken ones, but docs/known-limitations.md says that v1 does not reach them. A y counts
 # such a row as wrong until a rule or a table row fixes it. An n leaves it out of the score.
-trenle	trenle	tɾˈenle	?
-güzeldi	güzeldi	ɟyzˈeldi	?
-hastaymış	hastaymış	hastˈajmɯʃ	?
-gelmeden	gelmeden	ɟˈelmeden	?
-gelmesin	gelmesin	ɟˈelmesin	?
-güzelce	güzelce	ɟyzˈeldʒe	?
-banka	banka	bˈanka	?
+trenle	trenle	tɾˈenle	y
+güzeldi	güzeldi	ɟyzˈeldi	y
+hastaymış	hastaymış	hastˈajmɯʃ	y
+gelmeden	gelmeden	ɟˈelmeden	y
+gelmesin	gelmesin	ɟˈelmesin	y
+güzelce	güzelce	ɟyzˈeldʒe	y
+banka	banka	bˈanka	y
 
 # --- Not in known-limitations.md yet ---
 # The endings for "you", "I am" and "if" are never stressed: "varacAksınız". v1 stresses them like any last syllable.
-geleceksiniz	geleceksiniz	ɟeledʒˈecsiniz	?
-öğretmensiniz	öğretmensiniz	øːɾetmˈensiniz	?
-iyiyim	iyiyim	ijˈijim	?
-yoksa	yoksa	jˈoksa	?
+geleceksiniz	geleceksiniz	ɟeledʒˈecsiniz	y
+öğretmensiniz	öğretmensiniz	øːɾetmˈensiniz	y
+iyiyim	iyiyim	ijˈijim	y
+yoksa	yoksa	jˈoksa	y

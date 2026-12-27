@@ -3,85 +3,85 @@
 # Only the project owner sets approved to y or n. A new row has a ?. tools/golden_report.py explains the rest.
 
 # --- Titles and common abbreviations ---
-Doç. Dr. Ayşe	Doçent Doktor Ayşe	dotʃˈent doktˈoɾ ajʃˈe	?
-Prof. Dr. Ali Veli	Profesör Doktor Ali Veli	pɾofesˈøɾ doktˈoɾ alˈi velˈi	?
-Yrd. Doç. Dr. Ali	Yardımcı Doçent Doktor Ali	jaɾdɯmdʒˈɯ dotʃˈent doktˈoɾ alˈi	?
-Uz. Dr. Elif	Uzman Doktor Elif	uzmˈan doktˈoɾ elˈif	?
-Op. Dr. Can	Operatör Doktor Can	opeɾatˈøɾ doktˈoɾ dʒˈan	?
-Av. Zeynep	Avukat Zeynep	avukˈat zejnˈep	?
-Sn. Yılmaz	Sayın Yılmaz	sajˈɯn jɯɫmˈaz	?
-Hz. Ali	Hazreti Ali	hazɾetˈi alˈi	?
-kalem vb.	kalem ve benzeri.	kalˈem vˈe benzeɾˈi.	?
-süt, yoğurt vb. ürünler	süt, yoğurt ve benzeri ürünler	sˈyt, joˈuɾt vˈe benzeɾˈi yɾynlˈeɾ	?
-kalem, defter vs. aldı.	kalem, defter vesaire aldı.	kalˈem, deftˈeɾ vesˈaːiɾe aɫdˈɯ.	?
-Yılmaz vd. 2020	Yılmaz ve diğerleri iki bin yirmi	jɯɫmˈaz vˈe dijeɾleɾˈi icˈi bˈin jiɾmˈi	?
-bkz. sayfa 5	bakınız sayfa beş	bakɯnˈɯz sajfˈa bˈeʃ	?
-örn. elma	örneğin elma	ˈøɾnejin elmˈa	?
-19. yy. sonunda	on dokuzuncu yüzyıl sonunda	ˈon dokuzundʒˈu jˈyzjɯɫ sonundˈa	?
-Ltd. Şti.	limitet şirketi.	limitˈet ʃiɾcetˈi.	?
-Örnek A.Ş. kuruldu.	Örnek anonim şirketi kuruldu.	øɾnˈec anonˈim ʃiɾcetˈi kuɾuɫdˈu.	?
-Tel. 0212 555 12 34	Telefon sıfır iki yüz on iki beş yüz elli beş on iki otuz dört	telefˈon sɯfˈɯɾ icˈi jˈyz ˈon icˈi bˈeʃ jˈyz ellˈi bˈeʃ ˈon icˈi otˈuz dˈøɾt	?
-Tel: 0216 444 10 10	Telefon, sıfır iki yüz on altı dört yüz kırk dört on on	telefˈon, sɯfˈɯɾ icˈi jˈyz ˈon aɫtˈɯ dˈøɾt jˈyz kˈɯɾk dˈøɾt ˈon ˈon	?
-Ali & Veli	Ali ve Veli	alˈi vˈe velˈi	?
+Doç. Dr. Ayşe	Doçent Doktor Ayşe	dotʃˈent doktˈoɾ ajʃˈe	y
+Prof. Dr. Ali Veli	Profesör Doktor Ali Veli	pɾofesˈøɾ doktˈoɾ alˈi velˈi	y
+Yrd. Doç. Dr. Ali	Yardımcı Doçent Doktor Ali	jaɾdɯmdʒˈɯ dotʃˈent doktˈoɾ alˈi	y
+Uz. Dr. Elif	Uzman Doktor Elif	uzmˈan doktˈoɾ elˈif	y
+Op. Dr. Can	Operatör Doktor Can	opeɾatˈøɾ doktˈoɾ dʒˈan	y
+Av. Zeynep	Avukat Zeynep	avukˈat zejnˈep	y
+Sn. Yılmaz	Sayın Yılmaz	sajˈɯn jɯɫmˈaz	y
+Hz. Ali	Hazreti Ali	hazɾetˈi alˈi	y
+kalem vb.	kalem ve benzeri.	kalˈem vˈe benzeɾˈi.	y
+süt, yoğurt vb. ürünler	süt, yoğurt ve benzeri ürünler	sˈyt, joˈuɾt vˈe benzeɾˈi yɾynlˈeɾ	y
+kalem, defter vs. aldı.	kalem, defter vesaire aldı.	kalˈem, deftˈeɾ vesˈaːiɾe aɫdˈɯ.	y
+Yılmaz vd. 2020	Yılmaz ve diğerleri iki bin yirmi	jɯɫmˈaz vˈe dijeɾleɾˈi icˈi bˈin jiɾmˈi	y
+bkz. sayfa 5	bakınız sayfa beş	bakɯnˈɯz sajfˈa bˈeʃ	y
+örn. elma	örneğin elma	ˈøɾnejin elmˈa	y
+19. yy. sonunda	on dokuzuncu yüzyıl sonunda	ˈon dokuzundʒˈu jˈyzjɯɫ sonundˈa	y
+Ltd. Şti.	limitet şirketi.	limitˈet ʃiɾcetˈi.	y
+Örnek A.Ş. kuruldu.	Örnek anonim şirketi kuruldu.	øɾnˈec anonˈim ʃiɾcetˈi kuɾuɫdˈu.	y
+Tel. 0212 555 12 34	Telefon sıfır iki yüz on iki beş yüz elli beş on iki otuz dört	telefˈon sɯfˈɯɾ icˈi jˈyz ˈon icˈi bˈeʃ jˈyz ellˈi bˈeʃ ˈon icˈi otˈuz dˈøɾt	y
+Tel: 0216 444 10 10	Telefon, sıfır iki yüz on altı dört yüz kırk dört on on	telefˈon, sɯfˈɯɾ icˈi jˈyz ˈon aɫtˈɯ dˈøɾt jˈyz kˈɯɾk dˈøɾt ˈon ˈon	y
+Ali & Veli	Ali ve Veli	alˈi vˈe velˈi	y
 
 # --- Before and after the year 1 ---
-M.Ö. 500 yılında	milattan önce beş yüz yılında	miːlattˈan ˈøndʒe bˈeʃ jˈyz jɯɫɯndˈa	?
-M.S. 476	milattan sonra dört yüz yetmiş altı	miːlattˈan sˈonɾa dˈøɾt jˈyz jetmˈiʃ aɫtˈɯ	?
-MÖ 500	milattan önce beş yüz	miːlattˈan ˈøndʒe bˈeʃ jˈyz	?
-MS 2. yüzyıl	milattan sonra ikinci yüzyıl	miːlattˈan sˈonɾa icindʒˈi jˈyzjɯɫ	?
+M.Ö. 500 yılında	milattan önce beş yüz yılında	miːlattˈan ˈøndʒe bˈeʃ jˈyz jɯɫɯndˈa	y
+M.S. 476	milattan sonra dört yüz yetmiş altı	miːlattˈan sˈonɾa dˈøɾt jˈyz jetmˈiʃ aɫtˈɯ	y
+MÖ 500	milattan önce beş yüz	miːlattˈan ˈøndʒe bˈeʃ jˈyz	y
+MS 2. yüzyıl	milattan sonra ikinci yüzyıl	miːlattˈan sˈonɾa icindʒˈi jˈyzjɯɫ	y
 
 # --- Roman numerals ---
-IV. Murat ve XIX. yüzyıl	dördüncü Murat ve on dokuzuncu yüzyıl	døɾdyndʒˈy muɾˈat vˈe ˈon dokuzundʒˈu jˈyzjɯɫ	?
-I. Dünya Savaşı	birinci Dünya Savaşı	biɾindʒˈi dynjˈa savaʃˈɯ	?
-III. Selim	üçüncü Selim	ytʃyndʒˈy selˈim	?
-XV.-XVI. yüzyıl	on beşinci on altıncı yüzyıl	ˈon beʃindʒˈi ˈon aɫtɯndʒˈɯ jˈyzjɯɫ	?
-Bölüm IV	Bölüm dört	bølˈym dˈøɾt	?
-Cilt II	Cilt iki	dʒˈilt icˈi	?
-XIV. Louis	on dördüncü lui	ˈon døɾdyndʒˈy luˈi	?
+IV. Murat ve XIX. yüzyıl	dördüncü Murat ve on dokuzuncu yüzyıl	døɾdyndʒˈy muɾˈat vˈe ˈon dokuzundʒˈu jˈyzjɯɫ	y
+I. Dünya Savaşı	birinci Dünya Savaşı	biɾindʒˈi dynjˈa savaʃˈɯ	y
+III. Selim	üçüncü Selim	ytʃyndʒˈy selˈim	y
+XV.-XVI. yüzyıl	on beşinci on altıncı yüzyıl	ˈon beʃindʒˈi ˈon aɫtɯndʒˈɯ jˈyzjɯɫ	y
+Bölüm IV	Bölüm dört	bølˈym dˈøɾt	y
+Cilt II	Cilt iki	dʒˈilt icˈi	y
+XIV. Louis	on dördüncü lui	ˈon døɾdyndʒˈy luˈi	y
 # The number comes first, also when it is written behind the name.
-Louis XIV	on dördüncü lui	ˈon døɾdyndʒˈy luˈi	?
+Louis XIV	on dördüncü lui	ˈon døɾdyndʒˈy luˈi	y
 
 # --- Initials ---
-M. Kemal	me Kemal	mˈe cemˈaːl	?
-A. Yılmaz	a Yılmaz	ˈa jɯɫmˈaz	?
-Plan B. Sonra	Plan be. Sonra	plˈan bˈe. sˈonɾa	?
+M. Kemal	me Kemal	mˈe cemˈaːl	y
+A. Yılmaz	a Yılmaz	ˈa jɯɫmˈaz	y
+Plan B. Sonra	Plan be. Sonra	plˈan bˈe. sˈonɾa	y
 
 # --- Acronyms, letter by letter ---
-TBMM'nin	te be me menin	tˈe bˈe mˈe menˈin	?
-ABD'ye	a be deye	ˈa bˈe dejˈe	?
-AB ülkeleri	a be ülkeleri	ˈa bˈe ylceleɾˈi	?
-THY	te he ye	tˈe hˈe jˈe	?
-İETT'nin	i e te tenin	ˈi ˈe tˈe tenˈin	?
-PTT'den	pe te teden	pˈe tˈe tedˈen	?
-KDV'si	ke de vesi	cˈe dˈe vesˈi	?
-KKTC'ye	ke ke te ceye	cˈe cˈe tˈe dʒejˈe	?
-T.C. Kimlik	te ce Kimlik	tˈe dʒˈe cimlˈic	?
-TRT 1'de	te re te birde	tˈe ɾˈe tˈe biɾdˈe	?
-ATM'den para çektim.	a te meden para çektim.	ˈa tˈe medˈen paɾˈa tʃectˈim.	?
-AVM'de	a ve mede	ˈa vˈe medˈe	?
-USB kablosu	u se be kablosu	ˈu sˈe bˈe kˈabɫosu	?
-SMS geldi.	se me se geldi.	sˈe mˈe sˈe ɟeldˈi.	?
-PDF dosyası	pe de fe dosyası	pˈe dˈe fˈe dˈosjasɯ	?
+TBMM'nin	te be me menin	tˈe bˈe mˈe menˈin	y
+ABD'ye	a be deye	ˈa bˈe dejˈe	y
+AB ülkeleri	a be ülkeleri	ˈa bˈe ylceleɾˈi	y
+THY	te he ye	tˈe hˈe jˈe	y
+İETT'nin	i e te tenin	ˈi ˈe tˈe tenˈin	y
+PTT'den	pe te teden	pˈe tˈe tedˈen	y
+KDV'si	ke de vesi	cˈe dˈe vesˈi	y
+KKTC'ye	ke ke te ceye	cˈe cˈe tˈe dʒejˈe	y
+T.C. Kimlik	te ce Kimlik	tˈe dʒˈe cimlˈic	y
+TRT 1'de	te re te birde	tˈe ɾˈe tˈe biɾdˈe	y
+ATM'den para çektim.	a te meden para çektim.	ˈa tˈe medˈen paɾˈa tʃectˈim.	y
+AVM'de	a ve mede	ˈa vˈe medˈe	y
+USB kablosu	u se be kablosu	ˈu sˈe bˈe kˈabɫosu	y
+SMS geldi.	se me se geldi.	sˈe mˈe sˈe ɟeldˈi.	y
+PDF dosyası	pe de fe dosyası	pˈe dˈe fˈe dˈosjasɯ	y
 
 # --- Acronyms, as a word ---
-NATO'ya	natoya	nˈatoja	?
-UNESCO	unesko	unˈesko	?
-TEM otoyolu	tem otoyolu	tˈem otojoɫˈu	?
-SIM kart	sim kart	sˈim kˈaɾt	?
-PIN kodu	pin kodu	pˈin kodˈu	?
-LED ekran	led ekran	lˈed ecɾˈan	?
-ODTÜ'de	odtüde	odtydˈe	?
-İTÜ'ye	itüye	ityjˈe	?
+NATO'ya	natoya	nˈatoja	y
+UNESCO	unesko	unˈesko	y
+TEM otoyolu	tem otoyolu	tˈem otojoɫˈu	y
+SIM kart	sim kart	sˈim kˈaɾt	y
+PIN kodu	pin kodu	pˈin kodˈu	y
+LED ekran	led ekran	lˈed ecɾˈan	y
+ODTÜ'de	odtüde	odtydˈe	y
+İTÜ'ye	itüye	ityjˈe	y
 
 # --- Letters with numbers ---
-D-100	de yüz	dˈe jˈyz	?
-E-5'ten	e beşten	ˈe beʃtˈen	?
-16GB	on altı gigabayt	ˈon aɫtˈɯ ɟiɡabˈajt	?
-A4	a dört	ˈa dˈøɾt	?
-3D	üç de	ˈytʃ dˈe	?
-4K	dört ke	dˈøɾt cˈe	?
-No: 12/A	numara on iki bölü a	numˈaɾa ˈon icˈi bølˈy ˈa	?
+D-100	de yüz	dˈe jˈyz	y
+E-5'ten	e beşten	ˈe beʃtˈen	y
+16GB	on altı gigabayt	ˈon aɫtˈɯ ɟiɡabˈajt	y
+A4	a dört	ˈa dˈøɾt	y
+3D	üç de	ˈytʃ dˈe	y
+4K	dört ke	dˈøɾt cˈe	y
+No: 12/A	numara on iki bölü a	numˈaɾa ˈon icˈi bølˈy ˈa	y
 
 # --- Words in capitals ---
-DİKKAT! YOL ÇALIŞMASI	dikkat! yol çalışması	dikkˈat! jˈoɫ tʃaɫɯʃmasˈɯ	?
-GİRİŞ KATI	giriş katı	ɟiɾˈiʃ katˈɯ	?
+DİKKAT! YOL ÇALIŞMASI	dikkat! yol çalışması	dikkˈat! jˈoɫ tʃaɫɯʃmasˈɯ	y
+GİRİŞ KATI	giriş katı	ɟiɾˈiʃ katˈɯ	y

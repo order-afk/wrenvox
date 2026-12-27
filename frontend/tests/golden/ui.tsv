@@ -3,86 +3,86 @@
 # Only the project owner sets approved to y or n. A new row has a ?. tools/golden_report.py explains the rest.
 
 # --- Buttons and settings ---
-Evet	Evet	ˈevet	?
-Hayır	Hayır	hˈajɯɾ	?
-İptal	İptal	iptˈaːl	?
-Kaydet	Kaydet	kajdˈet	?
-Sil	Sil	sˈil	?
-İleri	İleri	ilˈeɾi	?
-Geri	Geri	ɟeɾˈi	?
-Paylaş	Paylaş	pajɫˈaʃ	?
-Ayarlar	Ayarlar	ajaɾɫˈaɾ	?
-Uçak modu açık	Uçak modu açık	utʃˈak modˈu atʃˈɯk	?
-Sessiz mod kapalı	Sessiz mod kapalı	sessˈiz mˈod kapaɫˈɯ	?
-Konum izni gerekli.	Konum izni gerekli.	konˈum iznˈi ɟeɾeclˈi.	?
-Yazı boyutu: büyük	Yazı boyutu, büyük	jazˈɯ bojutˈu, byjˈyc	?
-Kullanıcı adı ve şifre	Kullanıcı adı ve şifre	kuɫɫanɯdʒˈɯ adˈɯ vˈe ʃifɾˈe	?
-İnternet bağlantısı yok	İnternet bağlantısı yok	inteɾnˈet baːɫantɯsˈɯ jˈok	?
+Evet	Evet	ˈevet	y
+Hayır	Hayır	hˈajɯɾ	y
+İptal	İptal	iptˈaːl	y
+Kaydet	Kaydet	kajdˈet	y
+Sil	Sil	sˈil	y
+İleri	İleri	ilˈeɾi	y
+Geri	Geri	ɟeɾˈi	y
+Paylaş	Paylaş	pajɫˈaʃ	y
+Ayarlar	Ayarlar	ajaɾɫˈaɾ	y
+Uçak modu açık	Uçak modu açık	utʃˈak modˈu atʃˈɯk	y
+Sessiz mod kapalı	Sessiz mod kapalı	sessˈiz mˈod kapaɫˈɯ	y
+Konum izni gerekli.	Konum izni gerekli.	konˈum iznˈi ɟeɾeclˈi.	y
+Yazı boyutu: büyük	Yazı boyutu, büyük	jazˈɯ bojutˈu, byjˈyc	y
+Kullanıcı adı ve şifre	Kullanıcı adı ve şifre	kuɫɫanɯdʒˈɯ adˈɯ vˈe ʃifɾˈe	y
+İnternet bağlantısı yok	İnternet bağlantısı yok	inteɾnˈet baːɫantɯsˈɯ jˈok	y
 
 # --- Screen reader ---
-Çift dokunun	Çift dokunun	tʃˈift dokunˈun	?
-Düğme, seçili değil	Düğme, seçili değil	dyːmˈe, setʃilˈi dejˈil	?
-Onay kutusu, işaretli	Onay kutusu, işaretli	onˈaj kutusˈu, iʃaːɾetlˈi	?
-Ekran kilitlendi	Ekran kilitlendi	ecɾˈan cilitlendˈi	?
-Yukarı kaydırın.	Yukarı kaydırın.	jukˈaɾɯ kajdɯɾˈɯn.	?
-Aşağı kaydırın.	Aşağı kaydırın.	aʃˈaɯ kajdɯɾˈɯn.	?
+Çift dokunun	Çift dokunun	tʃˈift dokunˈun	y
+Düğme, seçili değil	Düğme, seçili değil	dyːmˈe, setʃilˈi dejˈil	y
+Onay kutusu, işaretli	Onay kutusu, işaretli	onˈaj kutusˈu, iʃaːɾetlˈi	y
+Ekran kilitlendi	Ekran kilitlendi	ecɾˈan cilitlendˈi	y
+Yukarı kaydırın.	Yukarı kaydırın.	jukˈaɾɯ kajdɯɾˈɯn.	y
+Aşağı kaydırın.	Aşağı kaydırın.	aʃˈaɯ kajdɯɾˈɯn.	y
 
 # --- Battery, volume, storage and counts ---
-Pil %20'de	Pil yüzde yirmide	pˈil jyzdˈe jiɾmidˈe	?
-Pil düşük: %15	Pil düşük, yüzde on beş	pˈil dyʃˈyc, jyzdˈe ˈon bˈeʃ	?
-Şarj oluyor, %85	Şarj oluyor, yüzde seksen beş	ʃˈaɾʒ oɫˈujoɾ, jyzdˈe secsˈen bˈeʃ	?
-Ses düzeyi %50	Ses düzeyi yüzde elli	sˈes dyzejˈi jyzdˈe ellˈi	?
-İndiriliyor: %45	İndiriliyor, yüzde kırk beş	indiɾilˈijoɾ, jyzdˈe kˈɯɾk bˈeʃ	?
-Depolama: 12,5 GB boş	Depolama, on iki buçuk gigabayt boş	depoɫamˈa, ˈon icˈi butʃˈuk ɟiɡabˈajt bˈoʃ	?
-64 GB'ın 48 GB'ı dolu	altmış dört gigabaytın kırk sekiz gigabaytı dolu	aɫtmˈɯʃ dˈøɾt ɟiɡabajtˈɯn kˈɯɾk secˈiz ɟiɡabajtˈɯ doɫˈu	?
-Dosya boyutu 4,7 MB	Dosya boyutu dört virgül yedi megabayt	dˈosja bojutˈu dˈøɾt viɾɟˈyl jedˈi meɡabˈajt	?
-Toplam 1.024 MB	Toplam bin yirmi dört megabayt	topɫˈam bˈin jiɾmˈi dˈøɾt meɡabˈajt	?
-3 yeni mesaj	üç yeni mesaj	ˈytʃ jenˈi mesˈaʒ	?
-2 cevapsız arama	iki cevapsız arama	icˈi dʒevapsˈɯz aɾamˈa	?
-1 okunmamış bildirim	bir okunmamış bildirim	bˈiɾ okˈunmamɯʃ bildiɾˈim	?
-Şifre en az 8 karakter olmalı.	Şifre en az sekiz karakter olmalı.	ʃifɾˈe ˈen ˈaz secˈiz kaɾaktˈeɾ oɫmaɫˈɯ.	?
-Sürüm 2.1.3	Sürüm iki nokta bir nokta üç	syɾˈym icˈi noktˈa bˈiɾ noktˈa ˈytʃ	?
-Bölüm 5, sayfa 120	Bölüm beş, sayfa yüz yirmi	bølˈym bˈeʃ, sajfˈa jˈyz jiɾmˈi	?
+Pil %20'de	Pil yüzde yirmide	pˈil jyzdˈe jiɾmidˈe	y
+Pil düşük: %15	Pil düşük, yüzde on beş	pˈil dyʃˈyc, jyzdˈe ˈon bˈeʃ	y
+Şarj oluyor, %85	Şarj oluyor, yüzde seksen beş	ʃˈaɾʒ oɫˈujoɾ, jyzdˈe secsˈen bˈeʃ	y
+Ses düzeyi %50	Ses düzeyi yüzde elli	sˈes dyzejˈi jyzdˈe ellˈi	y
+İndiriliyor: %45	İndiriliyor, yüzde kırk beş	indiɾilˈijoɾ, jyzdˈe kˈɯɾk bˈeʃ	y
+Depolama: 12,5 GB boş	Depolama, on iki buçuk gigabayt boş	depoɫamˈa, ˈon icˈi butʃˈuk ɟiɡabˈajt bˈoʃ	y
+64 GB'ın 48 GB'ı dolu	altmış dört gigabaytın kırk sekiz gigabaytı dolu	aɫtmˈɯʃ dˈøɾt ɟiɡabajtˈɯn kˈɯɾk secˈiz ɟiɡabajtˈɯ doɫˈu	y
+Dosya boyutu 4,7 MB	Dosya boyutu dört virgül yedi megabayt	dˈosja bojutˈu dˈøɾt viɾɟˈyl jedˈi meɡabˈajt	y
+Toplam 1.024 MB	Toplam bin yirmi dört megabayt	topɫˈam bˈin jiɾmˈi dˈøɾt meɡabˈajt	y
+3 yeni mesaj	üç yeni mesaj	ˈytʃ jenˈi mesˈaʒ	y
+2 cevapsız arama	iki cevapsız arama	icˈi dʒevapsˈɯz aɾamˈa	y
+1 okunmamış bildirim	bir okunmamış bildirim	bˈiɾ okˈunmamɯʃ bildiɾˈim	y
+Şifre en az 8 karakter olmalı.	Şifre en az sekiz karakter olmalı.	ʃifɾˈe ˈen ˈaz secˈiz kaɾaktˈeɾ oɫmaɫˈɯ.	y
+Sürüm 2.1.3	Sürüm iki nokta bir nokta üç	syɾˈym icˈi noktˈa bˈiɾ noktˈa ˈytʃ	y
+Bölüm 5, sayfa 120	Bölüm beş, sayfa yüz yirmi	bølˈym bˈeʃ, sajfˈa jˈyz jiɾmˈi	y
 
 # --- Clock, alarm and calls ---
-Alarm 07:00'ye kuruldu.	Alarm yediye kuruldu.	aɫˈaɾm jedijˈe kuɾuɫdˈu.	?
-Kalan süre 2 sa 15 dk	Kalan süre iki saat on beş dakika	kaɫˈan syɾˈe icˈi saˈat ˈon bˈeʃ dacikˈa	?
-5 dk önce	beş dakika önce	bˈeʃ dacikˈa ˈøndʒe	?
-Gelen arama: 0532 123 45 67	Gelen arama, sıfır beş yüz otuz iki yüz yirmi üç kırk beş altmış yedi	ɟelˈen aɾamˈa, sɯfˈɯɾ bˈeʃ jˈyz otˈuz icˈi jˈyz jiɾmˈi ˈytʃ kˈɯɾk bˈeʃ aɫtmˈɯʃ jedˈi	?
-Hız 0 km/sa	Hız saatte sıfır kilometre	hˈɯz saattˈe sɯfˈɯɾ cilomˈetɾe	?
-Yön: kuzeybatı	Yön, kuzeybatı	jˈøn, kuzˈejbatɯ	?
+Alarm 07:00'ye kuruldu.	Alarm yediye kuruldu.	aɫˈaɾm jedijˈe kuɾuɫdˈu.	y
+Kalan süre 2 sa 15 dk	Kalan süre iki saat on beş dakika	kaɫˈan syɾˈe icˈi saˈat ˈon bˈeʃ dacikˈa	y
+5 dk önce	beş dakika önce	bˈeʃ dacikˈa ˈøndʒe	y
+Gelen arama: 0532 123 45 67	Gelen arama, sıfır beş yüz otuz iki yüz yirmi üç kırk beş altmış yedi	ɟelˈen aɾamˈa, sɯfˈɯɾ bˈeʃ jˈyz otˈuz icˈi jˈyz jiɾmˈi ˈytʃ kˈɯɾk bˈeʃ aɫtmˈɯʃ jedˈi	y
+Hız 0 km/sa	Hız saatte sıfır kilometre	hˈɯz saattˈe sɯfˈɯɾ cilomˈetɾe	y
+Yön: kuzeybatı	Yön, kuzeybatı	jˈøn, kuzˈejbatɯ	y
 
 # --- Web and email addresses ---
-https://www.trt.net.tr/haber	te re te nokta net nokta te re	tˈe ɾˈe tˈe noktˈa nˈet noktˈa tˈe ɾˈe	?
-www.ornek.com.tr	ornek nokta kom nokta te re	oɾnˈec noktˈa kˈom noktˈa tˈe ɾˈe	?
-ornek.com adresine gidin.	ornek nokta kom adresine gidin.	oɾnˈec noktˈa kˈom adɾesinˈe ɟidˈin.	?
-ali.veli@ornek.com	ali nokta veli et ornek nokta kom	alˈi noktˈa velˈi ˈet oɾnˈec noktˈa kˈom	?
-bilgi_34@ornek.org	bilgi alt çizgi otuz dört et ornek nokta org	bilɟˈi ˈaɫt tʃizɟˈi otˈuz dˈøɾt ˈet oɾnˈec noktˈa ˈoɾɡ	?
-E-posta gönderildi.	e posta gönderildi.	ˈe pˈosta ɟøndeɾildˈi.	?
+https://www.trt.net.tr/haber	te re te nokta net nokta te re	tˈe ɾˈe tˈe noktˈa nˈet noktˈa tˈe ɾˈe	y
+www.ornek.com.tr	ornek nokta kom nokta te re	oɾnˈec noktˈa kˈom noktˈa tˈe ɾˈe	y
+ornek.com adresine gidin.	ornek nokta kom adresine gidin.	oɾnˈec noktˈa kˈom adɾesinˈe ɟidˈin.	y
+ali.veli@ornek.com	ali nokta veli et ornek nokta kom	alˈi noktˈa velˈi ˈet oɾnˈec noktˈa kˈom	y
+bilgi_34@ornek.org	bilgi alt çizgi otuz dört et ornek nokta org	bilɟˈi ˈaɫt tʃizɟˈi otˈuz dˈøɾt ˈet oɾnˈec noktˈa ˈoɾɡ	y
+E-posta gönderildi.	e posta gönderildi.	ˈe pˈosta ɟøndeɾildˈi.	y
 
 # --- Emoji ---
-Tamam 👍	Tamam	tamˈam	?
-❤️ Merhaba 🇹🇷	Merhaba	mˈeɾhaba	?
-Teşekkürler 😊	Teşekkürler	teʃeccyɾlˈeɾ	?
-👍 200 m sonra	iki yüz metre sonra	icˈi jˈyz mˈetɾe sˈonɾa	?
+Tamam 👍	Tamam	tamˈam	y
+❤️ Merhaba 🇹🇷	Merhaba	mˈeɾhaba	y
+Teşekkürler 😊	Teşekkürler	teʃeccyɾlˈeɾ	y
+👍 200 m sonra	iki yüz metre sonra	icˈi jˈyz mˈetɾe sˈonɾa	y
 
 # --- Punctuation ---
-Geldin mi?	Geldin mi?	ɟeldˈin mˈi?	?
-Geldin mi?!	Geldin mi?	ɟeldˈin mˈi?	?
-Emin misiniz?	Emin misiniz?	emˈin mˈisiniz?	?
-Devam etmek istiyor musunuz?	Devam etmek istiyor musunuz?	devˈam etmˈec istˈijoɾ mˈusunuz?	?
-Kaydedilsin mi?	Kaydedilsin mi?	kajdedilsˈin mˈi?	?
-Bağlantı kesildi!	Bağlantı kesildi!	baːɫantˈɯ cesildˈi!	?
-Dur! Sağa dön, devam et.	Dur! Sağa dön, devam et.	dˈuɾ! saˈa dˈøn, devˈam ˈet.	?
-Bir, iki, üç!	Bir, iki, üç!	bˈiɾ, icˈi, ˈytʃ!	?
-Hoş geldiniz! Başlayalım mı?	Hoş geldiniz! Başlayalım mı?	hˈoʃ ɟeldinˈiz! baʃɫajaɫˈɯm mˈɯ?	?
-“Merhaba” dedi.	Merhaba dedi.	mˈeɾhaba dedˈi.	?
-Dil (isteğe bağlı)	Dil isteğe bağlı	dˈil istejˈe baːɫˈɯ	?
-Bekleyin...	Bekleyin.	beclejˈin.	?
-Ali geldi; Veli gitti.	Ali geldi, Veli gitti.	alˈi ɟeldˈi, velˈi ɟittˈi.	?
+Geldin mi?	Geldin mi?	ɟeldˈin mˈi?	y
+Geldin mi?!	Geldin mi?	ɟeldˈin mˈi?	y
+Emin misiniz?	Emin misiniz?	emˈin mˈisiniz?	y
+Devam etmek istiyor musunuz?	Devam etmek istiyor musunuz?	devˈam etmˈec istˈijoɾ mˈusunuz?	y
+Kaydedilsin mi?	Kaydedilsin mi?	kajdedilsˈin mˈi?	y
+Bağlantı kesildi!	Bağlantı kesildi!	baːɫantˈɯ cesildˈi!	y
+Dur! Sağa dön, devam et.	Dur! Sağa dön, devam et.	dˈuɾ! saˈa dˈøn, devˈam ˈet.	y
+Bir, iki, üç!	Bir, iki, üç!	bˈiɾ, icˈi, ˈytʃ!	y
+Hoş geldiniz! Başlayalım mı?	Hoş geldiniz! Başlayalım mı?	hˈoʃ ɟeldinˈiz! baʃɫajaɫˈɯm mˈɯ?	y
+“Merhaba” dedi.	Merhaba dedi.	mˈeɾhaba dedˈi.	y
+Dil (isteğe bağlı)	Dil isteğe bağlı	dˈil istejˈe baːɫˈɯ	y
+Bekleyin...	Bekleyin.	beclejˈin.	y
+Ali geldi; Veli gitti.	Ali geldi, Veli gitti.	alˈi ɟeldˈi, velˈi ɟittˈi.	y
 
 # --- Warnings in capitals ---
-DİKKAT! DÜŞÜK PİL	dikkat! düşük pil	dikkˈat! dyʃˈyc pˈil	?
-UYARI: DEPOLAMA DOLU	uyarı, depolama dolu	ujaɾˈɯ, depoɫamˈa doɫˈu	?
-LÜTFEN BEKLEYİN	lütfen bekleyin	lˈytfen beclejˈin	?
-YENİ GÜNCELLEME VAR	yeni güncelleme var	jenˈi ɟyndʒellemˈe vˈaɾ	?
+DİKKAT! DÜŞÜK PİL	dikkat! düşük pil	dikkˈat! dyʃˈyc pˈil	y
+UYARI: DEPOLAMA DOLU	uyarı, depolama dolu	ujaɾˈɯ, depoɫamˈa doɫˈu	y
+LÜTFEN BEKLEYİN	lütfen bekleyin	lˈytfen beclejˈin	y
+YENİ GÜNCELLEME VAR	yeni güncelleme var	jenˈi ɟyndʒellemˈe vˈaɾ	y

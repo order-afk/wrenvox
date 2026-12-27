@@ -3,73 +3,73 @@
 # Only the project owner sets approved to y or n. A new row has a ?. tools/golden_report.py explains the rest.
 
 # --- Dates ---
-12.05.2026	on iki mayıs iki bin yirmi altı	ˈon icˈi majˈɯs icˈi bˈin jiɾmˈi aɫtˈɯ	?
-01.01.2000'de	bir ocak iki binde	bˈiɾ odʒˈak icˈi bindˈe	?
-1.12.1999	bir aralık bin dokuz yüz doksan dokuz	bˈiɾ aɾaɫˈɯk bˈin dokˈuz jˈyz doksˈan dokˈuz	?
-26/12/2026	yirmi altı aralık iki bin yirmi altı	jiɾmˈi aɫtˈɯ aɾaɫˈɯk icˈi bˈin jiɾmˈi aɫtˈɯ	?
-26.12.2026 Cumartesi	yirmi altı aralık iki bin yirmi altı Cumartesi	jiɾmˈi aɫtˈɯ aɾaɫˈɯk icˈi bˈin jiɾmˈi aɫtˈɯ dʒumˈaɾtesi	?
-Son tarih 30.06.2027.	Son tarih otuz haziran iki bin yirmi yedi.	sˈon taːɾˈih otˈuz haziːɾˈan icˈi bˈin jiɾmˈi jedˈi.	?
-29 Ekim 1923'te	yirmi dokuz Ekim bin dokuz yüz yirmi üçte	jiɾmˈi dokˈuz ecˈim bˈin dokˈuz jˈyz jiɾmˈi ytʃtˈe	?
-23 Nisan 1920	yirmi üç Nisan bin dokuz yüz yirmi	jiɾmˈi ˈytʃ nisˈan bˈin dokˈuz jˈyz jiɾmˈi	?
-19 Mayıs 1919'da	on dokuz Mayıs bin dokuz yüz on dokuzda	ˈon dokˈuz majˈɯs bˈin dokˈuz jˈyz ˈon dokuzdˈa	?
-30 Ağustos 1922	otuz Ağustos bin dokuz yüz yirmi iki	otˈuz austˈos bˈin dokˈuz jˈyz jiɾmˈi icˈi	?
-10 Kasım 1938'de	on Kasım bin dokuz yüz otuz sekizde	ˈon kasˈɯm bˈin dokˈuz jˈyz otˈuz secizdˈe	?
-15 Temmuz	on beş Temmuz	ˈon bˈeʃ temmˈuz	?
-1 Ocak Perşembe	bir Ocak Perşembe	bˈiɾ odʒˈak peɾʃˈembe	?
-3 Mart'ta	üç Martta	ˈytʃ maɾttˈa	?
-5 Haziran'a kadar	beş Hazirana kadar	bˈeʃ haziːɾanˈa kadˈaɾ	?
-3. ayın 15'i	üçüncü ayın on beşi	ytʃyndʒˈy ajˈɯn ˈon beʃˈi	?
-Bugün 26 Aralık.	Bugün yirmi altı Aralık.	bˈuɟyn jiɾmˈi aɫtˈɯ aɾaɫˈɯk.	?
+12.05.2026	on iki mayıs iki bin yirmi altı	ˈon icˈi majˈɯs icˈi bˈin jiɾmˈi aɫtˈɯ	y
+01.01.2000'de	bir ocak iki binde	bˈiɾ odʒˈak icˈi bindˈe	y
+1.12.1999	bir aralık bin dokuz yüz doksan dokuz	bˈiɾ aɾaɫˈɯk bˈin dokˈuz jˈyz doksˈan dokˈuz	y
+26/12/2026	yirmi altı aralık iki bin yirmi altı	jiɾmˈi aɫtˈɯ aɾaɫˈɯk icˈi bˈin jiɾmˈi aɫtˈɯ	y
+26.12.2026 Cumartesi	yirmi altı aralık iki bin yirmi altı Cumartesi	jiɾmˈi aɫtˈɯ aɾaɫˈɯk icˈi bˈin jiɾmˈi aɫtˈɯ dʒumˈaɾtesi	y
+Son tarih 30.06.2027.	Son tarih otuz haziran iki bin yirmi yedi.	sˈon taːɾˈih otˈuz haziːɾˈan icˈi bˈin jiɾmˈi jedˈi.	y
+29 Ekim 1923'te	yirmi dokuz Ekim bin dokuz yüz yirmi üçte	jiɾmˈi dokˈuz ecˈim bˈin dokˈuz jˈyz jiɾmˈi ytʃtˈe	y
+23 Nisan 1920	yirmi üç Nisan bin dokuz yüz yirmi	jiɾmˈi ˈytʃ nisˈan bˈin dokˈuz jˈyz jiɾmˈi	y
+19 Mayıs 1919'da	on dokuz Mayıs bin dokuz yüz on dokuzda	ˈon dokˈuz majˈɯs bˈin dokˈuz jˈyz ˈon dokuzdˈa	y
+30 Ağustos 1922	otuz Ağustos bin dokuz yüz yirmi iki	otˈuz austˈos bˈin dokˈuz jˈyz jiɾmˈi icˈi	y
+10 Kasım 1938'de	on Kasım bin dokuz yüz otuz sekizde	ˈon kasˈɯm bˈin dokˈuz jˈyz otˈuz secizdˈe	y
+15 Temmuz	on beş Temmuz	ˈon bˈeʃ temmˈuz	y
+1 Ocak Perşembe	bir Ocak Perşembe	bˈiɾ odʒˈak peɾʃˈembe	y
+3 Mart'ta	üç Martta	ˈytʃ maɾttˈa	y
+5 Haziran'a kadar	beş Hazirana kadar	bˈeʃ haziːɾanˈa kadˈaɾ	y
+3. ayın 15'i	üçüncü ayın on beşi	ytʃyndʒˈy ajˈɯn ˈon beʃˈi	y
+Bugün 26 Aralık.	Bugün yirmi altı Aralık.	bˈuɟyn jiɾmˈi aɫtˈɯ aɾaɫˈɯk.	y
 
 # --- Years and centuries ---
-yıl 1990.	yıl bin dokuz yüz doksan.	jˈɯɫ bˈin dokˈuz jˈyz doksˈan.	?
-1453'te	bin dört yüz elli üçte	bˈin dˈøɾt jˈyz ellˈi ytʃtˈe	?
-1990'lar	bin dokuz yüz doksanlar	bˈin dokˈuz jˈyz doksanɫˈaɾ	?
-2026 yılında	iki bin yirmi altı yılında	icˈi bˈin jiɾmˈi aɫtˈɯ jɯɫɯndˈa	?
-21. yüzyılda	yirmi birinci yüzyılda	jiɾmˈi biɾindʒˈi jˈyzjɯɫda	?
-2023-2027 yılları	iki bin yirmi üç iki bin yirmi yedi yılları	icˈi bˈin jiɾmˈi ˈytʃ icˈi bˈin jiɾmˈi jedˈi jɯɫɫaɾˈɯ	?
+yıl 1990.	yıl bin dokuz yüz doksan.	jˈɯɫ bˈin dokˈuz jˈyz doksˈan.	y
+1453'te	bin dört yüz elli üçte	bˈin dˈøɾt jˈyz ellˈi ytʃtˈe	y
+1990'lar	bin dokuz yüz doksanlar	bˈin dokˈuz jˈyz doksanɫˈaɾ	y
+2026 yılında	iki bin yirmi altı yılında	icˈi bˈin jiɾmˈi aɫtˈɯ jɯɫɯndˈa	y
+21. yüzyılda	yirmi birinci yüzyılda	jiɾmˈi biɾindʒˈi jˈyzjɯɫda	y
+2023-2027 yılları	iki bin yirmi üç iki bin yirmi yedi yılları	icˈi bˈin jiɾmˈi ˈytʃ icˈi bˈin jiɾmˈi jedˈi jɯɫɫaɾˈɯ	y
 
 # --- Times with a colon ---
-Saat 15:30'da	Saat on beş otuzda	saˈat ˈon bˈeʃ otuzdˈa	?
-Saat 15:30’da	Saat on beş otuzda	saˈat ˈon bˈeʃ otuzdˈa	?
-09:05	dokuz sıfır beş	dokˈuz sɯfˈɯɾ bˈeʃ	?
-14:00'te	on dörtte	ˈon døɾttˈe	?
-08:00	sekiz	secˈiz	?
-00:30	sıfır otuz	sɯfˈɯɾ otˈuz	?
-23:59'da	yirmi üç elli dokuzda	jiɾmˈi ˈytʃ ellˈi dokuzdˈa	?
-7:45'te	yedi kırk beşte	jedˈi kˈɯɾk beʃtˈe	?
-12:15	on iki on beş	ˈon icˈi ˈon bˈeʃ	?
-18:00'den sonra	on sekizden sonra	ˈon secizdˈen sˈonɾa	?
-15:30-16:45 arası	on beş otuz on altı kırk beş arası	ˈon bˈeʃ otˈuz ˈon aɫtˈɯ kˈɯɾk bˈeʃ aɾasˈɯ	?
-15:30:45	on beş otuz kırk beş	ˈon bˈeʃ otˈuz kˈɯɾk bˈeʃ	?
-31.12.2025 23:59	otuz bir aralık iki bin yirmi beş yirmi üç elli dokuz	otˈuz bˈiɾ aɾaɫˈɯk icˈi bˈin jiɾmˈi bˈeʃ jiɾmˈi ˈytʃ ellˈi dokˈuz	?
-Her gün 08:00-17:00 açık.	Her gün sekiz on yedi açık.	hˈeɾ ɟˈyn secˈiz ˈon jedˈi atʃˈɯk.	?
-Yarın 10:00'da görüşürüz.	Yarın onda görüşürüz.	jˈaɾɯn ondˈa ɟøɾyʃˈyɾyz.	?
-Pazartesi 09:30'da	Pazartesi dokuz otuzda	pazˈaɾtesi dokˈuz otuzdˈa	?
-Cuma 16:45	Cuma on altı kırk beş	dʒumˈa ˈon aɫtˈɯ kˈɯɾk bˈeʃ	?
+Saat 15:30'da	Saat on beş otuzda	saˈat ˈon bˈeʃ otuzdˈa	y
+Saat 15:30’da	Saat on beş otuzda	saˈat ˈon bˈeʃ otuzdˈa	y
+09:05	dokuz sıfır beş	dokˈuz sɯfˈɯɾ bˈeʃ	y
+14:00'te	on dörtte	ˈon døɾttˈe	y
+08:00	sekiz	secˈiz	y
+00:30	sıfır otuz	sɯfˈɯɾ otˈuz	y
+23:59'da	yirmi üç elli dokuzda	jiɾmˈi ˈytʃ ellˈi dokuzdˈa	y
+7:45'te	yedi kırk beşte	jedˈi kˈɯɾk beʃtˈe	y
+12:15	on iki on beş	ˈon icˈi ˈon bˈeʃ	y
+18:00'den sonra	on sekizden sonra	ˈon secizdˈen sˈonɾa	y
+15:30-16:45 arası	on beş otuz on altı kırk beş arası	ˈon bˈeʃ otˈuz ˈon aɫtˈɯ kˈɯɾk bˈeʃ aɾasˈɯ	y
+15:30:45	on beş otuz kırk beş	ˈon bˈeʃ otˈuz kˈɯɾk bˈeʃ	y
+31.12.2025 23:59	otuz bir aralık iki bin yirmi beş yirmi üç elli dokuz	otˈuz bˈiɾ aɾaɫˈɯk icˈi bˈin jiɾmˈi bˈeʃ jiɾmˈi ˈytʃ ellˈi dokˈuz	y
+Her gün 08:00-17:00 açık.	Her gün sekiz on yedi açık.	hˈeɾ ɟˈyn secˈiz ˈon jedˈi atʃˈɯk.	y
+Yarın 10:00'da görüşürüz.	Yarın onda görüşürüz.	jˈaɾɯn ondˈa ɟøɾyʃˈyɾyz.	y
+Pazartesi 09:30'da	Pazartesi dokuz otuzda	pazˈaɾtesi dokˈuz otuzdˈa	y
+Cuma 16:45	Cuma on altı kırk beş	dʒumˈa ˈon aɫtˈɯ kˈɯɾk bˈeʃ	y
 
 # --- Times with a period ---
-Saat 15.30'da	Saat on beş otuzda	saˈat ˈon bˈeʃ otuzdˈa	?
-Saat 17.00'de	Saat on yedide	saˈat ˈon jedidˈe	?
-SAAT 14.00	saat on dört	saˈat ˈon dˈøɾt	?
-Saat 10.00-12.00 arası	Saat on on iki arası	saˈat ˈon ˈon icˈi aɾasˈɯ	?
-Çarşamba saat 09.05	Çarşamba saat dokuz sıfır beş	tʃaɾʃˈamba saˈat dokˈuz sɯfˈɯɾ bˈeʃ	?
+Saat 15.30'da	Saat on beş otuzda	saˈat ˈon bˈeʃ otuzdˈa	y
+Saat 17.00'de	Saat on yedide	saˈat ˈon jedidˈe	y
+SAAT 14.00	saat on dört	saˈat ˈon dˈøɾt	y
+Saat 10.00-12.00 arası	Saat on on iki arası	saˈat ˈon ˈon icˈi aɾasˈɯ	y
+Çarşamba saat 09.05	Çarşamba saat dokuz sıfır beş	tʃaɾʃˈamba saˈat dokˈuz sɯfˈɯɾ bˈeʃ	y
 
 # --- Whole hours ---
-Saat 5. Ahmet geldi.	Saat beş. Ahmet geldi.	saˈat bˈeʃ. ahmˈet ɟeldˈi.	?
-Saat 9'da	Saat dokuzda	saˈat dokuzdˈa	?
-saat 3'e 5 var	saat üçe beş var	saˈat ytʃˈe bˈeʃ vˈaɾ	?
-saat 12'yi 10 geçiyor	saat on ikiyi on geçiyor	saˈat ˈon icijˈi ˈon ɟetʃˈijoɾ	?
-Salı günü saat 11'de	Salı günü saat on birde	saɫˈɯ ɟynˈy saˈat ˈon biɾdˈe	?
+Saat 5. Ahmet geldi.	Saat beş. Ahmet geldi.	saˈat bˈeʃ. ahmˈet ɟeldˈi.	y
+Saat 9'da	Saat dokuzda	saˈat dokuzdˈa	y
+saat 3'e 5 var	saat üçe beş var	saˈat ytʃˈe bˈeʃ vˈaɾ	y
+saat 12'yi 10 geçiyor	saat on ikiyi on geçiyor	saˈat ˈon icijˈi ˈon ɟetʃˈijoɾ	y
+Salı günü saat 11'de	Salı günü saat on birde	saɫˈɯ ɟynˈy saˈat ˈon biɾdˈe	y
 
 # --- Durations ---
-3,5 saat	üç buçuk saat	ˈytʃ butʃˈuk saˈat	?
-3,5 saatte	üç buçuk saatte	ˈytʃ butʃˈuk saattˈe	?
-0,5 saat	yarım saat	jaɾˈɯm saˈat	?
-2 saat 15 dk	iki saat on beş dakika	icˈi saˈat ˈon bˈeʃ dacikˈa	?
-45 sn kaldı	kırk beş saniye kaldı	kˈɯɾk bˈeʃ saːnijˈe kaɫdˈɯ	?
-5 dk'da	beş dakikada	bˈeʃ dacikadˈa	?
-2,5 hafta	iki buçuk hafta	icˈi butʃˈuk haftˈa	?
-1,5 yılda	bir buçuk yılda	bˈiɾ butʃˈuk jɯɫdˈa	?
-2,5 günlük	iki buçuk günlük	icˈi butʃˈuk ɟynlˈyc	?
-3 gün 4 gece	üç gün dört gece	ˈytʃ ɟˈyn dˈøɾt ɟedʒˈe	?
+3,5 saat	üç buçuk saat	ˈytʃ butʃˈuk saˈat	y
+3,5 saatte	üç buçuk saatte	ˈytʃ butʃˈuk saattˈe	y
+0,5 saat	yarım saat	jaɾˈɯm saˈat	y
+2 saat 15 dk	iki saat on beş dakika	icˈi saˈat ˈon bˈeʃ dacikˈa	y
+45 sn kaldı	kırk beş saniye kaldı	kˈɯɾk bˈeʃ saːnijˈe kaɫdˈɯ	y
+5 dk'da	beş dakikada	bˈeʃ dacikadˈa	y
+2,5 hafta	iki buçuk hafta	icˈi butʃˈuk haftˈa	y
+1,5 yılda	bir buçuk yılda	bˈiɾ butʃˈuk jɯɫdˈa	y
+2,5 günlük	iki buçuk günlük	icˈi butʃˈuk ɟynlˈyc	y
+3 gün 4 gece	üç gün dört gece	ˈytʃ ɟˈyn dˈøɾt ɟedʒˈe	y
