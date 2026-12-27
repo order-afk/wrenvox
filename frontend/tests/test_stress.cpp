@@ -85,7 +85,7 @@ TEST_CASE("the table of the plan") {
 TEST_CASE("a word with one vowel is stressed on it") {
   CheckWords({
       {"kar", "kˈaɾ"},
-      {"kâr", "cˈaɾ"},
+      {"kâr", "cˈaːɾ"},
       {"su", "sˈu"},
       {"o", "ˈo"},
       {"dağ", "dˈaː"},
@@ -107,6 +107,8 @@ TEST_CASE("the final syllable is the default") {
       {"kalpten", "kalptˈen"},
       {"yetmiş", "jetmˈiʃ"},
       {"kelime", "celimˈe"},
+      {"yüzyıl", "jyzjˈɯɫ"},
+      {"yüzyılda", "jyzjɯɫdˈa"},
   });
 }
 
@@ -603,7 +605,6 @@ TEST_CASE("loanwords, adverbs and compounds that keep a stress of their own in f
       {"yukarıya", "jukˈaɾɯja"},
       {"aşağıdaki", "aʃˈaɯdaci"},
       {"bugünkü", "bˈuɟyncy"},
-      {"yüzyılda", "jˈyzjɯɫda"},
       {"karayolunda", "kaɾˈajoɫunda"},
       {"karayolları", "kaɾˈajoɫɫaɾɯ"},
       {"havalimanına", "havˈalimanɯna"},

@@ -11,6 +11,19 @@
 
 namespace wrenvox {
 
+namespace {
+
+// Moves the stress to the first vowel.
+void StressFirst(std::vector<Phone>* phones) {
+  bool found = false;
+  for (Phone& phone : *phones) {
+    phone.stressed = phone.vowel && !found;
+    found = found || phone.vowel;
+  }
+}
+
+}  // namespace
+
 struct Frontend::Impl {
   Data data;
 };
@@ -39,6 +52,7 @@ std::vector<Word> Frontend::Process(std::string_view utf8) const {
     const std::string lower = LowerTr(spoken.sounds_like.empty() ? spoken.text : spoken.sounds_like);
     std::vector<Phone> phones = ToPhones(lower, impl_->data);
     AssignStress(lower, &phones, impl_->data);
+    if (spoken.stress_first) StressFirst(&phones);
     words.push_back({std::move(spoken.text), std::move(phones), spoken.begin, spoken.end, spoken.after});
   }
   return words;

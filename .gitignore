@@ -2,8 +2,10 @@
 bench/out/
 bench/third_party/runtimes/
 *.onnx
+*.onnx.json
 *.bin
 *.param
 *.apk
+*.wav
 __pycache__/
 *.whl

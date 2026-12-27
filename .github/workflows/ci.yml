@@ -88,6 +88,9 @@ jobs:
       # A new row fails here until the project owner has approved it.
       - name: Compare the golden set with the frontend
         run: python tools/golden_report.py --min-nav 100 --min-all 98
+      # Only the table and the ids: no test runs the voice. Its config is there since "Write the benchmark models".
+      - name: Test the symbol map of the Piper voice
+        run: pytest tools/test_piper_map.py -v
 
   dependency-review:
     name: Dependency review

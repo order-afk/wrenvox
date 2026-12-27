@@ -1395,6 +1395,8 @@ class Normalizer {
   bool IsLabel() const { return data_.letter_labels.count(last_word_) > 0 || IsHouseLetter(pos_); }
 
   // A word in capitals. The period behind a single letter is silent if a word follows: "M. Kemal", "T.C.'nin".
+  // A suffix does not take the stress from the last letter of a spelled one. The word of that letter has only one vowel
+  // of its own, so it is the first one.
   void ReadCapitals() {
     const Token& token = tokens_[pos_];
     std::string suffix = token.suffix;
@@ -1413,6 +1415,7 @@ class Normalizer {
     const std::string text =
         spelled.empty() ? LowerTr(token.text + suffix) : AttachHarmonized(spelled, suffix, false);
     Emit(text, token.begin, end);
+    if (!spelled.empty() && !suffix.empty() && !out_.empty()) out_.back().stress_first = true;
     last_word_ = text;
     Leave(count);
   }

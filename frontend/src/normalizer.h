@@ -120,6 +120,7 @@ struct Spoken {
   int end;
   Boundary after;
   std::string sounds_like;  // the word that gives the phones if text does not: "check-in" for "çekin"
+  bool stress_first = false;  // the first vowel is stressed, whatever the rules say: "meden" of "ATM'den"
 };
 
 // Reads numbers, dates, times, percentages, amounts, units, abbreviations, foreign names and addresses:
