@@ -770,8 +770,11 @@ class Normalizer {
   bool StartsAmount(size_t i) const { return IsNumber(i) || IsPercent(i) || IsCurrencyPrefix(i); }
 
   void Emit(std::string_view words, int begin, int end) {
-    for (std::string& word : Split(words, ' ')) {
-      if (!word.empty()) out_.push_back({std::move(word), begin, end, Boundary::None});
+    for (const std::string& word : Split(words, ' ')) {
+      if (word.empty()) continue;
+      // Composed again, because a letter that got another case or vowel can fit the combining mark behind it. If that
+      // happened only the next time, the result would not be stable.
+      out_.push_back({ToUtf8(ToChars(word)), begin, end, Boundary::None});
     }
   }
 

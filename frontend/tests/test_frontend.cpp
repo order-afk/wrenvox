@@ -170,6 +170,22 @@ TEST_CASE("Normalize and Process read the same words, and reading them again cha
   }
 }
 
+TEST_CASE("a stray combining mark does not make the reading unstable") {
+  // The mark does not fit the letter that was written, but it fits the one that is spoken: ü and U+0302 are no letter,
+  // but harmony turns the ü into i.
+  const Row rows[] = {
+      {"1'bİ\u0302", "birbî"},
+      {"V'ü\u0302k", "veîk"},
+      {"V'ü\u0307k", "veik"},
+      {"TL'ç\u0327e", "liraça"},
+  };
+  for (const Row& row : rows) {
+    CAPTURE(row.input);
+    CHECK(TestFrontend().Normalize(row.input) == row.expected);
+    CHECK(TestFrontend().Normalize(row.expected) == row.expected);
+  }
+}
+
 // AddressSanitizer makes the code several times slower. That run checks the memory and the normal one the time.
 #ifdef __SANITIZE_ADDRESS__
 constexpr std::chrono::milliseconds kTimeLimit(2000);
