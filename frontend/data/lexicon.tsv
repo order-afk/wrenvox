@@ -1,8 +1,10 @@
 # Words that are not read as they are written. Columns: written, spoken, match, phones.
 # match is stem if Turkish suffixes can follow ("Google'da" is "gugılda"), or exact if the word has to stand alone,
 # because it begins other words too: "sima" is not "SIM" with a suffix. Capitals do not matter, and I, ı, İ and i are
-# the same letter here. phones overrides the spelling-to-phone rules; it is empty until somebody has checked it, but
-# its tab has to be there.
+# the same letter here.
+# phones overrides the spelling-to-phone rules for the spoken word, which has to be a single one. It is empty until
+# somebody has checked it, but its tab has to be there. A suffix keeps following the rules: "kalpten" is kalp and ten.
+# If written and spoken are exactly the same, the row only gives the phones and the text stays as it is.
 &	ve	exact	
 com	kom	exact	
 SIM	sim	exact	
@@ -36,3 +38,11 @@ BMW	be me ve	stem
 IBAN	iban	stem	
 FIFA	fifa	stem	
 UNICEF	unisef	stem	
+kalp	kalp	stem	kalp
+rol	rol	stem	ɾol
+hayal	hayal	stem	hajaːl
+kilo	kilo	stem	cilo
+kilogram	kilogram	stem	ciloɡɾam
+kilometre	kilometre	stem	cilometɾe
+kilometrekare	kilometrekare	stem	cilometɾekaɾe
+kilovat	kilovat	stem	cilovat

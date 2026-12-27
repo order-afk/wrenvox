@@ -242,7 +242,7 @@ Prosona's version produces "dörte" for `4'e`. The `t→d` softening is fixed he
 
 Phone inventory: vowels `a e ɯ i o ø u y` (length `ː`); consonants `b dʒ tʃ d f ɡ ɟ h ʒ k c ɫ l m n p ɾ s ʃ t v j z`.
 
-- [ ] **Step 1:** Show the table below and the rule decisions to the project owner and collect corrections. Then write the test.
+- [x] **Step 1:** Show the table below and the rule decisions to the project owner and collect corrections. Then write the test.
 
 | Word | Phones | Word | Phones |
 |---|---|---|---|
@@ -256,13 +256,13 @@ Phone inventory: vowels `a e ɯ i o ø u y` (length `ː`); consonants `b dʒ tʃ
 | dağ | `daː` | kalp, rol (lexicon) | `kalp`, `ɾol` |
 | saat | `saat` | hayal (lexicon) | `hajaːl` |
 
-- [ ] **Step 2:** See the tests fail.
-- [ ] **Step 3:** Implement. Rule decisions:
+- [x] **Step 2:** See the tests fail.
+- [x] **Step 3:** Implement. Rule decisions:
   - `k, g, l` become `c, ɟ, l` when the vowel of their syllable is front, and `k, ɡ, ɫ` when it is back. `kâ, gâ, lâ` and `kû, gû, lû` are always palatal.
   - `ğ`: `j` after `e` or `i` when a front vowel follows; `j` for `e` + `ğ` before a consonant or at the end of a word; dropped between any other two vowels; for any other vowel + `ğ` before a consonant or at the end of a word, the preceding vowel is lengthened.
   - `lexicon.tsv` has priority. A `stem` entry matches only if the remainder can be explained by Turkish suffixes ("kalpten" matches, "roland" does not).
   - Letters that do not exist in Turkish: `q→k, w→v, x→ks`.
-- [ ] **Step 4:** Tests PASS. **Step 5:** `git commit -m "add spelling-to-phone conversion"`
+- [x] **Step 4:** Tests PASS. **Step 5:** `git commit -m "add spelling-to-phone conversion"`
 
 ### Task 7: Stress
 
