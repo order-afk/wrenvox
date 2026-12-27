@@ -78,6 +78,11 @@ jobs:
             -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all"
           cmake --build build/asan --parallel --target test_frontend
           ctest --test-dir build/asan -R '^frontend$' --no-tests=error --output-on-failure
+      # A normal install, not an editable one: the test has to read the tables that are in the package.
+      - name: Install the Python module of the text frontend
+        run: pip install ./frontend/python
+      - name: Test that the Python module reads like wvfront
+        run: pytest frontend/python/test_parity.py -v
 
   dependency-review:
     name: Dependency review
