@@ -1,0 +1,120 @@
+# Place names. They are not stressed on the last syllable, and suffixes do not move their stress: "Ankara'dan" is
+# stressed like "Ankara". Columns: name, syllable.
+# syllable is the number of the stressed syllable, counted from 1. A name matches only if nothing or a suffix of
+# suffixes.tsv follows it: "konyak" is not Konya. Capitals do not matter.
+# The syllables follow Wiktionary and the usual rules: the first one if there are two, the closed one of the first two
+# if there are three, and mostly the second one if there are more.
+# A row with - is the beginning of other words that look like a place name with a suffix: "hatayı" is hata and yı, not
+# Hatay and ı. The longest row that the word begins with decides.
+
+# The 81 provinces
+Adana	2
+Adıyaman	2
+Afyonkarahisar	4
+Ağrı	1
+Aksaray	1
+Amasya	2
+Ankara	1
+Antalya	2
+Ardahan	1
+Artvin	1
+Aydın	1
+Balıkesir	2
+Bartın	1
+Batman	1
+Bayburt	1
+Bilecik	2
+Bingöl	1
+Bitlis	1
+Bolu	1
+Burdur	1
+Bursa	1
+Çanakkale	2
+Çankırı	1
+Çorum	1
+Denizli	2
+Diyarbakır	2
+Düzce	1
+Edirne	2
+Elazığ	2
+Erzincan	2
+Erzurum	1
+Eskişehir	2
+Gaziantep	3
+Giresun	2
+Gümüşhane	2
+Hakkari	2
+Hakkâri	2
+Hatay	1
+Iğdır	1
+Isparta	2
+İstanbul	2
+İzmir	1
+Kahramanmaraş	3
+Karabük	2
+Karaman	2
+Kars	1
+Kastamonu	2
+Kayseri	1
+Kırıkkale	2
+Kırklareli	2
+Kırşehir	1
+Kilis	1
+Kocaeli	2
+Konya	1
+Kütahya	2
+Malatya	2
+Manisa	2
+Mardin	1
+Mersin	1
+Muğla	1
+Muş	1
+Nevşehir	1
+Niğde	1
+Ordu	1
+Osmaniye	2
+Rize	1
+Sakarya	2
+Samsun	1
+Siirt	1
+Sinop	1
+Sivas	1
+Şanlıurfa	2
+Şırnak	1
+Tekirdağ	2
+Tokat	1
+Trabzon	1
+Tunceli	1
+Uşak	1
+Van	1
+Yalova	2
+Yozgat	1
+Zonguldak	2
+
+# Short names of provinces, other large cities, and the country
+Adapazarı	3
+Afyon	1
+Alanya	2
+Antakya	2
+Antep	1
+Gebze	1
+İskenderun	2
+İzmit	1
+Tarsus	1
+Türkiye	1
+Urfa	1
+
+# Other words
+ağrılar	-
+ağrılı	-
+ağrım	-
+ağrısı	-
+aydınlan	-
+aydınlar	-
+aydınlat	-
+aydınlık	-
+hatayı	-
+hataya	-
+hatayla	-
+ordular	-
+ordusu	-

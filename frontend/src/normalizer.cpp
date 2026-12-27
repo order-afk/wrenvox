@@ -55,6 +55,11 @@ bool IsAllUpper(std::string_view text) {
 
 bool IsDigit(char32_t cp) { return cp >= U'0' && cp <= U'9'; }
 
+// True for an empty text.
+bool AllDigits(std::string_view text) {
+  return std::all_of(text.begin(), text.end(), [](char c) { return c >= '0' && c <= '9'; });
+}
+
 // The letters that the tokenizer puts into words.
 bool IsLetter(char32_t cp) {
   return (cp >= U'a' && cp <= U'z') || (cp >= U'A' && cp <= U'Z') ||
@@ -247,11 +252,12 @@ bool LoadForeignLetters(const std::string& dir, Data* data, std::string* error) 
 }
 
 // Reads the phones column of lexicon.tsv, such as "hajaːl". Of two symbols that fit, the longer one counts: "tʃ" is one
-// phone, "t ʃ" is two. Returns what is wrong with the text, or nothing.
+// phone, "t ʃ" is two. A ˈ stresses the vowel right behind it. Returns what is wrong with the text, or nothing.
 std::string ReadPhones(std::string_view text, const std::map<std::string, bool>& inventory,
                        std::vector<Phone>* phones) {
-  constexpr std::string_view kLong = "ː";
+  constexpr std::string_view kLong = "ː", kStress = "ˈ";
   const std::string whole(text);
+  bool has_stress = false;
   for (bool can_be_long = false; !text.empty();) {
     if (text.substr(0, kLong.size()) == kLong) {
       if (!can_be_long) return whole + " has a ː that is not behind a vowel";
@@ -265,9 +271,16 @@ std::string ReadPhones(std::string_view text, const std::map<std::string, bool>&
       text.remove_prefix(1);
       continue;
     }
+    const bool stressed = text.substr(0, kStress.size()) == kStress;
+    if (stressed) text.remove_prefix(kStress.size());
     Phone longest;
     for (const auto& [symbol, vowel] : inventory) {
       if (symbol.size() > longest.symbol.size() && text.substr(0, symbol.size()) == symbol) longest = {symbol, vowel};
+    }
+    if (stressed) {
+      if (!longest.vowel) return whole + " has a ˈ that is not in front of a vowel";
+      if (has_stress) return whole + " has more than one ˈ";
+      has_stress = longest.stressed = true;
     }
     if (longest.symbol.empty()) return whole + " has a phone that is not in phone_inventory.tsv";
     phones->push_back(longest);
@@ -306,6 +319,63 @@ bool LoadLexicon(const std::string& dir, Data* data, std::string* error) {
   return table.ok();
 }
 
+// Checks a pattern for BeginsWith. Its letters are the ones that can be in a word, so a typo such as "-ken" is found.
+bool IsPattern(std::u32string_view pattern) {
+  return std::all_of(pattern.begin(), pattern.end(), [](char32_t cp) {
+    return (IsLetter(cp) && !IsUpper(cp)) || std::u32string_view(U"AICD").find(cp) != std::u32string_view::npos;
+  });
+}
+
+bool LoadStressSuffixes(const std::string& dir, Data* data, std::string* error) {
+  using Before = StressSuffix::Before;
+  const std::map<std::string, Before> kinds = {
+      {"any", Before::Any}, {"vowel", Before::Vowel}, {"consonant", Before::Consonant}};
+  Table table(dir, "stress_suffixes.tsv", 3, error);
+  std::set<std::string> seen;
+  for (const TableRow& row : table.rows()) {
+    const std::string &letters = row.columns[0], &before = row.columns[1];
+    if (!IsPattern(ToChars(letters))) return table.Fail(row.line, letters + " has a character that is not a letter");
+    if (!seen.insert(letters).second) return table.FailTwice(row);
+    if (before == "exception") {
+      if (row.columns[2] != "-") return table.Fail(row.line, "after must be - for an exception");
+      data->stress_exceptions.push_back(ToChars(letters));
+      continue;
+    }
+    const auto kind = kinds.find(before);
+    if (kind == kinds.end()) return table.Fail(row.line, "before must be any, vowel, consonant or exception");
+    bool any_after;
+    if (!table.Choose(row, 2, "after", "any", "end", &any_after)) return false;
+    data->stress_suffixes.push_back({ToChars(letters), kind->second, !any_after});
+  }
+  return table.ok();
+}
+
+bool LoadPlaceNames(const std::string& dir, Data* data, std::string* error) {
+  Table table(dir, "place_names.tsv", 2, error);
+  for (const TableRow& row : table.rows()) {
+    const std::string &name = row.columns[0], &syllable = row.columns[1];
+    const std::u32string letters = ToChars(LowerTr(name));
+    if (!std::all_of(letters.begin(), letters.end(), IsLetter)) {
+      return table.Fail(row.line, name + " has a character that is not a letter");
+    }
+    // Every syllable has one vowel.
+    const auto syllables = size_t(std::count_if(letters.begin(), letters.end(), IsVowel));
+    if (syllables == 0) return table.Fail(row.line, name + " has no vowel");
+    std::optional<size_t> stressed;
+    if (syllable != "-") {
+      const size_t number = AllDigits(syllable) && syllable.size() == 1 ? size_t(syllable[0] - '0') : 0;
+      if (number < 1 || number > syllables) {
+        const std::string last = std::to_string(syllables);
+        return table.Fail(row.line, "syllable must be - or " + (syllables > 1 ? "a number from 1 to " + last : last));
+      }
+      stressed = number - 1;
+    }
+    if (!data->place_names.insert({letters, stressed}).second) return table.FailTwice(row);
+    data->place_name_letters = std::max(data->place_name_letters, letters.size());
+  }
+  return table.ok();
+}
+
 // A table of single letters or symbols and how they are read.
 bool LoadNames(const std::string& dir, const char* name, std::map<char32_t, std::string>* names, std::string* error) {
   Table table(dir, name, 2, error);
@@ -329,7 +399,7 @@ bool LoadRomanKeywords(const std::string& dir, std::map<std::string, bool>* keyw
 
 // --- Suffixes ---
 
-// `pattern` is a letter of suffixes.tsv.
+// `pattern` is a letter of a pattern for BeginsWith.
 bool MatchesLetter(char32_t pattern, char32_t letter) {
   switch (pattern) {
     case U'A': return letter == U'a' || letter == U'e';
@@ -341,11 +411,6 @@ bool MatchesLetter(char32_t pattern, char32_t letter) {
 }
 
 // --- The text of a number token ---
-
-// True for an empty text.
-bool AllDigits(std::string_view text) {
-  return std::all_of(text.begin(), text.end(), [](char c) { return c >= '0' && c <= '9'; });
-}
 
 // For at most 18 digits.
 uint64_t ToInt(std::string_view digits) {
@@ -1122,6 +1187,10 @@ std::string LookupKey(std::string_view utf8) {
   return Encode(key.data(), key.size());
 }
 
+bool BeginsWith(std::u32string_view letters, std::u32string_view pattern) {
+  return pattern.size() <= letters.size() && std::equal(pattern.begin(), pattern.end(), letters.begin(), MatchesLetter);
+}
+
 bool IsSuffix(std::u32string_view letters, const std::vector<std::u32string>& suffixes) {
   constexpr size_t kMaxLength = 32;  // longer than any real one; it bounds the search in a long word
   if (letters.empty() || letters.size() > kMaxLength) return false;
@@ -1130,9 +1199,7 @@ bool IsSuffix(std::u32string_view letters, const std::vector<std::u32string>& su
     if (!reached[i]) continue;
     const std::u32string_view rest = letters.substr(i);
     for (const std::u32string& suffix : suffixes) {
-      if (suffix.size() <= rest.size() && std::equal(suffix.begin(), suffix.end(), rest.begin(), MatchesLetter)) {
-        reached[i + suffix.size()] = true;
-      }
+      if (BeginsWith(rest, suffix)) reached[i + suffix.size()] = true;
     }
   }
   return reached[letters.size()];
@@ -1146,6 +1213,7 @@ std::optional<Data> LoadData(const std::string& dir, std::string* error) {
       !LoadAbbreviations(dir, &data, error) || !LoadAcronyms(dir, &data, error) ||
       !LoadNames(dir, "letter_names.tsv", &data.letter_names, error) || !LoadPhoneInventory(dir, &data, error) ||
       !LoadForeignLetters(dir, &data, error) || !LoadLexicon(dir, &data, error) ||
+      !LoadStressSuffixes(dir, &data, error) || !LoadPlaceNames(dir, &data, error) ||
       !LoadNames(dir, "address_symbols.tsv", &data.address_symbols, error) ||
       !LoadRomanKeywords(dir, &data.roman_keywords, error)) {
     return std::nullopt;

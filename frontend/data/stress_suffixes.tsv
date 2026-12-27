@@ -1,0 +1,68 @@
+# The suffixes that stress the vowel before them, and the words that only look as if they had one.
+# Columns: letters, before, after.
+# letters are a pattern as in suffixes.tsv: A is a/e, I is ı/i/u/ü, C is c/ç, D is d/t. The leftmost suffix of a word
+# decides, and there has to be a vowel somewhere before it.
+# before is the letter that has to be in front of the suffix: any, vowel or consonant. after is end if the suffix has to
+# end the word, or any if more can follow.
+# An exception is the beginning of a word. No suffix begins inside it, but one can follow: "yayla" has none, and in
+# "yaylayla" only the second yla is one. Its after is -.
+
+# Negation, only in forms that are never anything else. -mAz is not here: "gelmez" is stressed at the end.
+# -mAdI is listed with what can follow it, because -mA can also make a noun: "uygulamadır" is no negation.
+mAdI	any	end
+mAdIm	any	any
+mAdIn	any	any
+mAdIk	any	any
+mAdIğ	any	any
+mAdIl	any	any
+mAdIy	any	any
+mIyor	any	any
+mAyAcAk	any	any
+mAyAcAğ	any	any
+mAmIş	any	any
+# -(I)yor: its own I is the vowel before "yor".
+yor	vowel	any
+# -ylA, alone or in front of the copula: "öyle", "öyledir", "arabaylaydı". "söyledi" does not have it.
+ylA	vowel	end
+ylADIr	vowel	end
+ylAyDI	vowel	any
+ylAymIş	vowel	any
+ylAysA	vowel	any
+ylAyken	vowel	end
+# -ken. Behind a vowel it is -yken, so "gereken" and "çeken" have -An instead.
+ken	consonant	end
+
+# -mAdI
+biyomedik	exception	-
+damad	exception	-
+itimad	exception	-
+komedi	exception	-
+muhammed	exception	-
+mütemadi	exception	-
+paramedik	exception	-
+# -mIyor: verbs whose stem ends in m.
+em	exception	-
+göm	exception	-
+um	exception	-
+yum	exception	-
+# -ylA. "abla" and "tarla" would need their rows only if -lA behind a consonant were listed above.
+abla	exception	-
+ayla	exception	-
+eyle	exception	-
+leyla	exception	-
+söyle	exception	-
+tarla	exception	-
+yayla	exception	-
+# -ken
+değişken	exception	-
+erken	exception	-
+etken	exception	-
+girişken	exception	-
+iletken	exception	-
+ilken	exception	-
+manken	exception	-
+mesken	exception	-
+öfken	exception	-
+ülken	exception	-
+üretken	exception	-
+yelken	exception	-

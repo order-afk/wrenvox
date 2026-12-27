@@ -14,27 +14,10 @@ bool Contains(std::u32string_view letters, char32_t cp) { return letters.find(cp
 
 bool IsFront(char32_t letter) { return Contains(U"eiöüî", letter); }
 
-// The letters of the word that are spoken or change how others are spoken. q, w and x become Turkish letters.
-std::u32string TurkishLetters(std::u32string_view word, const Data& data) {
-  std::u32string out;
-  for (char32_t cp : word) {
-    const auto foreign = data.foreign_letters.find(cp);
-    if (foreign != data.foreign_letters.end()) {
-      out += foreign->second;
-    } else if (cp == U'ğ' || data.letter_phones.count(cp) > 0) {
-      out += cp;
-    }
-  }
-  return out;
-}
-
 // Appends the phones of a word, or of the suffixes behind a stem, by the rules.
 void Spell(std::u32string_view word, const Data& data, std::vector<Phone>* phones) {
-  const std::u32string letters = TurkishLetters(word, data);
-  const auto is_vowel = [&data](char32_t cp) {
-    const auto found = data.letter_phones.find(cp);
-    return found != data.letter_phones.end() && found->second.vowel;
-  };
+  const std::u32string letters = SpokenLetters(word, data);
+  const auto is_vowel = [&data](char32_t cp) { return IsVowel(cp, data); };
   const auto push = [&](const std::map<char32_t, Phone>& table, char32_t letter) {
     const auto found = table.find(letter);
     if (found != table.end()) phones->push_back(found->second);
@@ -66,24 +49,49 @@ void Spell(std::u32string_view word, const Data& data, std::vector<Phone>* phone
 
 }  // namespace
 
-std::vector<Phone> ToPhones(std::string_view lower_word, const Data& data) {
-  std::u32string word;
-  for (const Char& c : Decode(lower_word)) word += LowerTr(c.cp);
-  const std::u32string_view letters = word;
+std::u32string LowerLetters(std::string_view word) {
+  std::u32string out;
+  for (const Char& c : Decode(word)) out += LowerTr(c.cp);
+  return out;
+}
 
-  std::vector<Phone> phones;
-  // The longest entry of the lexicon that the word begins with, if the rest of the word can be a suffix.
-  for (size_t size = std::min(letters.size(), data.pronunciation_letters); size > 0; --size) {
-    const auto found = data.pronunciations.find(letters.substr(0, size));
-    if (found == data.pronunciations.end()) continue;
-    const std::u32string_view rest = letters.substr(size);
-    if (rest.empty() || (found->second.stem && IsSuffix(rest, data.suffixes))) {
-      phones = found->second.phones;
-      Spell(rest, data, &phones);
-      return phones;
+std::u32string SpokenLetters(std::u32string_view letters, const Data& data) {
+  std::u32string out;
+  for (char32_t cp : letters) {
+    const auto foreign = data.foreign_letters.find(cp);
+    if (foreign != data.foreign_letters.end()) {
+      out += foreign->second;
+    } else if (cp == U'ğ' || data.letter_phones.count(cp) > 0) {
+      out += cp;
     }
   }
-  Spell(letters, data, &phones);
+  return out;
+}
+
+bool IsVowel(char32_t letter, const Data& data) {
+  const auto found = data.letter_phones.find(letter);
+  return found != data.letter_phones.end() && found->second.vowel;
+}
+
+const Pronunciation* FindPronunciation(std::u32string_view letters, const Data& data, size_t* size) {
+  for (*size = std::min(letters.size(), data.pronunciation_letters); *size > 0; --*size) {
+    const auto found = data.pronunciations.find(letters.substr(0, *size));
+    if (found == data.pronunciations.end()) continue;
+    const std::u32string_view rest = letters.substr(*size);
+    if (rest.empty() || (found->second.stem && IsSuffix(rest, data.suffixes))) return &found->second;
+  }
+  return nullptr;
+}
+
+std::vector<Phone> ToPhones(std::string_view lower_word, const Data& data) {
+  const std::u32string word = LowerLetters(lower_word);
+  std::vector<Phone> phones;
+  size_t size = 0;
+  if (const Pronunciation* row = FindPronunciation(word, data, &size)) {
+    phones = row->phones;
+    for (Phone& phone : phones) phone.stressed = false;
+  }
+  Spell(std::u32string_view(word).substr(size), data, &phones);
   return phones;
 }
 
