@@ -71,6 +71,13 @@ jobs:
         run: cmake -S frontend -B build && cmake --build build --parallel
       - name: Test the text frontend
         run: ctest --test-dir build --output-on-failure
+      # The random bytes and the long texts once more, with checked memory accesses. The step above has the time limit.
+      - name: Test the text frontend with AddressSanitizer and UBSan
+        run: |
+          cmake -S frontend -B build/asan -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all"
+          cmake --build build/asan --parallel --target test_frontend
+          ctest --test-dir build/asan -R '^frontend$' --no-tests=error --output-on-failure
 
   dependency-review:
     name: Dependency review
