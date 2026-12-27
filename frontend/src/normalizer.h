@@ -24,6 +24,7 @@ struct Unit {
 struct Abbreviation {
   std::string spoken;
   bool ends_sentence = false;  // its period can also be the end of the sentence: "vb." but not "Dr."
+  std::string behind_ordinal;  // "Cadde" for Cad., empty for most abbreviations
 };
 
 struct Acronym {
@@ -33,8 +34,9 @@ struct Acronym {
 
 struct Lexeme {
   std::string spoken;
-  bool stem = false;   // suffixes can follow
-  std::string phones;  // empty if the phones follow from the spelling
+  bool stem = false;       // suffixes can follow
+  std::string phones;      // empty if the phones follow from the spelling
+  std::string sounds_like;  // for Spoken
 };
 
 // The phones column of lexicon.tsv.
@@ -43,36 +45,44 @@ struct Pronunciation {
   bool stem = false;  // suffixes can follow
 };
 
-// A suffix that stresses the vowel before it.
+// A suffix that stresses the vowel before it, or one of its own.
 struct StressSuffix {
-  enum class Before { Any, Vowel, Consonant };
+  // What has to be in front of it: a letter of some kind, exactly a word of lexicon.tsv that ends in a consonant and can
+  // have suffixes, or nothing.
+  enum class Before { Any, Vowel, Consonant, Stem, Start };
+  // What can follow it: anything, nothing, or nothing but an ending for a person, such as the -m of "güzeldim".
+  enum class Behind { Any, End, Person };
 
-  std::u32string letters;       // a pattern for BeginsWith
-  Before before = Before::Any;  // the kind of letter that has to be in front of it
-  bool at_end = false;          // nothing can follow it
+  std::u32string letters;  // a pattern for BeginsWith
+  Before before = Before::Any;
+  Behind behind = Behind::Any;
+  std::optional<size_t> stressed;  // the index in letters of the stressed vowel if it is not the one before the suffix
 };
 
 // The tables of frontend/data. The comments at the top of each file explain it.
 struct Data {
-  std::map<std::string, Unit> units;  // by symbol
+  std::map<std::string, Unit> units;                // by symbol
+  std::map<std::string, std::string> unit_symbols;  // by LookupKey
   std::set<std::string> not_ordinal_after;
   std::set<std::string> half_before;
   std::vector<std::string> months;
   std::set<std::string> scale_words;
   std::vector<std::u32string> suffixes;
-  std::map<std::string, Abbreviation> abbreviations;  // by written form with the period, in every case it can have
+  std::map<std::string, Abbreviation> abbreviations;  // by written form with its mark, in every case it can have
   std::map<std::string, Acronym> acronyms;            // by LookupKey
   std::map<std::string, Lexeme, std::less<>> lexicon;  // by LookupKey; less<> finds a part of a text without a copy
   std::map<char32_t, std::string> letter_names;       // by lowercase letter
   std::map<char32_t, std::string> address_symbols;
   std::map<std::string, bool> roman_keywords;  // lowercase; true if a single C or L behind it is a number too
+  std::set<std::string> ruler_names;           // lowercase
+  std::set<std::string> letter_labels;         // lowercase
 
   // For ToPhones.
   std::map<std::string, bool> phone_inventory;                          // by symbol; true for a vowel
   std::map<char32_t, Phone> letter_phones;                              // by lowercase letter, without ğ
   std::map<char32_t, Phone> palatal_phones;                             // the same for k, g and l
   std::map<char32_t, std::u32string> foreign_letters;                   // by lowercase letter
-  std::map<std::u32string, Pronunciation, std::less<>> pronunciations;  // by spoken word in lowercase
+  std::map<std::u32string, Pronunciation, std::less<>> pronunciations;  // by spoken word or sounds_like, in lowercase
 
   // For AssignStress.
   std::vector<StressSuffix> stress_suffixes;
@@ -109,10 +119,12 @@ struct Spoken {
   int begin;  // range in the original text, in UTF-16 units, of the tokens that the word comes from
   int end;
   Boundary after;
+  std::string sounds_like;  // the word that gives the phones if text does not: "check-in" for "çekin"
 };
 
 // Reads numbers, dates, times, percentages, amounts, units, abbreviations, foreign names and addresses:
 //   - A word in capitals is spelled if it has no vowel or if acronyms.tsv says so. Otherwise it becomes lowercase.
+//   - A slash between two names is silent: "Kadıköy/İstanbul".
 //   - Every other word stays as it is. A suffix that the tokenizer split off is joined again.
 //   - Emoji and decoration are dropped. Any other symbol that no rule reads stays as a word of its own, so nothing is
 //     lost silently.

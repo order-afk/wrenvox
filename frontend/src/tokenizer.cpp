@@ -57,6 +57,22 @@ bool IsContraction(std::u32string_view left, std::u32string_view right) {
   return capitalized || (LowerTr(left[0]) == U'n' && IsVowel(right[0]));
 }
 
+// True for the domains that a web address without "www." can end in. In a text such as "Bitti.Net" the capital shows
+// that a space is missing.
+bool IsTopLevelDomain(std::u32string_view label) {
+  const auto is_capital = [](char32_t cp) { return InRange(cp, U'A', U'Z'); };
+  const auto capitals = size_t(std::count_if(label.begin(), label.end(), is_capital));
+  if (capitals > 0 && capitals < label.size()) return false;
+  std::u32string lower(label);
+  if (capitals > 0) {
+    for (char32_t& cp : lower) cp += U'a' - U'A';
+  }
+  for (const std::u32string_view domain : {U"com", U"net", U"org", U"edu", U"gov", U"info", U"tr"}) {
+    if (lower == domain) return true;
+  }
+  return false;
+}
+
 class Tokenizer {
  public:
   explicit Tokenizer(std::string_view utf8) : chars_(Decode(utf8)) {
@@ -74,6 +90,8 @@ class Tokenizer {
         Add(Kind::Url, url_end);
       } else if (const size_t email_end = FindEmailEnd()) {
         Add(Kind::Email, email_end);
+      } else if (const size_t domain_end = FindDomainEnd()) {
+        Add(Kind::Url, domain_end);
       } else if (IsLetter(cp)) {
         AddWord();
       } else if (IsDigit(cp)) {
@@ -141,21 +159,43 @@ class Tokenizer {
     return i;
   }
 
-  // Both return 0 if there is no address at pos_.
+  // The end of an address whose first part, which ends with a letter or digit, goes up to `end`. The punctuation behind
+  // the address belongs to the sentence.
+  size_t FindPathEnd(size_t end) const {
+    while (!IsSpace(At(end)) && !Contains(U"'\"<>“”«»", At(end))) ++end;
+    while (IsPunct(text_[end - 1])) --end;
+    return end;
+  }
+
+  // These return 0 if there is no address at pos_.
 
   size_t FindUrlEnd() const {
     for (const std::u32string_view prefix : {U"http://", U"https://", U"www."}) {
       size_t i = 0;
       while (i < prefix.size() && LowerTr(At(pos_ + i)) == prefix[i]) ++i;
       if (i < prefix.size()) continue;
-      size_t end = pos_ + i;
-      if (!IsLetter(At(end)) && !IsDigit(At(end))) return 0;
-      while (!IsSpace(At(end)) && !Contains(U"'\"<>“”«»", At(end))) ++end;
-      // The punctuation at the end belongs to the sentence. This stops at the latest at the letter found above.
-      while (IsPunct(text_[end - 1])) --end;
-      return end;
+      const size_t host = pos_ + i;
+      return IsLetter(At(host)) || IsDigit(At(host)) ? FindPathEnd(host + 1) : 0;
     }
     return 0;
+  }
+
+  // "ornek.com.tr/haber". The first label has a letter, so "5.com" is none.
+  size_t FindDomainEnd() const {
+    constexpr size_t kMaxHost = 100;  // bounds the search in a long text without spaces
+    const auto is_label_char = [](char32_t cp) { return IsLetter(cp) || IsDigit(cp) || cp == U'-'; };
+    if (At(pos_) == U'-') return 0;
+    size_t i = pos_, end = 0;
+    for (bool has_letter = false;; ++i) {
+      const size_t label = i;
+      for (; i - pos_ < kMaxHost && is_label_char(At(i)); ++i) has_letter = has_letter || IsLetter(At(i));
+      if (i == label || !has_letter) break;
+      const bool complete = !is_label_char(At(i)) && !IsCombiningMark(At(i));
+      if (label > pos_ && complete && IsTopLevelDomain(std::u32string_view(text_).substr(label, i - label))) end = i;
+      if (At(i) != U'.') break;
+    }
+    if (end == 0 || At(end) == U'@') return 0;
+    return At(end) == U'/' || (At(end) == U':' && IsDigit(At(end + 1))) ? FindPathEnd(end) : end;
   }
 
   size_t FindEmailEnd() const {

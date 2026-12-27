@@ -1,0 +1,7 @@
+# How an abbreviation of abbreviations.tsv is read right behind an ordinal. Columns: written, spoken.
+# A street with a name has a possessive, "Lale Sokağı", but one with a number has none: "1453. Sokak".
+Cad.	Cadde
+Cd.	Cadde
+Sok.	Sokak
+Sk.	Sokak
+Blv.	Bulvar

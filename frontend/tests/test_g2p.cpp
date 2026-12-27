@@ -283,6 +283,46 @@ TEST_CASE("the l of kilo and of the units that begin with it is palatal") {
   CHECK(Say(Read("5 km'ye").back().text) == "cilometɾeje");
 }
 
+TEST_CASE("loanwords with a palatal l or a long vowel") {
+  CheckWords({
+      {"kontrolü", "kontɾoly"},
+      {"terminalden", "teɾminalden"},
+      {"planı", "planɯ"},
+      {"klasik", "klasic"},
+      {"lale", "laːle"},
+      {"hâlde", "haːlde"},
+      {"tarihi", "taːɾihi"},
+      {"işaretli", "iʃaːɾetli"},
+      {"milattan", "miːlattan"},
+      {"mesafeyi", "mesaːfeji"},
+      {"resmî", "ɾesmiː"},
+      // The dark l stays in these.
+      {"futbol", "futboɫ"},
+      {"blok", "bɫok"},
+      {"dolar", "doɫaɾ"},
+      {"planör", "pɫanøɾ"},
+  });
+}
+
+TEST_CASE("the two consonants of a pair in a loanword are the same") {
+  CheckWords({
+      {"dikkat", "dikkat"},
+      {"dikkatli", "dikkatli"},
+      {"mahalle", "mahalle"},
+      {"mahallesi", "mahallesi"},
+  });
+}
+
+TEST_CASE("a stem whose last letter changes keeps its phones") {
+  CheckWords({
+      {"kalbi", "kalbi"},
+      {"kalbimiz", "kalbimiz"},
+      {"klasiği", "klasiji"},
+      {"uçağa", "utʃaa"},
+      {"kalbur", "kaɫbuɾ"},
+  });
+}
+
 TEST_CASE("another word that begins like a stem follows the rules") {
   CheckWords({
       {"roland", "ɾoɫand"},
@@ -318,6 +358,28 @@ TEST_CASE("the lexicon is searched for the spoken form") {
   CHECK(Ipa(ToPhones("aladan", data)) == "aːladan");
   CHECK(Ipa(ToPhones("alacak", data)) == "aɫadʒak");
   CHECK(Ipa(ToPhones("alın", data)) == "alɯn");
+}
+
+TEST_CASE("a word that sounds different from the ordinary word with the same spelling") {
+  const DataCopy copy;
+  copy.Write("lexicon.tsv",
+             "çekin\tçekin\texact\ttʃecin\n"
+             "check-in\tçekin\tstem\ttʃeːcin\n"
+             "Wi-Fi\tvayfay\tstem\tvaːjfaj\n"
+             "WiFi\tvayfay\tstem\tvajfaːj\n");
+  const Data data = LoadCopy(copy);
+  const auto say = [&data](std::string_view text) {
+    std::string out;
+    for (const Spoken& word : NormalizeTokens(Tokenize(text), data)) {
+      out += word.text + " " + Ipa(ToPhones(word.sounds_like.empty() ? word.text : word.sounds_like, data)) + " ";
+    }
+    return out;
+  };
+  CHECK(say("çekin") == "çekin tʃecin ");
+  CHECK(say("check-in") == "çekin tʃeːcin ");
+  CHECK(say("Check-in'de") == "çekinde tʃeːcinde ");
+  // The row above gave the spoken word its phones. This one keeps them for itself.
+  CHECK(say("Wi-Fi vayfay WiFi'yi") == "vayfay vaːjfaj vayfay vaːjfaj vayfayı vajfaːjɯ ");
 }
 
 TEST_CASE("the phones of the lexicon can have spaces between them") {

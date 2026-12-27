@@ -1,9 +1,12 @@
 # The suffixes that stress the vowel before them, and the words that only look as if they had one.
 # Columns: letters, before, after.
 # letters are a pattern as in suffixes.tsv: A is a/e, I is ı/i/u/ü, C is c/ç, D is d/t. The leftmost suffix of a word
-# decides, and there has to be a vowel somewhere before it.
-# before is the letter that has to be in front of the suffix: any, vowel or consonant. after is end if the suffix has to
-# end the word, or any if more can follow.
+# decides, and there has to be a vowel somewhere before it. A ˈ in the letters stresses the vowel behind it instead of
+# the one before the suffix: in "ˈIyIm" the vowel in front of -yIm.
+# before is what has to be in front of the suffix: a letter (any, vowel or consonant), a stem, or the start of the word.
+# stem is a word of lexicon.tsv that ends in a consonant and can have suffixes. These words are nouns and adjectives, so
+# "trenle" has the suffix -lA, but "başla" and "okulla" are not found. start is for whole words, and they need a ˈ.
+# after is end if the suffix has to end the word, person if only the endings -m, -n, -k, -nIz and -lAr can follow, or any.
 # An exception is the beginning of a word. No suffix begins inside it, but one can follow: "yayla" has none, and in
 # "yaylayla" only the second yla is one. Its after is -.
 
@@ -20,17 +23,68 @@ mIyor	any	any
 mAyAcAk	any	any
 mAyAcAğ	any	any
 mAmIş	any	any
+# "gelmesin". -mAsInI and -mAsInDA are the noun again. -mAdAn is both, so lexicon.tsv has the usual verbs.
+mAsIn	any	end
+mAsInlAr	any	end
 # -(I)yor: its own I is the vowel before "yor".
 yor	vowel	any
 # -ylA, alone or in front of the copula: "öyle", "öyledir", "arabaylaydı". "söyledi" does not have it.
 ylA	vowel	end
 ylADIr	vowel	end
-ylAyDI	vowel	any
+ylAydI	vowel	any
 ylAymIş	vowel	any
 ylAysA	vowel	any
 ylAyken	vowel	end
 # -ken. Behind a vowel it is -yken, so "gereken" and "çeken" have -An instead.
 ken	consonant	end
+# -lA behind a consonant, where it is not part of the word or a verb: "trenle", "arabalarla".
+lA	stem	end
+lˈArlA	any	end
+# The copula behind a consonant. "güzeldi" has it, but in "düzeldi" -DI is the past of a verb.
+DI	stem	person
+mIş	stem	any
+sA	stem	person
+DIr	stem	end
+# The copula behind a vowel: "hastaydı". The vowel is part of the pattern, because another one has to be in front of it.
+# "giydi" and "saymış" have none: they are verbs that end in y. The d is never a t: "gigabaytın" has no copula.
+ˈAydI	any	person
+ˈIydI	any	person
+ˈAymIş	any	any
+ˈIymIş	any	any
+ˈAysA	any	person
+ˈIysA	any	person
+# The condition of verbs: "gelirse", "ederseniz". "arsa" has no vowel in front of the pattern.
+ˈArsA	any	person
+ˈIrsA	any	person
+# -CA makes adverbs: "güzelce".
+CA	stem	end
+# "You are", "I am" and "we are". The vowels are written out where a word such as "kalsiyum" or "tebarüz" has two that do
+# not fit each other. Behind a and e, -yIm is also a noun ("olayım") or a wish ("geleyim").
+sInIz	consonant	end
+ˈıyım	any	end
+ˈiyim	any	end
+ˈuyum	any	end
+ˈüyüm	any	end
+ˈayız	any	end
+ˈeyiz	any	end
+ˈıyız	any	end
+ˈiyiz	any	end
+ˈuyuz	any	end
+ˈüyüz	any	end
+ˈarız	any	end
+ˈeriz	any	end
+ˈırız	any	end
+ˈiriz	any	end
+ˈuruz	any	end
+ˈürüz	any	end
+AcˈAğIz	any	end
+# The question particle, which is a word of its own: "misiniz".
+mˈIsIn	start	end
+mˈIsInIz	start	end
+mˈIyIm	start	end
+mˈIyIz	start	end
+mˈIydI	start	person
+mˈIymIş	start	any
 
 # -mAdI
 biyomedik	exception	-
@@ -45,7 +99,7 @@ em	exception	-
 göm	exception	-
 um	exception	-
 yum	exception	-
-# -ylA. "abla" and "tarla" would need their rows only if -lA behind a consonant were listed above.
+# -ylA. "abla" and "tarla" would need their rows only if -lA behind any consonant were listed above.
 abla	exception	-
 ayla	exception	-
 eyle	exception	-
@@ -66,3 +120,60 @@ mesken	exception	-
 ülken	exception	-
 üretken	exception	-
 yelken	exception	-
+# -yl in front of a suffix with e
+cimeyl	exception	-
+imeyl	exception	-
+kokteyl	exception	-
+huavey	exception	-
+# -mAsIn and -sInIz: the s belongs to the noun, and -In or -InIz is its suffix.
+ajans	exception	-
+ambulans	exception	-
+avans	exception	-
+bahs	exception	-
+boks	exception	-
+dans	exception	-
+ders	exception	-
+elmas	exception	-
+faks	exception	-
+finans	exception	-
+frekans	exception	-
+göğs	exception	-
+haps	exception	-
+hırs	exception	-
+hiss	exception	-
+indeks	exception	-
+kompleks	exception	-
+konferans	exception	-
+kurs	exception	-
+lisans	exception	-
+lüks	exception	-
+nefs	exception	-
+performans	exception	-
+prens	exception	-
+referans	exception	-
+refleks	exception	-
+şans	exception	-
+seans	exception	-
+temas	exception	-
+# -lA and -lArlA: these are verbs.
+eşitle	exception	-
+ilerle	exception	-
+işaretle	exception	-
+planla	exception	-
+# -DI: "trend" and -I
+trend	exception	-
+# -yDI: "aydın" is a word of its own in it.
+günaydın	exception	-
+# -rsA belongs to the word.
+bağırsa	exception	-
+umursa	exception	-
+# -arız and -eriz belong to the word.
+avarız	exception	-
+çaparız	exception	-
+kerteriz	exception	-
+muarız	exception	-
+muhteriz	exception	-
+muteriz	exception	-
+paçarız	exception	-
+# -CA makes a noun here.
+tarihçe	exception	-

@@ -12,7 +12,7 @@ enum class Kind {
   Number,  // digits, with . , : only between two digits: "1.250,75", "15:30", "12.05.2026"
   Punct,   // one punctuation mark
   Symbol,  // one character that is none of the others: - / % ₺ °, an emoji, a letter of another script
-  Url,     // starts with http://, https:// or www.
+  Url,     // starts with http://, https:// or www., or has a well-known domain: "ornek.com"
   Email,
 };
 
