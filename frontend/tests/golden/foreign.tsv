@@ -35,14 +35,14 @@ Covid-19	kovid on dokuz	kovˈid ˈon dokˈuz	?
 
 # --- Common foreign words ---
 café	kafe	kafˈe	?
-check-in	çekin	tʃecˈin	?
+check-in	çekin	tʃˈecin	?
 online	onlayn	onlˈajn	?
-selfie	selfi	selfˈi	?
+selfie	selfi	sˈelfi	?
 show	şov	ʃˈov	?
 New York'ta	niv yorkta	nˈiv jˈoɾkta	?
 
 # --- q, w and x ---
-web sitesi	web sitesi	vˈeb sˈitesi	?
+web sitesi	web sitesi	vˈeb sitesˈi	?
 taxi	taxi	tˈaksi	?
 box	box	bˈoks	?
 Max	Max	mˈaks	?
@@ -62,9 +62,12 @@ hâl	hâl	hˈaːl	?
 hâlde	hâlde	haːldˈe	?
 normal	normal	noɾmˈal	?
 final	final	finˈal	?
-futbol	futbol	futbˈol	?
 lamba	lamba	lˈamba	?
 klasik	klasik	klasˈic	?
+
+# --- Loanwords with a dark l ---
+# Their endings have back vowels: "futbolu", but "petrolü".
+futbol	futbol	futbˈoɫ	?
 
 # --- Loanwords with â ---
 rüzgâr	rüzgâr	ɾyzɟˈaɾ	?
