@@ -1,0 +1,68 @@
+#include "wrenvox/frontend.h"
+
+#include <optional>
+#include <utility>
+
+#include "g2p.h"
+#include "normalizer.h"
+#include "stress.h"
+#include "text.h"
+#include "tokenizer.h"
+
+namespace wrenvox {
+
+struct Frontend::Impl {
+  Data data;
+};
+
+Frontend::Frontend(std::unique_ptr<const Impl> impl) : impl_(std::move(impl)) {}
+
+Frontend::~Frontend() = default;
+
+std::unique_ptr<Frontend> Frontend::Load(const std::string& data_dir, std::string* error) {
+  std::string problem;
+  std::optional<Data> data = LoadData(data_dir, &problem);
+  if (!data) {
+    if (error) *error = problem;
+    return nullptr;
+  }
+  return std::unique_ptr<Frontend>(new Frontend(std::unique_ptr<const Impl>(new Impl{std::move(*data)})));
+}
+
+std::string Frontend::Normalize(std::string_view utf8) const {
+  return Join(NormalizeTokens(Tokenize(utf8), impl_->data));
+}
+
+std::vector<Word> Frontend::Process(std::string_view utf8) const {
+  std::vector<Word> words;
+  for (Spoken& spoken : NormalizeTokens(Tokenize(utf8), impl_->data)) {
+    const std::string lower = LowerTr(spoken.text);
+    std::vector<Phone> phones = ToPhones(lower, impl_->data);
+    AssignStress(lower, &phones, impl_->data);
+    words.push_back({std::move(spoken.text), std::move(phones), spoken.begin, spoken.end, spoken.after});
+  }
+  return words;
+}
+
+std::string ToIpa(const std::vector<Word>& words) {
+  std::string out;
+  bool can_mark = false;  // the last word in `out` has no mark yet
+  for (const Word& word : words) {
+    if (!word.phones.empty()) {
+      if (!out.empty()) out += ' ';
+      for (const Phone& phone : word.phones) {
+        if (phone.stressed) out += "ˈ";
+        out += phone.symbol;
+        if (phone.is_long) out += "ː";
+      }
+      can_mark = true;
+    }
+    if (can_mark && word.after != Boundary::None) {
+      out += Mark(word.after);
+      can_mark = false;
+    }
+  }
+  return out;
+}
+
+}  // namespace wrenvox

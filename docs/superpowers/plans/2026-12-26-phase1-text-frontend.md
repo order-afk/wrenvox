@@ -297,7 +297,7 @@ Phone inventory: vowels `a e ɯ i o ø u y` (length `ː`); consonants `b dʒ tʃ
 
 **Interfaces:** Produces the public interface above and the command `wvfront --data DIR [--ipa]` (reads stdin line by line and prints the result for each line)
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
   - Positions for `200 m sonra`: `iki` and `yüz` 0-3, `metre` 4-5, `sonra` 6-11.
   - Positions for `👍 200 m`: `iki` 3-6.
   - Empty text, only spaces and only emoji: empty list.
@@ -305,7 +305,7 @@ Phone inventory: vowels `a e ɯ i o ø u y` (length `ː`); consonants `b dʒ tʃ
   - A run of 5,000 `a` characters without spaces returns within 100 ms.
   - 10,000 random bytes (fixed seed) do not crash it. This test also runs under AddressSanitizer.
   - With a missing data directory, `Load` returns `nullptr` and `error` contains the file name.
-- [ ] **Step 2-4:** See it fail, implement, see PASS. **Step 5:** `git commit -m "add unified text frontend interface"`
+- [x] **Step 2-4:** See it fail, implement, see PASS. **Step 5:** `git commit -m "add unified text frontend interface"`
 
 ### Task 9: Python bindings
 

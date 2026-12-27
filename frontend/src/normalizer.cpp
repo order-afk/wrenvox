@@ -1225,18 +1225,23 @@ std::vector<Spoken> NormalizeTokens(const std::vector<Token>& tokens, const Data
   return Normalizer(tokens, data).Run();
 }
 
+std::string_view Mark(Boundary boundary) {
+  switch (boundary) {
+    case Boundary::None: return "";
+    case Boundary::Comma: return ",";
+    case Boundary::Period: return ".";
+    case Boundary::Question: return "?";
+    case Boundary::Exclamation: return "!";
+  }
+  return "";
+}
+
 std::string Join(const std::vector<Spoken>& words) {
   std::string out;
   for (const Spoken& word : words) {
     if (!out.empty()) out += ' ';
     out += word.text;
-    switch (word.after) {
-      case Boundary::None: break;
-      case Boundary::Comma: out += ','; break;
-      case Boundary::Period: out += '.'; break;
-      case Boundary::Question: out += '?'; break;
-      case Boundary::Exclamation: out += '!'; break;
-    }
+    out += Mark(word.after);
   }
   return out;
 }

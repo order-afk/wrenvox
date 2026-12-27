@@ -120,7 +120,10 @@ struct Spoken {
 // The words are in spoken order, which is not always the order of the text: "%20" is "yüzde yirmi".
 std::vector<Spoken> NormalizeTokens(const std::vector<Token>& tokens, const Data& data);
 
-// The words with one space between them and , . ? ! at the boundaries. Normalizing the result changes nothing.
+// The mark that stands for the boundary: one of , . ? ! or nothing.
+std::string_view Mark(Boundary boundary);
+
+// The words with one space between them and their marks behind them. Normalizing the result changes nothing.
 std::string Join(const std::vector<Spoken>& words);
 
 }  // namespace wrenvox
