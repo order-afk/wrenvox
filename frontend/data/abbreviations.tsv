@@ -1,0 +1,36 @@
+# Abbreviations that end with a period. Columns: written, spoken, ends_sentence.
+# ends_sentence is y if the period can also be the end of the sentence. It is one if nothing or a capital follows:
+# "kalem vb." With n the period is always silent, because a name or an address goes on: "Dr. Ayşe", "Lale Sok."
+# DR. is found too, and Bkz. for bkz. (then the spoken form also gets a capital). Dr. is not found as dr., because
+# "sok." and "av." are words.
+# The rows up to Mah. are the Turkish ones of Prosona's Abbreviations.kt. The rows after them are new.
+M.Ö.	milattan önce	n
+M.S.	milattan sonra	n
+Prof.	Profesör	n
+Doç.	Doçent	n
+Dr.	Doktor	n
+Av.	Avukat	n
+Sn.	Sayın	n
+bkz.	bakınız	n
+vb.	ve benzeri	y
+vs.	vesaire	y
+örn.	örneğin	n
+Hz.	Hazreti	n
+Cad.	Caddesi	n
+Sok.	Sokağı	n
+Mah.	Mahallesi	n
+Cd.	Caddesi	n
+Sk.	Sokağı	n
+Mh.	Mahallesi	n
+Blv.	Bulvarı	n
+Apt.	Apartmanı	n
+No.	numara	n
+Tel.	Telefon	n
+Yrd.	Yardımcı	n
+Uz.	Uzman	n
+Op.	Operatör	n
+vd.	ve diğerleri	y
+yy.	yüzyıl	y
+Ltd.	limitet	n
+Şti.	şirketi	y
+A.Ş.	anonim şirketi	y

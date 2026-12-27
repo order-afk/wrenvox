@@ -18,7 +18,7 @@ TEST_CASE("the table of the plan") { CheckRows(kNumbersTable); }
 TEST_CASE("the words know their place in the original text") {
   const Row rows[] = {
       {"200 m sonra", "iki 0-3 | yüz 0-3 | metre 4-5 | sonra 6-11"},
-      {"👍 200 m", "👍 0-2 | iki 3-6 | yüz 3-6 | metre 7-8"},
+      {"👍 200 m", "iki 3-6 | yüz 3-6 | metre 7-8"},
       {"2. çıkış", "ikinci 0-2 | çıkış 3-8"},
       {"1.500 TL'ye", "bin 0-5 | beş 0-5 | yüz 0-5 | liraya 6-11"},
       {"5,75 TL", "beş 0-4 | lira 5-7 | yetmiş 0-4 | beş 0-4 | kuruş 5-7"},
@@ -27,7 +27,7 @@ TEST_CASE("the words know their place in the original text") {
       {"100 km/sa", "saatte 7-9 | yüz 0-3 | kilometre 4-6"},
       {"-5°C", "eksi 0-1 | beş 1-2 | derece 2-4"},
       {"No: 12/3", "numara 0-2 | on 4-6 | iki 4-6 | bölü 6-7 | üç 7-8"},
-      {"TBMM'nin", "TBMMnin 0-8"},
+      {"TBMM'nin", "te 0-8 | be 0-8 | me 0-8 | menin 0-8"},
   };
   for (const Row& row : rows) {
     CAPTURE(row.input);
@@ -90,8 +90,9 @@ TEST_CASE("a number and a period are an ordinal only if the sentence goes on") {
 TEST_CASE("after some words the period ends the sentence") {
   for (std::string word : {"saat", "yıl", "sayfa", "madde", "oda", "kanal", "numara", "Sayfa", "YIL"}) {
     CAPTURE(word);
-    CHECK(Normalize(word + " 5. Sonra") == word + " beş. Sonra");
-    CHECK(Normalize(word + ": 5. Sonra") == word + ", beş. Sonra");
+    const std::string read = word == "YIL" ? "yıl" : word;
+    CHECK(Normalize(word + " 5. Sonra") == read + " beş. Sonra");
+    CHECK(Normalize(word + ": 5. Sonra") == read + ", beş. Sonra");
   }
   CheckRows({
       {"No: 5. Kat 2", "numara beş. Kat iki"},
@@ -161,8 +162,8 @@ TEST_CASE("a unit without a number is read only if it cannot be a word or a lett
       {"10-15 m", "on on beş metre"},
       {"16GB", "on altı gigabayt"},
       {"5 sa 30 dk", "beş saat otuz dakika"},
-      {"sa m g L", "sa m g L"},
-      {"5 M", "beş M"},
+      {"sa m g L", "sa m g le"},
+      {"5 M", "beş me"},
       {"T'L", "lira"},
   });
 }
@@ -220,7 +221,7 @@ TEST_CASE("times") {
       {"saati 15.30", "saati on beş otuz"},
       {"Saat: 09.05", "Saat, dokuz sıfır beş"},
       {"Saat 15.30-16.45 arası", "Saat on beş otuz on altı kırk beş arası"},
-      {"SAAT 14.00", "SAAT on dört"},
+      {"SAAT 14.00", "saat on dört"},
       {"Saat 25.30", "Saat yirmi beş nokta otuz"},
       {"15.30", "on beş nokta otuz"},
   });
@@ -267,17 +268,16 @@ TEST_CASE("house numbers") {
       {"no 5", "numara beş"},
       {"NO.5", "numara beş"},
       {"No: 12", "numara on iki"},
-      {"No: A", "No, A"},
+      {"No: A", "No, a"},
       {"no", "no"},
   });
 }
 
 TEST_CASE("what no rule reads passes through") {
   CheckRows({
-      {"TBMM'nin", "TBMMnin"},
       {"3'de", "üçte"},
-      {"Ali & Veli 👍.", "Ali & Veli 👍."},
-      {"https://www.trt.net.tr/haber, ali.veli@ornek.com.", "https://www.trt.net.tr/haber, ali.veli@ornek.com."},
+      {"Ali + Veli = 2.", "Ali + Veli = iki."},
+      {"я", "я"},
   });
 }
 

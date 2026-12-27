@@ -205,7 +205,7 @@ Prosona's version produces "dörte" for `4'e`. The `t→d` softening is fixed he
 
 **Interfaces:** Same functions as Task 4. Columns of `lexicon.tsv`: `written, spoken, match (exact/stem), phones` (if `phones` is filled in, Task 6 uses it).
 
-- [ ] **Step 1: Write the table test**
+- [x] **Step 1: Write the table test**
 
 | Input | Expected |
 |---|---|
@@ -229,10 +229,10 @@ Prosona's version produces "dörte" for `4'e`. The `t→d` softening is fixed he
 | `Tamam 👍` | `Tamam` |
 | `Ali & Veli` | `Ali ve Veli` |
 
-- [ ] **Step 2:** See the tests fail.
-- [ ] **Step 3:** Implement. An all-caps word is spelled letter by letter only if it has type "spell" in `acronyms.tsv` or contains no vowel. Otherwise it is lowercased and read as a word. The abbreviation table starts from Prosona's.
-- [ ] **Step 4:** Tests PASS. Add a test that `Normalize(expected) == expected` for every row in the Task 4 and Task 5 tables, and make it pass.
-- [ ] **Step 5:** `git commit -m "add abbreviations, acronyms, foreign names and symbols"`
+- [x] **Step 2:** See the tests fail.
+- [x] **Step 3:** Implement. An all-caps word is spelled letter by letter only if it has type "spell" in `acronyms.tsv` or contains no vowel. Otherwise it is lowercased and read as a word. The abbreviation table starts from Prosona's.
+- [x] **Step 4:** Tests PASS. Add a test that `Normalize(expected) == expected` for every row in the Task 4 and Task 5 tables, and make it pass.
+- [x] **Step 5:** `git commit -m "add abbreviations, acronyms, foreign names and symbols"`
 
 ### Task 6: Spelling to phones
 

@@ -1,10 +1,13 @@
 // Turns tokens into the words that are spoken.
 #pragma once
 
+#include <cstddef>
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "tokenizer.h"
@@ -18,6 +21,22 @@ struct Unit {
   std::string subunit;        // "kuruş" for TL, empty for most units
 };
 
+struct Abbreviation {
+  std::string spoken;
+  bool ends_sentence = false;  // its period can also be the end of the sentence: "vb." but not "Dr."
+};
+
+struct Acronym {
+  std::string written;
+  bool spell = false;  // letter by letter, or as a word
+};
+
+struct Lexeme {
+  std::string spoken;
+  bool stem = false;   // suffixes can follow
+  std::string phones;  // empty if the phones follow from the spelling
+};
+
 // The tables of frontend/data. The comments at the top of each file explain it.
 struct Data {
   std::map<std::string, Unit> units;  // by symbol
@@ -26,7 +45,22 @@ struct Data {
   std::vector<std::string> months;
   std::set<std::string> scale_words;
   std::vector<std::u32string> suffixes;
+  std::map<std::string, Abbreviation> abbreviations;  // by written form with the period, in every case it can have
+  std::map<std::string, Acronym> acronyms;            // by LookupKey
+  std::map<std::string, Lexeme, std::less<>> lexicon;  // by LookupKey; less<> finds a part of a text without a copy
+  std::map<char32_t, std::string> letter_names;       // by lowercase letter
+  std::map<char32_t, std::string> address_symbols;
+  std::map<std::string, bool> roman_keywords;  // lowercase; true if a single C or L behind it is a number too
+
+  // The longest keys, which bound the search.
+  size_t abbreviation_tokens = 0;
+  size_t lexicon_tokens = 0;
+  size_t lexicon_bytes = 0;
 };
+
+// The form in which acronyms and foreign names are looked up: lowercase, and ı is i. Without that, LowerTr would keep
+// "Instagram", "instagram" and "İnstagram" apart.
+std::string LookupKey(std::string_view utf8);
 
 // Reads the tables from `dir`. If a file is missing or has a bad line, returns nothing and `error` names the file.
 std::optional<Data> LoadData(const std::string& dir, std::string* error);
@@ -34,14 +68,16 @@ std::optional<Data> LoadData(const std::string& dir, std::string* error);
 // One spoken word.
 struct Spoken {
   std::string text;
-  int begin;  // range in the original text, in UTF-16 units, of the token that the word comes from
+  int begin;  // range in the original text, in UTF-16 units, of the tokens that the word comes from
   int end;
   Boundary after;
 };
 
-// Reads numbers, dates, times, percentages, amounts and units. Everything else passes through:
-//   - Words stay as they are, addresses too. A suffix that the tokenizer split off is joined again.
-//   - Symbols that no rule reads stay as words of their own, so nothing is lost silently.
+// Reads numbers, dates, times, percentages, amounts, units, abbreviations, foreign names and addresses:
+//   - A word in capitals is spelled if it has no vowel or if acronyms.tsv says so. Otherwise it becomes lowercase.
+//   - Every other word stays as it is. A suffix that the tokenizer split off is joined again.
+//   - Emoji and decoration are dropped. Any other symbol that no rule reads stays as a word of its own, so nothing is
+//     lost silently.
 //   - Punctuation becomes the boundary of the word before it. Quotes and brackets are dropped.
 // The words are in spoken order, which is not always the order of the text: "%20" is "yüzde yirmi".
 std::vector<Spoken> NormalizeTokens(const std::vector<Token>& tokens, const Data& data);
