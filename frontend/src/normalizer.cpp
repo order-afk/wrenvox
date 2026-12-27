@@ -914,10 +914,18 @@ class Normalizer {
 
   bool StartsAmount(size_t i) const { return IsNumber(i) || IsPercent(i) || IsCurrencyPrefix(i); }
 
-  // True if a sign touches what is behind it but nothing in front of it: "-5" and "(+5".
+  // True if a sign touches what is behind it but nothing in front of it: "-5" and "(+5". In "5+-3" the plus does not
+  // count, because it is read as a word.
   bool IsPrefix(size_t i) const {
-    return !tokens_[i + 1].space_before &&
-           (i == 0 || tokens_[i].space_before || tokens_[i - 1].kind == Kind::Punct);
+    return !tokens_[i + 1].space_before && (i == 0 || i == operator_end_ || tokens_[i].space_before ||
+                                            tokens_[i - 1].kind == Kind::Punct);
+  }
+
+  // True for an amount, also with a sign: "-5".
+  bool StartsSignedAmount(size_t i) const {
+    if (StartsAmount(i)) return true;
+    return i + 1 < tokens_.size() && (IsDash(tokens_[i]) || Is(i, "+")) && StartsAmount(i + 1) &&
+           !tokens_[i + 1].space_before;
   }
 
   void Emit(std::string_view words, int begin, int end) {
@@ -971,9 +979,11 @@ class Normalizer {
       if (!IsPrefix(pos_)) return false;
       StartAmount();
       Emit("eksi", token.begin, token.end);
-    } else if ((token.text == "+" || token.text == "=") && after_ != After::Other && StartsAmount(pos_ + 1)) {
+    } else if ((token.text == "+" || token.text == "=") && after_ != After::Other &&
+               StartsSignedAmount(pos_ + 1)) {
       Emit(token.text == "+" ? "artı" : "eşittir", token.begin, token.end);
       Leave();
+      operator_end_ = pos_;
       return true;
     } else if (token.text == "+" && StartsAmount(pos_ + 1) && IsPrefix(pos_)) {
       StartAmount();
@@ -1468,7 +1478,8 @@ class Normalizer {
   After after_ = After::Other;
   bool in_amount_ = false;   // the next number continues the amount that starts at amount_start_
   size_t amount_start_ = 0;  // index in out_
-  size_t ordinal_end_ = std::string::npos;  // where the last ordinal ended
+  size_t ordinal_end_ = std::string::npos;   // where the last ordinal ended
+  size_t operator_end_ = std::string::npos;  // where the last + or = between two amounts ended
   bool clock_ = false;       // the last number came after "saat", so 15.30 is a time
 };
 

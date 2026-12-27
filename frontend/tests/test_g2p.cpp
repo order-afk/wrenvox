@@ -319,6 +319,7 @@ TEST_CASE("a stem whose last letter changes keeps its phones") {
       {"kalbimiz", "kalbimiz"},
       {"klasiği", "klasiji"},
       {"uçağa", "utʃaa"},
+      {"uçağı", "utʃaɯ"},
       {"kalbur", "kaɫbuɾ"},
   });
 }

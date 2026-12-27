@@ -317,6 +317,11 @@ TEST_CASE("a word that only ends like one of these endings is stressed on the la
       {"kerteriz", "ceɾteɾˈiz"},
       {"temayüz", "temajˈyz"},
       {"bahsiniz", "bahsinˈiz"},
+      {"bursunuz", "buɾsunˈuz"},
+      {"cinsiniz", "dʒinsinˈiz"},
+      {"şahsınız", "ʃahsɯnˈɯz"},
+      {"tersiniz", "teɾsinˈiz"},
+      {"terssiniz", "tˈeɾssiniz"},  // "ters" and -sInIz
       {"hayız", "hajˈɯz"},
       {"deniz", "denˈiz"},
       {"yıldız", "jɯɫdˈɯz"},
@@ -362,6 +367,7 @@ TEST_CASE("-mAsIn stresses the syllable before it") {
       {"gelmesinden", "ɟelmesindˈen"},
       // The s belongs to the noun.
       {"elmasın", "elmasˈɯn"},
+      {"kümesin", "cymesˈin"},
       {"temasın", "temasˈɯn"},
   });
 }

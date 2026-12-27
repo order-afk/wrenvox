@@ -131,6 +131,8 @@ ambulans	exception	-
 avans	exception	-
 bahs	exception	-
 boks	exception	-
+burs	exception	-
+cins	exception	-
 dans	exception	-
 ders	exception	-
 elmas	exception	-
@@ -144,6 +146,7 @@ hiss	exception	-
 indeks	exception	-
 kompleks	exception	-
 konferans	exception	-
+kümes	exception	-
 kurs	exception	-
 lisans	exception	-
 lüks	exception	-
@@ -152,9 +155,11 @@ performans	exception	-
 prens	exception	-
 referans	exception	-
 refleks	exception	-
+şahs	exception	-
 şans	exception	-
 seans	exception	-
 temas	exception	-
+ters	exception	-
 # -lA and -lArlA: these are verbs.
 eşitle	exception	-
 ilerle	exception	-
