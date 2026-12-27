@@ -265,6 +265,20 @@ TEST_CASE("a stem of the lexicon keeps its phones in front of suffixes") {
   });
 }
 
+TEST_CASE("the l of kilo, kilogram and kilometre is palatal") {
+  CheckWords({
+      {"kilo", "cilo"},
+      {"kiloda", "ciloda"},
+      {"kiloluk", "ciloɫuk"},
+      {"kilogram", "cilo\u0261ɾam"},
+      {"kilograma", "cilo\u0261ɾama"},
+      {"kilometre", "cilometɾe"},
+      {"kilometreye", "cilometɾeje"},
+      {"kilometrelik", "cilometɾelic"},
+  });
+  CHECK(Say(Read("5 km'ye").back().text) == "cilometɾeje");
+}
+
 TEST_CASE("another word that begins like a stem follows the rules") {
   CheckWords({
       {"roland", "ɾoɫand"},
