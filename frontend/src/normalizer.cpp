@@ -770,8 +770,11 @@ class Normalizer {
   bool StartsAmount(size_t i) const { return IsNumber(i) || IsPercent(i) || IsCurrencyPrefix(i); }
 
   void Emit(std::string_view words, int begin, int end) {
-    for (std::string& word : Split(words, ' ')) {
-      if (!word.empty()) out_.push_back({std::move(word), begin, end, Boundary::None});
+    for (const std::string& word : Split(words, ' ')) {
+      if (word.empty()) continue;
+      // Composed again, because a letter that got another case or vowel can fit the combining mark behind it. If that
+      // happened only the next time, the result would not be stable.
+      out_.push_back({ToUtf8(ToChars(word)), begin, end, Boundary::None});
     }
   }
 
@@ -1225,18 +1228,23 @@ std::vector<Spoken> NormalizeTokens(const std::vector<Token>& tokens, const Data
   return Normalizer(tokens, data).Run();
 }
 
+std::string_view Mark(Boundary boundary) {
+  switch (boundary) {
+    case Boundary::None: return "";
+    case Boundary::Comma: return ",";
+    case Boundary::Period: return ".";
+    case Boundary::Question: return "?";
+    case Boundary::Exclamation: return "!";
+  }
+  return "";
+}
+
 std::string Join(const std::vector<Spoken>& words) {
   std::string out;
   for (const Spoken& word : words) {
     if (!out.empty()) out += ' ';
     out += word.text;
-    switch (word.after) {
-      case Boundary::None: break;
-      case Boundary::Comma: out += ','; break;
-      case Boundary::Period: out += '.'; break;
-      case Boundary::Question: out += '?'; break;
-      case Boundary::Exclamation: out += '!'; break;
-    }
+    out += Mark(word.after);
   }
   return out;
 }
