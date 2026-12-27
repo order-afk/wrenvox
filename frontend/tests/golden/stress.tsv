@@ -121,9 +121,9 @@ dikkat	dikkat	dikkˈat	y
 dikkatli	dikkatli	dikkatlˈi	y
 resmî	resmî	ɾesmˈiː	y
 
-# --- Known limitations of v1 ---
-# The expected phones are the spoken ones, but docs/known-limitations.md says that v1 does not reach them. A y counts
-# such a row as wrong until a rule or a table row fixes it. An n leaves it out of the score.
+# --- Other endings that are not stressed ---
+# Behind a consonant, -lA, -CA and the copula need the word in lexicon.tsv, and so does -mAdAn. docs/known-limitations.md
+# has examples of words that are not there.
 trenle	trenle	tɾˈenle	y
 güzeldi	güzeldi	ɟyzˈeldi	y
 hastaymış	hastaymış	hastˈajmɯʃ	y
@@ -132,8 +132,8 @@ gelmesin	gelmesin	ɟˈelmesin	y
 güzelce	güzelce	ɟyzˈeldʒe	y
 banka	banka	bˈanka	y
 
-# --- Not in known-limitations.md yet ---
-# The endings for "you", "I am" and "if" are never stressed: "varacAksınız". v1 stresses them like any last syllable.
+# --- The endings for "you", "I am" and "if" ---
+# They are never stressed: "varacAksınız".
 geleceksiniz	geleceksiniz	ɟeledʒˈecsiniz	y
 öğretmensiniz	öğretmensiniz	øːɾetmˈensiniz	y
 iyiyim	iyiyim	ijˈijim	y

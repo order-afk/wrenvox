@@ -325,8 +325,8 @@ Phone inventory: vowels `a e ɯ i o ø u y` (length `ː`); consonants `b dʒ tʃ
 - [x] **Step 1: Write the report test:** only `y` rows count towards the score. If any `?` row exists, the exit code is 2 and the number of pending rows is printed. Below a threshold the exit code is 1. If everything passes it is 0.
 - [x] **Step 2:** Write `golden_report.py` and make the tests pass.
 - [x] **Step 3:** Create at least 500 rows, at least 120 of them navigation. Sources: the tables in Tasks 4-7, Organic Maps' Turkish instruction file (Apache-2.0, `data/sound-strings/tr.json/localize.json`), and directions we write ourselves with digits and abbreviations (`D-100`, `1453. Sok.`, `Atatürk Blv. No: 12/3`). Fill in the expected columns and set `approved` to `?`.
-- [ ] **Step 4 (project owner):** Get the rows approved category by category. For every corrected row, the test fails first, then the rule or lexicon is fixed.
-- [ ] **Step 5:** The report must exit with 0. `git commit -m "add approved golden set"`
+- [x] **Step 4 (project owner):** Get the rows approved category by category. For every corrected row, the test fails first, then the rule or lexicon is fixed.
+- [x] **Step 5:** The report must exit with 0. `git commit -m "add approved golden set"`
 
 ### Task 11: Listening through Piper
 
