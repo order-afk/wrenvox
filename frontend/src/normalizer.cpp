@@ -215,13 +215,91 @@ bool LoadAcronyms(const std::string& dir, Data* data, std::string* error) {
   return table.ok();
 }
 
+bool LoadPhoneInventory(const std::string& dir, Data* data, std::string* error) {
+  Table table(dir, "phone_inventory.tsv", 3, error);
+  for (const TableRow& row : table.rows()) {
+    const std::string &symbol = row.columns[0], &type = row.columns[1];
+    const bool vowel = type == "vowel", palatal = type == "palatal";
+    if (!vowel && !palatal && type != "consonant") {
+      return table.Fail(row.line, "type must be vowel, consonant or palatal");
+    }
+    if (!data->phone_inventory.insert({symbol, vowel}).second) return table.FailTwice(row);
+    for (char32_t letter : ToChars(row.columns[2])) {
+      if (!(palatal ? data->palatal_phones : data->letter_phones).insert({letter, {symbol, vowel}}).second) {
+        return table.Fail(row.line, "a letter of " + symbol + " has another phone");
+      }
+    }
+  }
+  return table.ok();
+}
+
+bool LoadForeignLetters(const std::string& dir, Data* data, std::string* error) {
+  Table table(dir, "foreign_letters.tsv", 2, error);
+  for (const TableRow& row : table.rows()) {
+    const std::u32string letter = ToChars(row.columns[0]), turkish = ToChars(row.columns[1]);
+    if (letter.size() != 1) return table.Fail(row.line, row.columns[0] + " is not one letter");
+    if (!std::all_of(turkish.begin(), turkish.end(), [data](char32_t cp) { return data->letter_phones.count(cp); })) {
+      return table.Fail(row.line, row.columns[1] + " has a letter without a phone");
+    }
+    if (!data->foreign_letters.insert({LowerTr(letter[0]), turkish}).second) return table.FailTwice(row);
+  }
+  return table.ok();
+}
+
+// Reads the phones column of lexicon.tsv, such as "hajaːl". Of two symbols that fit, the longer one counts: "tʃ" is one
+// phone, "t ʃ" is two. Returns what is wrong with the text, or nothing.
+std::string ReadPhones(std::string_view text, const std::map<std::string, bool>& inventory,
+                       std::vector<Phone>* phones) {
+  constexpr std::string_view kLong = "ː";
+  const std::string whole(text);
+  for (bool can_be_long = false; !text.empty();) {
+    if (text.substr(0, kLong.size()) == kLong) {
+      if (!can_be_long) return whole + " has a ː that is not behind a vowel";
+      phones->back().is_long = true;
+      can_be_long = false;
+      text.remove_prefix(kLong.size());
+      continue;
+    }
+    if (text[0] == ' ') {
+      can_be_long = false;
+      text.remove_prefix(1);
+      continue;
+    }
+    Phone longest;
+    for (const auto& [symbol, vowel] : inventory) {
+      if (symbol.size() > longest.symbol.size() && text.substr(0, symbol.size()) == symbol) longest = {symbol, vowel};
+    }
+    if (longest.symbol.empty()) return whole + " has a phone that is not in phone_inventory.tsv";
+    phones->push_back(longest);
+    can_be_long = longest.vowel;
+    text.remove_prefix(longest.symbol.size());
+  }
+  return phones->empty() ? "phones has only spaces" : "";
+}
+
 bool LoadLexicon(const std::string& dir, Data* data, std::string* error) {
   Table table(dir, "lexicon.tsv", 4, error, 1);
   for (const TableRow& row : table.rows()) {
+    const std::string &written = row.columns[0], &spoken = row.columns[1], &phones = row.columns[3];
     bool exact;
     if (!table.Choose(row, 2, "match", "exact", "stem", &exact)) return false;
-    const std::string key = LookupKey(row.columns[0]);
-    if (!data->lexicon.insert({key, {row.columns[1], !exact, row.columns[3]}}).second) return table.FailTwice(row);
+    if (!phones.empty()) {
+      if (spoken.find(' ') != std::string::npos) {
+        return table.Fail(row.line, "phones are for one word, not for " + spoken);
+      }
+      Pronunciation pronunciation{{}, !exact};
+      const std::string problem = ReadPhones(phones, data->phone_inventory, &pronunciation.phones);
+      if (!problem.empty()) return table.Fail(row.line, problem);
+      const std::u32string letters = ToChars(LowerTr(spoken));
+      if (!data->pronunciations.insert({letters, std::move(pronunciation)}).second) {
+        return table.Fail(row.line, spoken + " has phones already");
+      }
+      data->pronunciation_letters = std::max(data->pronunciation_letters, letters.size());
+      // The row has nothing for the normalizer, which would only harmonize the suffix: "rolü" has to stay "rolü".
+      if (written == spoken) continue;
+    }
+    const std::string key = LookupKey(written);
+    if (!data->lexicon.insert({key, {spoken, !exact, phones}}).second) return table.FailTwice(row);
     data->lexicon_tokens = std::max(data->lexicon_tokens, Tokenize(row.columns[0]).size());
     data->lexicon_bytes = std::max(data->lexicon_bytes, key.size());
   }
@@ -260,23 +338,6 @@ bool MatchesLetter(char32_t pattern, char32_t letter) {
     case U'D': return letter == U'd' || letter == U't';
     default: return letter == pattern;
   }
-}
-
-// True if the lowercase letters are one or more suffixes in a row. This does not check that they fit each other.
-bool IsSuffix(std::u32string_view letters, const std::vector<std::u32string>& suffixes) {
-  constexpr size_t kMaxLength = 32;  // longer than any real one; it bounds the search in a long word
-  if (letters.empty() || letters.size() > kMaxLength) return false;
-  std::array<bool, kMaxLength + 1> reached{true};
-  for (size_t i = 0; i < letters.size(); ++i) {
-    if (!reached[i]) continue;
-    const std::u32string_view rest = letters.substr(i);
-    for (const std::u32string& suffix : suffixes) {
-      if (suffix.size() <= rest.size() && std::equal(suffix.begin(), suffix.end(), rest.begin(), MatchesLetter)) {
-        reached[i + suffix.size()] = true;
-      }
-    }
-  }
-  return reached[letters.size()];
 }
 
 // --- The text of a number token ---
@@ -1061,13 +1122,30 @@ std::string LookupKey(std::string_view utf8) {
   return Encode(key.data(), key.size());
 }
 
+bool IsSuffix(std::u32string_view letters, const std::vector<std::u32string>& suffixes) {
+  constexpr size_t kMaxLength = 32;  // longer than any real one; it bounds the search in a long word
+  if (letters.empty() || letters.size() > kMaxLength) return false;
+  std::array<bool, kMaxLength + 1> reached{true};
+  for (size_t i = 0; i < letters.size(); ++i) {
+    if (!reached[i]) continue;
+    const std::u32string_view rest = letters.substr(i);
+    for (const std::u32string& suffix : suffixes) {
+      if (suffix.size() <= rest.size() && std::equal(suffix.begin(), suffix.end(), rest.begin(), MatchesLetter)) {
+        reached[i + suffix.size()] = true;
+      }
+    }
+  }
+  return reached[letters.size()];
+}
+
 std::optional<Data> LoadData(const std::string& dir, std::string* error) {
   Data data;
   if (!LoadUnits(dir, &data, error) || !LoadWords(dir, "not_ordinal_after.tsv", &data.not_ordinal_after, error) ||
       !LoadWords(dir, "half_before.tsv", &data.half_before, error) || !LoadMonths(dir, &data.months, error) ||
       !LoadWords(dir, "scale_words.tsv", &data.scale_words, error) || !LoadSuffixes(dir, &data.suffixes, error) ||
       !LoadAbbreviations(dir, &data, error) || !LoadAcronyms(dir, &data, error) ||
-      !LoadNames(dir, "letter_names.tsv", &data.letter_names, error) || !LoadLexicon(dir, &data, error) ||
+      !LoadNames(dir, "letter_names.tsv", &data.letter_names, error) || !LoadPhoneInventory(dir, &data, error) ||
+      !LoadForeignLetters(dir, &data, error) || !LoadLexicon(dir, &data, error) ||
       !LoadNames(dir, "address_symbols.tsv", &data.address_symbols, error) ||
       !LoadRomanKeywords(dir, &data.roman_keywords, error)) {
     return std::nullopt;

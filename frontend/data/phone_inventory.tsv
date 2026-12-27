@@ -1,0 +1,35 @@
+# The phones that a word can have. Columns: symbol, type, letters.
+# type is vowel, consonant or palatal. palatal is a consonant too: the form that k, g and l take next to a front vowel.
+# letters are the letters that are read as the phone. ğ has no phone of its own: its reading depends on its neighbors.
+# A long vowel is not a symbol of its own: ː goes behind the vowel.
+a	vowel	aâ
+e	vowel	e
+ɯ	vowel	ı
+i	vowel	iî
+o	vowel	o
+ø	vowel	ö
+u	vowel	uû
+y	vowel	ü
+b	consonant	b
+dʒ	consonant	c
+tʃ	consonant	ç
+d	consonant	d
+f	consonant	f
+ɡ	consonant	g
+ɟ	palatal	g
+h	consonant	h
+ʒ	consonant	j
+k	consonant	k
+c	palatal	k
+ɫ	consonant	l
+l	palatal	l
+m	consonant	m
+n	consonant	n
+p	consonant	p
+ɾ	consonant	r
+s	consonant	s
+ʃ	consonant	ş
+t	consonant	t
+v	consonant	v
+j	consonant	y
+z	consonant	z

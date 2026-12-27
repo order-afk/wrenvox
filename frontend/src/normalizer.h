@@ -37,6 +37,12 @@ struct Lexeme {
   std::string phones;  // empty if the phones follow from the spelling
 };
 
+// The phones column of lexicon.tsv.
+struct Pronunciation {
+  std::vector<Phone> phones;
+  bool stem = false;  // suffixes can follow
+};
+
 // The tables of frontend/data. The comments at the top of each file explain it.
 struct Data {
   std::map<std::string, Unit> units;  // by symbol
@@ -52,15 +58,26 @@ struct Data {
   std::map<char32_t, std::string> address_symbols;
   std::map<std::string, bool> roman_keywords;  // lowercase; true if a single C or L behind it is a number too
 
+  // For ToPhones.
+  std::map<std::string, bool> phone_inventory;                          // by symbol; true for a vowel
+  std::map<char32_t, Phone> letter_phones;                              // by lowercase letter, without ğ
+  std::map<char32_t, Phone> palatal_phones;                             // the same for k, g and l
+  std::map<char32_t, std::u32string> foreign_letters;                   // by lowercase letter
+  std::map<std::u32string, Pronunciation, std::less<>> pronunciations;  // by spoken word in lowercase
+
   // The longest keys, which bound the search.
   size_t abbreviation_tokens = 0;
   size_t lexicon_tokens = 0;
   size_t lexicon_bytes = 0;
+  size_t pronunciation_letters = 0;
 };
 
 // The form in which acronyms and foreign names are looked up: lowercase, and ı is i. Without that, LowerTr would keep
 // "Instagram", "instagram" and "İnstagram" apart.
 std::string LookupKey(std::string_view utf8);
+
+// True if the lowercase letters are one or more suffixes in a row. This does not check that they fit each other.
+bool IsSuffix(std::u32string_view letters, const std::vector<std::u32string>& suffixes);
 
 // Reads the tables from `dir`. If a file is missing or has a bad line, returns nothing and `error` names the file.
 std::optional<Data> LoadData(const std::string& dir, std::string* error);
