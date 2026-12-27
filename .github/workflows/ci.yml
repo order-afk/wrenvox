@@ -83,6 +83,9 @@ jobs:
         run: pip install ./frontend/python
       - name: Test that the Python module reads like wvfront
         run: pytest frontend/python/test_parity.py -v
+      # Only the report tool. The golden set itself cannot pass before the project owner has approved its rows.
+      - name: Test the golden set report
+        run: pytest tools/test_golden_report.py -v
 
   dependency-review:
     name: Dependency review
