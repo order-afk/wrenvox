@@ -10,6 +10,6 @@ The rules are in `frontend/src/stress.h`, their data in `frontend/data/stress_su
 | Copula and `-DIr`, unless they follow `-yla/-yle` | güzeldi, hastaymış | `ɟyzeldˈi` | `ɟyzˈeldi` |
 | Negation in any other form than `-mAdI…`, `-mIyor…`, `-mAyAcAk…` and `-mAmIş…` | gelmeden, gelmesin | `ɟelmedˈen` | `ɟˈelmeden` |
 | Adverbs with `-CA` that are not in `lexicon.tsv` | güzelce | `ɟyzeldʒˈe` | `ɟyzˈeldʒe` |
-| Loanwords that are not in `lexicon.tsv` and keep a stress of their own | metre, banka | `metɾˈe` | `mˈetɾe` |
+| Loanwords that are not in `lexicon.tsv` and keep a stress of their own | banka | `bankˈa` | `bˈanka` |
 
 A province and an ordinary word can have the same letters: "Ordu" and "ordu" (army), "Ağrı" and "ağrı" (pain), and also "Aydın", "Tokat" and "Uşak". Stress is assigned to the lowercase word, so both are stressed like the province. Forms that only the ordinary word has, such as "ordusu" and "ağrısı", are listed in `place_names.tsv` and are right.

@@ -282,6 +282,19 @@ TEST_CASE("a place name keeps its stress in front of suffixes") {
   CHECK(Say(Read("Ankara'dan").back().text) == "ˈankaɾadan");
 }
 
+TEST_CASE("the provinces whose stress the project owner decided") {
+  CheckWords({
+      {"ısparta", "ɯspˈaɾta"},
+      {"zonguldak", "zon\u0261ˈuɫdak"},
+      {"tunceli", "tˈundʒeli"},
+      {"kırıkkale", "kɯɾˈɯkkale"},
+      {"kırklareli", "kɯɾkɫˈaɾeli"},
+      {"kahramanmaraş", "kahɾamˈanmaɾaʃ"},
+      {"afyonkarahisar", "afjˈonkaɾahisaɾ"},
+      {"afyonkarahisarda", "afjˈonkaɾahisaɾda"},
+  });
+}
+
 TEST_CASE("another word that begins like a place name follows the other rules") {
   CheckWords({
       // The rest is not a suffix.
@@ -379,6 +392,23 @@ TEST_CASE("words that the lexicon stresses") {
       {"sonrası", "sonɾasˈɯ"},
       {"şimdilik", "ʃimdilˈic"},
   });
+}
+
+TEST_CASE("metre, litre and the units made of them are stressed on the syllable before the last one") {
+  CheckWords({
+      {"metre", "mˈetɾe"},
+      {"kilometre", "cilomˈetɾe"},
+      {"santimetre", "santimˈetɾe"},
+      {"milimetre", "milimˈetɾe"},
+      {"litre", "lˈitɾe"},
+      {"mililitre", "mililˈitɾe"},
+      // Suffixes do not move the stress.
+      {"metreden", "mˈetɾeden"},
+      {"kilometreye", "cilomˈetɾeje"},
+      {"litrelik", "lˈitɾelic"},
+  });
+  CHECK(Say(Read("200 m").back().text) == "mˈetɾe");
+  CHECK(Say(Read("5 km'ye").back().text) == "cilomˈetɾeje");
 }
 
 TEST_CASE("the lexicon comes before place names, those before suffixes, and the final syllable is last") {
