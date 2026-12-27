@@ -1,0 +1,78 @@
+# Foreign names and loanwords.
+# Columns: input, expected_text, expected_phones, approved.
+# Only the project owner sets approved to y or n. A new row has a ?. tools/golden_report.py explains the rest.
+
+# --- Apps and brands ---
+WhatsApp'tan	vatsaptan	vatsaptˈan	?
+Wi-Fi	vayfay	vajfˈaj	?
+Wi-Fi'ye bağlanın.	vayfaya bağlanın.	vajfajˈa baːɫanˈɯn.	?
+Google'da	gugılda	ɡuɡɯɫdˈa	?
+Google Play	gugıl pley	ɡuɡˈɯɫ plˈej	?
+Instagram	instagram	instaɡɾˈam	?
+Instagram'da	instagramda	instaɡɾamdˈa	?
+YouTube	yutup	jutˈup	?
+YouTube'dan	yutuptan	jutuptˈan	?
+Bluetooth	blutut	blutˈut	?
+Bluetooth'u açın.	blututu açın.	blututˈu atʃˈɯn.	?
+Facebook'ta	feysbukta	fejsbuktˈa	?
+Twitter'da	tivitırda	tivitɯɾdˈa	?
+LinkedIn'de	linkdinde	lincdindˈe	?
+TikTok'ta	tiktokta	tictoktˈa	?
+Netflix'te	netflikste	netflicstˈe	?
+Spotify'dan	spotifaydan	spotifajdˈan	?
+Gmail'e	cimeyle	dʒimejlˈe	?
+iPhone'um	ayfonum	ajfonˈum	?
+Microsoft	maykrosoft	majkɾosˈoft	?
+Windows 11	vindovs on bir	vindˈovs ˈon bˈiɾ	?
+Chrome	krom	kɾˈom	?
+BMW'ye	be me veye	bˈe mˈe vejˈe	?
+Huawei	huavey	huavˈej	?
+Zoom	zum	zˈum	?
+FIFA	fifa	fˈifa	?
+IBAN	iban	ibˈan	?
+e-mail	imeyl	imˈejl	?
+Covid-19	kovid on dokuz	kovˈid ˈon dokˈuz	?
+
+# --- Common foreign words ---
+café	kafe	kafˈe	?
+check-in	çekin	tʃecˈin	?
+online	onlayn	onlˈajn	?
+selfie	selfi	selfˈi	?
+show	şov	ʃˈov	?
+New York'ta	niv yorkta	nˈiv jˈoɾkta	?
+
+# --- q, w and x ---
+web sitesi	web sitesi	vˈeb sˈitesi	?
+taxi	taxi	tˈaksi	?
+box	box	bˈoks	?
+Max	Max	mˈaks	?
+quiz	quiz	kuˈiz	?
+
+# --- Loanwords with a clear l ---
+petrol	petrol	petɾˈol	?
+petrolün	petrolün	petɾolˈyn	?
+kontrol	kontrol	kontɾˈol	?
+kontrol edin	kontrol edin	kontɾˈol edˈin	?
+terminal	terminal	teɾminˈal	?
+terminalden	terminalden	teɾminaldˈen	?
+plan	plan	plˈan	?
+planı	planı	planˈɯ	?
+lale	lale	laːlˈe	?
+hâl	hâl	hˈaːl	?
+hâlde	hâlde	haːldˈe	?
+normal	normal	noɾmˈal	?
+final	final	finˈal	?
+futbol	futbol	futbˈol	?
+lamba	lamba	lˈamba	?
+klasik	klasik	klasˈic	?
+
+# --- Loanwords with â ---
+rüzgâr	rüzgâr	ɾyzɟˈaɾ	?
+dükkân	dükkân	dyccˈan	?
+kâğıt	kâğıt	caˈɯt	?
+
+# --- Loanwords that are not stressed on the last syllable ---
+radyo	radyo	ɾˈadjo	?
+taksi	taksi	tˈaksi	?
+posta	posta	pˈosta	?
+internette	internette	intˈeɾnette	?

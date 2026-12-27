@@ -6,10 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from golden_report import main
+from golden_report import main, read_golden
 
 SCRIPT = Path(__file__).with_name("golden_report.py")
-DATA = Path(__file__).resolve().parents[1] / "frontend/data"
+REPO = Path(__file__).resolve().parents[1]
+DATA = REPO / "frontend/data"
 
 # Readings that the project owner approved with the tables of Tasks 4 to 7 in the plan.
 METRE = "200 m\tiki yüz metre\ticˈi jˈyz mˈetɾe"
@@ -208,3 +209,23 @@ def test_it_finds_the_tables_of_the_repo_from_anywhere(tmp_path):
                           encoding="utf-8")
     assert done.returncode == 2, done.stderr
     assert "1 row is pending" in done.stdout
+
+
+def test_the_golden_set_of_the_repo_has_no_mistakes_in_its_form():
+    categories, problems = read_golden(REPO / "frontend/tests/golden")
+    assert problems == []
+    assert set(categories) == {
+        "navigation", "numbers", "date_time", "abbreviations", "addresses", "ui", "foreign", "stress"}
+    # What the plan asks for
+    assert len(categories["navigation"]) >= 120
+    assert sum(map(len, categories.values())) >= 500
+
+    lines = (DATA / "phone_inventory.tsv").read_text(encoding="utf-8").splitlines()
+    inventory = [line.split("\t") for line in lines if line and line[0] != "#"]
+    vowels = "|".join(symbol for symbol, kind, _ in inventory if kind == "vowel")
+    consonants = "|".join(symbol for symbol, kind, _ in inventory if kind != "vowel")
+    # Exactly one stressed vowel, and a mark of ToIpa at the end
+    word = re.compile(f"(?:{consonants}|(?:{vowels})ː?)*ˈ(?:{vowels})ː?(?:{consonants}|(?:{vowels})ː?)*[,.?!]?")
+    bad = [(row.place, spoken) for rows in categories.values() for row in rows
+           for spoken in row.expected[1].split(" ") if row.expected[1] and not word.fullmatch(spoken)]
+    assert bad == []

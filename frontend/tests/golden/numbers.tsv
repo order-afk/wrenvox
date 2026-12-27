@@ -1,0 +1,121 @@
+# Numbers, money, units, percentages and telephone numbers.
+# Columns: input, expected_text, expected_phones, approved.
+# Only the project owner sets approved to y or n. A new row has a ?. tools/golden_report.py explains the rest.
+
+# --- Whole numbers ---
+0	sıfır	sɯfˈɯɾ	?
+7	yedi	jedˈi	?
+11	on bir	ˈon bˈiɾ	?
+42	kırk iki	kˈɯɾk icˈi	?
+100	yüz	jˈyz	?
+365	üç yüz altmış beş	ˈytʃ jˈyz aɫtmˈɯʃ bˈeʃ	?
+1000	bin	bˈin	?
+1001	bin bir	bˈin bˈiɾ	?
+1.500	bin beş yüz	bˈin bˈeʃ jˈyz	?
+15.000	on beş bin	ˈon bˈeʃ bˈin	?
+100000	yüz bin	jˈyz bˈin	?
+1000000	bir milyon	bˈiɾ miljˈon	?
+1.234.567	bir milyon iki yüz otuz dört bin beş yüz altmış yedi	bˈiɾ miljˈon icˈi jˈyz otˈuz dˈøɾt bˈin bˈeʃ jˈyz aɫtmˈɯʃ jedˈi	?
+2.000.000.000	iki milyar	icˈi miljˈaɾ	?
+1.000.000.000.000	bir trilyon	bˈiɾ tɾiljˈon	?
+007	sıfır sıfır yedi	sɯfˈɯɾ sɯfˈɯɾ jedˈi	?
+# Above 10^12, digit by digit
+12345678901234	bir iki üç dört beş altı yedi sekiz dokuz sıfır bir iki üç dört	bˈiɾ icˈi ˈytʃ dˈøɾt bˈeʃ aɫtˈɯ jedˈi secˈiz dokˈuz sɯfˈɯɾ bˈiɾ icˈi ˈytʃ dˈøɾt	?
+1.000.000.000.001	bir sıfır sıfır sıfır sıfır sıfır sıfır sıfır sıfır sıfır sıfır sıfır bir	bˈiɾ sɯfˈɯɾ sɯfˈɯɾ sɯfˈɯɾ sɯfˈɯɾ sɯfˈɯɾ sɯfˈɯɾ sɯfˈɯɾ sɯfˈɯɾ sɯfˈɯɾ sɯfˈɯɾ sɯfˈɯɾ bˈiɾ	?
+
+# --- Suffixes ---
+4'e	dörde	døɾdˈe	?
+24'ü	yirmi dördü	jiɾmˈi døɾdˈy	?
+4'üncü	dördüncü	døɾdyndʒˈy	?
+4'te	dörtte	døɾttˈe	?
+40'a	kırka	kɯɾkˈa	?
+6'ya	altıya	aɫtɯjˈa	?
+2'si	ikisi	icisˈi	?
+9'dan	dokuzdan	dokuzdˈan	?
+100'ün	yüzün	jyzˈyn	?
+2'şer kişi	ikişer kişi	iciʃˈeɾ ciʃˈi	?
+112'yi arayın.	yüz on ikiyi arayın.	jˈyz ˈon icijˈi aɾajˈɯn.	?
+
+# --- Ordinals ---
+1. sıra	birinci sıra	biɾindʒˈi sɯɾˈa	?
+3. kat	üçüncü kat	ytʃyndʒˈy kˈat	?
+100. gün	yüzüncü gün	jyzyndʒˈy ɟˈyn	?
+1., 2. ve 3. kat	birinci, ikinci ve üçüncü kat	biɾindʒˈi, icindʒˈi vˈe ytʃyndʒˈy kˈat	?
+Sultan 2. Mehmet	Sultan ikinci Mehmet	suɫtˈan icindʒˈi mehmˈet	?
+
+# --- Decimals and fractions ---
+2,05	iki virgül sıfır beş	icˈi viɾɟˈyl sɯfˈɯɾ bˈeʃ	?
+3,14	üç virgül on dört	ˈytʃ viɾɟˈyl ˈon dˈøɾt	?
+0,5	sıfır virgül beş	sɯfˈɯɾ viɾɟˈyl bˈeʃ	?
+3.5	üç nokta beş	ˈytʃ noktˈa bˈeʃ	?
+1.250,75	bin iki yüz elli virgül yetmiş beş	bˈin icˈi jˈyz ellˈi viɾɟˈyl jetmˈiʃ bˈeʃ	?
+3,5 kilo	üç virgül beş kilo	ˈytʃ viɾɟˈyl bˈeʃ cilˈo	?
+3,5 km devam edin.	üç buçuk kilometre devam edin.	ˈytʃ butʃˈuk cilomˈetɾe devˈam edˈin.	?
+0,5 km	yarım kilometre	jaɾˈɯm cilomˈetɾe	?
+1,5 L su	bir buçuk litre su	bˈiɾ butʃˈuk lˈitɾe sˈu	?
+1/2	bir bölü iki	bˈiɾ bølˈy icˈi	?
+3/4	üç bölü dört	ˈytʃ bølˈy dˈøɾt	?
+
+# --- Percentages ---
+%20'si	yüzde yirmisi	jyzdˈe jiɾmisˈi	?
+%3,5'i	yüzde üç virgül beşi	jyzdˈe ˈytʃ viɾɟˈyl beʃˈi	?
+%50 indirim	yüzde elli indirim	jyzdˈe ellˈi indiɾˈim	?
+%100	yüzde yüz	jyzdˈe jˈyz	?
+%10-15 arası	yüzde on on beş arası	jyzdˈe ˈon ˈon bˈeʃ aɾasˈɯ	?
+20%	yüzde yirmi	jyzdˈe jiɾmˈi	?
+15% indirim	yüzde on beş indirim	jyzdˈe ˈon bˈeʃ indiɾˈim	?
+
+# --- Money ---
+1.500 TL'ye	bin beş yüz liraya	bˈin bˈeʃ jˈyz lˈiɾaja	?
+1.250,75 TL	bin iki yüz elli lira yetmiş beş kuruş	bˈin icˈi jˈyz ellˈi lˈiɾa jetmˈiʃ bˈeʃ kuɾˈuʃ	?
+99,90 TL	doksan dokuz lira doksan kuruş	doksˈan dokˈuz lˈiɾa doksˈan kuɾˈuʃ	?
+0,75 TL	yetmiş beş kuruş	jetmˈiʃ bˈeʃ kuɾˈuʃ	?
+3,5 TL	üç buçuk lira	ˈytʃ butʃˈuk lˈiɾa	?
+₺150	yüz elli lira	jˈyz ellˈi lˈiɾa	?
+₺5 milyon	beş milyon lira	bˈeʃ miljˈon lˈiɾa	?
+₺10-₺20	on lira yirmi lira	ˈon lˈiɾa jiɾmˈi lˈiɾa	?
+₺10-20 milyon	on yirmi milyon lira	ˈon jiɾmˈi miljˈon lˈiɾa	?
+5-10 TL	beş on lira	bˈeʃ ˈon lˈiɾa	?
+$20	yirmi dolar	jiɾmˈi dˈoɫaɾ	?
+50 €	elli avro	ellˈi ˈavɾo	?
+€9,99	dokuz avro doksan dokuz sent	dokˈuz ˈavɾo doksˈan dokˈuz sˈent	?
+
+# --- Scale words ---
+5 milyon kişi	beş milyon kişi	bˈeʃ miljˈon ciʃˈi	?
+300 bin km/sn	saniyede üç yüz bin kilometre	saːnijedˈe ˈytʃ jˈyz bˈin cilomˈetɾe	?
+
+# --- Telephone numbers ---
+0532 123 45 67	sıfır beş yüz otuz iki yüz yirmi üç kırk beş altmış yedi	sɯfˈɯɾ bˈeʃ jˈyz otˈuz icˈi jˈyz jiɾmˈi ˈytʃ kˈɯɾk bˈeʃ aɫtmˈɯʃ jedˈi	?
+0212 555 12 34	sıfır iki yüz on iki beş yüz elli beş on iki otuz dört	sɯfˈɯɾ icˈi jˈyz ˈon icˈi bˈeʃ jˈyz ellˈi bˈeʃ ˈon icˈi otˈuz dˈøɾt	?
+444 0 800	dört yüz kırk dört sıfır sekiz yüz	dˈøɾt jˈyz kˈɯɾk dˈøɾt sɯfˈɯɾ secˈiz jˈyz	?
++90	artı doksan	aɾtˈɯ doksˈan	?
++90 532 123 45 67	artı doksan beş yüz otuz iki yüz yirmi üç kırk beş altmış yedi	aɾtˈɯ doksˈan bˈeʃ jˈyz otˈuz icˈi jˈyz jiɾmˈi ˈytʃ kˈɯɾk bˈeʃ aɫtmˈɯʃ jedˈi	?
+05321234567	sıfır beş yüz otuz iki yüz yirmi üç kırk beş altmış yedi	sɯfˈɯɾ bˈeʃ jˈyz otˈuz icˈi jˈyz jiɾmˈi ˈytʃ kˈɯɾk bˈeʃ aɫtmˈɯʃ jedˈi	?
+
+# --- Temperatures ---
+-5°C	eksi beş derece	ecsˈi bˈeʃ deɾedʒˈe	?
+24°C	yirmi dört derece	jiɾmˈi dˈøɾt deɾedʒˈe	?
+36,6°C	otuz altı virgül altı derece	otˈuz aɫtˈɯ viɾɟˈyl aɫtˈɯ deɾedʒˈe	?
+0°C'nin altında	sıfır derecenin altında	sɯfˈɯɾ deɾedʒenˈin aɫtɯndˈa	?
+
+# --- Ranges ---
+10-15 dakika	on on beş dakika	ˈon ˈon bˈeʃ dacikˈa	?
+2020-2024	iki bin yirmi iki bin yirmi dört	icˈi bˈin jiɾmˈi icˈi bˈin jiɾmˈi dˈøɾt	?
+80-100 km/sa	saatte seksen yüz kilometre	saattˈe secsˈen jˈyz cilomˈetɾe	?
+Maç 3-2 bitti.	Maç üç iki bitti.	mˈatʃ ˈytʃ icˈi bittˈi.	?
+
+# --- Units ---
+100 km/sa	saatte yüz kilometre	saattˈe jˈyz cilomˈetɾe	?
+5 m/sn	saniyede beş metre	saːnijedˈe bˈeʃ mˈetɾe	?
+75 kg	yetmiş beş kilogram	jetmˈiʃ bˈeʃ ciloɡɾˈam	?
+500 g un	beş yüz gram un	bˈeʃ jˈyz ɡɾˈam ˈun	?
+250 ml süt	iki yüz elli mililitre süt	icˈi jˈyz ellˈi mililˈitɾe sˈyt	?
+3 mm	üç milimetre	ˈytʃ milimˈetɾe	?
+512 MB	beş yüz on iki megabayt	bˈeʃ jˈyz ˈon icˈi meɡabˈajt	?
+150 kW	yüz elli kilovat	jˈyz ellˈi cilovˈat	?
+5 kg'ye	beş kilograma	bˈeʃ ciloɡɾamˈa	?
+5 sa'te	beş saatte	bˈeʃ saattˈe	?
+120 m²	yüz yirmi metrekare	jˈyz jiɾmˈi mˈetɾekaɾe	?
+
+# --- Arithmetic ---
+5 + 3 = 8	beş artı üç eşittir sekiz	bˈeʃ aɾtˈɯ ˈytʃ eʃˈittiɾ secˈiz	?

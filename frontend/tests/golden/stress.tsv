@@ -1,0 +1,140 @@
+# Single words: sounds and stress.
+# Columns: input, expected_text, expected_phones, approved.
+# Only the project owner sets approved to y or n. A new row has a ?. tools/golden_report.py explains the rest.
+
+# --- Sounds: the table of Task 6 ---
+kar	kar	kˈaɾ	?
+kâr	kâr	cˈaɾ	?
+kitap	kitap	citˈap	?
+ekmek	ekmek	ecmˈec	?
+gel	gel	ɟˈel	?
+kol	kol	kˈoɫ	?
+yıl	yıl	jˈɯɫ	?
+dağ	dağ	dˈaː	?
+saat	saat	saˈat	?
+dağı	dağı	daˈɯ	?
+yağmur	yağmur	jaːmˈuɾ	?
+değil	değil	dejˈil	?
+eğlence	eğlence	ejlendʒˈe	?
+öğretmen	öğretmen	øːɾetmˈen	?
+soğuk	soğuk	soˈuk	?
+ağaç	ağaç	aˈatʃ	?
+kalp	kalp	kˈalp	?
+rol	rol	ɾˈol	?
+hayal	hayal	hajˈaːl	?
+
+# --- Stress: the table of Task 7 ---
+okulda	okulda	okuɫdˈa	?
+elma	elma	elmˈa	?
+dondurma	dondurma	donduɾmˈa	?
+Ankara	Ankara	ˈankaɾa	?
+İstanbul'a	İstanbula	istˈanbuɫa	?
+gelmedi	gelmedi	ɟˈelmedi	?
+gelmiyor	gelmiyor	ɟˈelmijoɾ	?
+geliyor	geliyor	ɟelˈijoɾ	?
+arabayla	arabayla	aɾabˈajɫa	?
+yayla	yayla	jajɫˈa	?
+çocukken	çocukken	tʃodʒˈukcen	?
+bence	bence	bˈendʒe	?
+
+# --- Places ---
+İzmir'de	İzmirde	ˈizmiɾde	?
+Adana	Adana	adˈana	?
+Antalya'ya	Antalyaya	antˈaɫjaja	?
+Eskişehir'de	Eskişehirde	escˈiʃehiɾde	?
+Diyarbakır	Diyarbakır	dijˈaɾbakɯɾ	?
+Trabzon'un	Trabzonun	tɾˈabzonun	?
+Kahramanmaraş	Kahramanmaraş	kahɾamˈanmaɾaʃ	?
+Gaziantep'ten	Gaziantepten	ɡaziˈantepten	?
+Zonguldak	Zonguldak	zonɡˈuɫdak	?
+Tunceli	Tunceli	tˈundʒeli	?
+Kırıkkale	Kırıkkale	kɯɾˈɯkkale	?
+Türkiye'nin	Türkiyenin	tˈyɾcijenin	?
+Avrupa	Avrupa	avɾˈupa	?
+Almanya'da	Almanyada	aɫmˈanjada	?
+Fransa	Fransa	fɾˈansa	?
+Londra'dan	Londradan	lˈondɾadan	?
+Paris	Paris	pˈaɾis	?
+Amerika	Amerika	amˈeɾika	?
+Kıbrıs	Kıbrıs	kˈɯbɾɯs	?
+
+# --- Ordinary words that look like a place ---
+konyak	konyak	konjˈak	?
+ordusu	ordusu	oɾdusˈu	?
+aydınlık	aydınlık	ajdɯnɫˈɯk	?
+
+# --- Negation, and words that only look like it ---
+yapmadım	yapmadım	jˈapmadɯm	?
+görmedik	görmedik	ɟˈøɾmedic	?
+bilmiyorum	bilmiyorum	bˈilmijoɾum	?
+olmayacak	olmayacak	ˈoɫmajadʒak	?
+gitmemiş	gitmemiş	ɟˈitmemiʃ	?
+gelmez	gelmez	ɟelmˈez	?
+komedi	komedi	komedˈi	?
+uygulama	uygulama	ujɡuɫamˈa	?
+
+# --- -yor ---
+okuyorlar	okuyorlar	okˈujoɾɫaɾ	?
+gidiyorum	gidiyorum	ɟidˈijoɾum	?
+yorgun	yorgun	joɾɡˈun	?
+
+# --- -ken ---
+gelirken	gelirken	ɟelˈiɾcen	?
+evdeyken	evdeyken	evdˈejcen	?
+erken	erken	eɾcˈen	?
+yelken	yelken	jelcˈen	?
+
+# --- -yla ---
+kapıyla	kapıyla	kapˈɯjɫa	?
+öyle	öyle	ˈøjle	?
+böyle	böyle	bˈøjle	?
+söyle	söyle	søjlˈe	?
+abla	abla	abɫˈa	?
+tarla	tarla	taɾɫˈa	?
+
+# --- Words with a stress of their own ---
+sonra	sonra	sˈonɾa	?
+şimdi	şimdi	ʃˈimdi	?
+nasıl	nasıl	nˈasɯɫ	?
+nerede	nerede	nˈeɾede	?
+hangisi	hangisi	hˈanɟisi	?
+belki	belki	bˈelci	?
+ancak	ancak	ˈandʒak	?
+henüz	henüz	hˈenyz	?
+yalnız	yalnız	jˈaɫnɯz	?
+önce	önce	ˈøndʒe	?
+bugün	bugün	bˈuɟyn	?
+yarın	yarın	jˈaɾɯn	?
+hemen	hemen	hˈemen	?
+Türkçe	Türkçe	tˈyɾctʃe	?
+içeri	içeri	itʃˈeɾi	?
+dışarı	dışarı	dɯʃˈaɾɯ	?
+yukarıda	yukarıda	jukˈaɾɯda	?
+aşağıda	aşağıda	aʃˈaɯda	?
+
+# --- Deferred from Tasks 6 and 7 ---
+# In "dikkat" the rules give the first k another sound than the second one. "kalbi" loses the l of "kalp".
+metrekare	metrekare	mˈetɾekaɾe	?
+kilometrekare	kilometrekare	cilomˈetɾekaɾe	?
+kalbi	kalbi	kalbˈi	?
+dikkat	dikkat	dikkˈat	?
+dikkatli	dikkatli	dikkatlˈi	?
+resmî	resmî	ɾesmˈiː	?
+
+# --- Known limitations of v1 ---
+# The expected phones are the spoken ones, but docs/known-limitations.md says that v1 does not reach them. A y counts
+# such a row as wrong until a rule or a table row fixes it. An n leaves it out of the score.
+trenle	trenle	tɾˈenle	?
+güzeldi	güzeldi	ɟyzˈeldi	?
+hastaymış	hastaymış	hastˈajmɯʃ	?
+gelmeden	gelmeden	ɟˈelmeden	?
+gelmesin	gelmesin	ɟˈelmesin	?
+güzelce	güzelce	ɟyzˈeldʒe	?
+banka	banka	bˈanka	?
+
+# --- Not in known-limitations.md yet ---
+# The endings for "you", "I am" and "if" are never stressed: "varacAksınız". v1 stresses them like any last syllable.
+geleceksiniz	geleceksiniz	ɟeledʒˈecsiniz	?
+öğretmensiniz	öğretmensiniz	øːɾetmˈensiniz	?
+iyiyim	iyiyim	ijˈijim	?
+yoksa	yoksa	jˈoksa	?
