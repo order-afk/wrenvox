@@ -1,6 +1,7 @@
 #include "normalizer.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <fstream>
@@ -22,6 +23,12 @@ std::vector<std::string> Split(std::string_view text, char separator) {
   }
   parts.emplace_back(text);
   return parts;
+}
+
+std::u32string ToChars(std::string_view utf8) {
+  std::u32string out;
+  for (const Char& c : Decode(utf8)) out += c.cp;
+  return out;
 }
 
 // --- Data files ---
@@ -108,6 +115,42 @@ bool LoadMonths(const std::string& dir, std::vector<std::string>* months, std::s
   if (table.rows().size() != 12) return table.Fail(0, "expected 12 rows");
   for (const TableRow& row : table.rows()) months->push_back(row.columns[0]);
   return true;
+}
+
+bool LoadSuffixes(const std::string& dir, std::vector<std::u32string>* suffixes, std::string* error) {
+  const Table table(dir, "suffixes.tsv", 1, error);
+  for (const TableRow& row : table.rows()) suffixes->push_back(ToChars(row.columns[0]));
+  return table.ok();
+}
+
+// --- Suffixes ---
+
+// `pattern` is a letter of suffixes.tsv.
+bool MatchesLetter(char32_t pattern, char32_t letter) {
+  switch (pattern) {
+    case U'A': return letter == U'a' || letter == U'e';
+    case U'I': return letter == U'ı' || letter == U'i' || letter == U'u' || letter == U'ü';
+    case U'C': return letter == U'c' || letter == U'ç';
+    case U'D': return letter == U'd' || letter == U't';
+    default: return letter == pattern;
+  }
+}
+
+// True if the lowercase letters are one or more suffixes in a row. This does not check that they fit each other.
+bool IsSuffix(std::u32string_view letters, const std::vector<std::u32string>& suffixes) {
+  constexpr size_t kMaxLength = 32;  // longer than any real one; it bounds the search in a long word
+  if (letters.empty() || letters.size() > kMaxLength) return false;
+  std::array<bool, kMaxLength + 1> reached{true};
+  for (size_t i = 0; i < letters.size(); ++i) {
+    if (!reached[i]) continue;
+    const std::u32string_view rest = letters.substr(i);
+    for (const std::u32string& suffix : suffixes) {
+      if (suffix.size() <= rest.size() && std::equal(suffix.begin(), suffix.end(), rest.begin(), MatchesLetter)) {
+        reached[i + suffix.size()] = true;
+      }
+    }
+  }
+  return reached[letters.size()];
 }
 
 // --- The text of a number token ---
@@ -281,6 +324,10 @@ class Normalizer {
     size_t tokens;
   };
 
+  struct ScaleMatch {
+    std::string word, suffix;
+  };
+
   bool Is(size_t i, std::string_view text) const { return i < tokens_.size() && tokens_[i].text == text; }
   bool IsNumber(size_t i) const { return i < tokens_.size() && tokens_[i].kind == Kind::Number; }
 
@@ -298,6 +345,22 @@ class Normalizer {
     const auto found = data_.units.find(first.text);
     if (found == data_.units.end()) return std::nullopt;
     return UnitMatch{&found->second, found->first, first.suffix, first.begin, first.end, 1};
+  }
+
+  // "milyon", also with a suffix: the tokenizer turns "milyon'a" into "milyona". The suffix has to fit the word, because
+  // "bine" is "bin" with a suffix but "bina" is another word.
+  std::optional<ScaleMatch> FindScale(size_t i) const {
+    if (i >= tokens_.size() || tokens_[i].kind != Kind::Word) return std::nullopt;
+    const std::string text = LowerTr(tokens_[i].text + tokens_[i].suffix);
+    for (const std::string& word : data_.scale_words) {
+      if (text.compare(0, word.size(), word) != 0) continue;
+      const std::string suffix = text.substr(word.size());
+      if (suffix.empty() ||
+          (IsSuffix(ToChars(suffix), data_.suffixes) && AttachHarmonized(word, suffix, false) == text)) {
+        return ScaleMatch{word, suffix};
+      }
+    }
+    return std::nullopt;
   }
 
   bool IsPercent(size_t i) const {
@@ -380,7 +443,12 @@ class Normalizer {
 
     if (currency) {
       const Unit& unit = data_.units.at(currency->text);
-      ReadQuantity(number, {&unit, currency->text, number.suffix, currency->begin, currency->end, 0});
+      const UnitMatch match{&unit, currency->text, number.suffix, currency->begin, currency->end, 0};
+      if (number.suffix.empty() && FindScale(pos_)) {
+        ReadScaledAmount(number, match);
+      } else {
+        ReadQuantity(number, match);
+      }
       return;
     }
     if (number.suffix.empty()) {
@@ -412,6 +480,38 @@ class Normalizer {
     }
   }
 
+  // "₺5 milyon 300 bin": the currency comes after the last scale word and takes its suffix. pos_ is at the first one.
+  void ReadScaledAmount(const Token& number, const UnitMatch& currency) {
+    const Token* count = &number;
+    std::string suffix;
+    for (std::optional<ScaleMatch> scale = FindScale(pos_); scale; scale = FindScale(pos_)) {
+      const std::string half = data_.half_before.count(scale->word) > 0 ? ReadHalf(count->text) : "";
+      Emit(half.empty() ? ReadNumberText(count->text, false, data_) : half, count->begin, count->end);
+      Emit(scale->word, tokens_[pos_].begin, tokens_[pos_].end);
+      ++pos_;
+      suffix = scale->suffix;
+      if (!suffix.empty() || !IsNumber(pos_) || !tokens_[pos_].suffix.empty() || !FindScale(pos_ + 1)) break;
+      count = &tokens_[pos_++];
+    }
+    after_ = After::Unit;
+    ReadPer(&suffix);
+    EmitUnit(currency.unit->spoken, currency.unit->front_suffix, suffix, currency.begin, currency.end);
+  }
+
+  // "100 km/sa": what is behind the slash is spoken before the amount, and its suffix moves to the end.
+  void ReadPer(std::string* suffix) {
+    if (!suffix->empty() || !Is(pos_, "/")) return;
+    const std::optional<UnitMatch> per = FindUnit(pos_ + 1);
+    if (!per) return;
+    std::vector<Spoken> amount(std::make_move_iterator(out_.begin() + std::ptrdiff_t(amount_start_)),
+                               std::make_move_iterator(out_.end()));
+    out_.resize(amount_start_);
+    EmitUnit(per->unit->spoken, per->unit->front_suffix, "de", per->begin, per->end);
+    std::move(amount.begin(), amount.end(), std::back_inserter(out_));
+    *suffix = per->suffix;
+    pos_ += 1 + per->tokens;
+  }
+
   // Reads a number with its unit. pos_ is behind the number.
   void ReadQuantity(const Token& number, const UnitMatch& match) {
     pos_ += match.tokens;
@@ -419,19 +519,7 @@ class Normalizer {
     const Unit& unit = *match.unit;
     std::string suffix = match.suffix;
 
-    // "100 km/sa": what is behind the slash is spoken first, and its suffix moves to the end.
-    if (suffix.empty() && Is(pos_, "/")) {
-      if (const std::optional<UnitMatch> per = FindUnit(pos_ + 1)) {
-        std::vector<Spoken> amount(std::make_move_iterator(out_.begin() + std::ptrdiff_t(amount_start_)),
-                                   std::make_move_iterator(out_.end()));
-        out_.resize(amount_start_);
-        EmitUnit(per->unit->spoken, per->unit->front_suffix, "de", per->begin, per->end);
-        std::move(amount.begin(), amount.end(), std::back_inserter(out_));
-        suffix = per->suffix;
-        pos_ += 1 + per->tokens;
-      }
-    }
-
+    ReadPer(&suffix);
     const std::optional<Decimal> decimal = ParseDecimal(number.text);
     if (!unit.subunit.empty() && decimal && decimal->fraction.size() == 2) {
       const bool has_subunits = !IsZero(decimal->fraction);
@@ -518,7 +606,9 @@ class Normalizer {
 std::optional<Data> LoadData(const std::string& dir, std::string* error) {
   Data data;
   if (!LoadUnits(dir, &data, error) || !LoadWords(dir, "not_ordinal_after.tsv", &data.not_ordinal_after, error) ||
-      !LoadWords(dir, "half_before.tsv", &data.half_before, error) || !LoadMonths(dir, &data.months, error)) {
+      !LoadWords(dir, "half_before.tsv", &data.half_before, error) || !LoadMonths(dir, &data.months, error) ||
+      !LoadWords(dir, "scale_words.tsv", &data.scale_words, error) ||
+      !LoadSuffixes(dir, &data.suffixes, error)) {
     return std::nullopt;
   }
   return data;

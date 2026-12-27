@@ -24,6 +24,8 @@ struct Data {
   std::set<std::string> not_ordinal_after;
   std::set<std::string> half_before;
   std::vector<std::string> months;
+  std::set<std::string> scale_words;
+  std::vector<std::u32string> suffixes;
 };
 
 // Reads the tables from `dir`. If a file is missing or has a bad line, returns nothing and `error` names the file.
