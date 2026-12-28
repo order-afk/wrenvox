@@ -40,6 +40,12 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            externalNativeBuild {
+                cmake {
+                    // Optimized like a release build: the T8 is measured with the debug APK.
+                    arguments += "-DCMAKE_BUILD_TYPE=RelWithDebInfo"
+                }
+            }
         }
     }
 

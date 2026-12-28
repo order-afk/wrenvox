@@ -416,12 +416,12 @@ adb push bench/out/voice/. /sdcard/Android/data/app.wrenvox.debug/files/voice/
   - `mode: "cancel"`: `rounds`, `measured`, `stop_p50_ms`, `stop_p95_ms`, `stop_max_ms`, `leftover`
   - `mode: "speak"`, one per sentence: `text`, `audio_ms`, `first_audio_ms`, `total_ms`, `longest_gap_ms`
 
-- [ ] **Step 1: Write `T8Test`**
-  - **Cancel:** 200 rounds of `speak(long text, QUEUE_FLUSH)` and a pause of 0 to 600 ms (fixed seed); the next `speak` is the stop, like a TalkBack user who swipes. After every tenth round `Sağa dönün.` is spoken to its end. Its PCM must have the length of an undisturbed run and match it with an SNR over 60 dB; anything else counts as `leftover`. Fewer than 150 measured stops is an error, not a good result.
+- [x] **Step 1: Write `T8Test`**
+  - **Cancel:** 200 rounds of `speak(long text, QUEUE_FLUSH)` and a pause of 0 to 2000 ms (fixed seed); the next `speak` is the stop, like a TalkBack user who swipes. The pauses are that long and the long text begins with its longest sentence because the first 64-frame chunk, the slowest to stop, begins only after an estimated 1.3 s on the T8. After every tenth round `Sağa dönün.` is spoken to its end. Its PCM must have the length of an undisturbed run and match it with an SNR over 60 dB; anything else counts as `leftover`. Fewer than 150 measured stops is an error, not a good result.
   - **Speak:** five navigation sentences of the golden set, from short to long. `longest_gap_ms` is the longest time that new audio came after the audio before it had run out.
-- [ ] **Step 2: Write the test of the script:** a lost connection loses no earlier line; a crashed test process gives `ok:false` with the reason from `adb logcat -b crash`; exit code 1 if `stop_p95_ms` > 100, `leftover` > 0 or `ok` is false.
-- [ ] **Step 3:** See it fail, write the script, see it PASS. It installs the APK of the tablet's ABI, pushes a `--no-noise` voice, runs the tests, appends the lines and puts the normal voice back.
-- [ ] **Step 4:** `git commit -m "add the Phase 2 measurement for the T8"`
+- [x] **Step 2: Write the test of the script:** a lost connection loses no earlier line; a crashed test process gives `ok:false` with the reason from `adb logcat -b crash`; exit code 1 if `stop_p95_ms` > 100, `leftover` > 0 or `ok` is false.
+- [x] **Step 3:** See it fail, write the script, see it PASS. It installs the APK of the tablet's ABI, pushes a `--no-noise` voice, runs the tests, appends the lines and puts the normal voice back.
+- [x] **Step 4:** `git commit -m "add the Phase 2 measurement for the T8"`
 
 ### Task 9: Acceptance on the T8 (needs the tablet)
 

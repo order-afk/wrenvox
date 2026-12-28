@@ -12,9 +12,10 @@ class WrenvoxService : TextToSpeechService() {
     private lateinit var synthesizer: Synthesizer
 
     override fun onCreate() {
-        val voice = (application as WrenvoxApp).voice
-        voice.prepare()
-        synthesizer = Synthesizer(voice)
+        val app = application as WrenvoxApp
+        app.voice.prepare()
+        synthesizer = Synthesizer(app.voice)
+        synthesizer.onStopped = { app.onStopped?.invoke(it) }
         super.onCreate()
     }
 
