@@ -99,6 +99,9 @@ jobs:
         run: pytest tools/test_piper_map.py -v
       - name: Build the core
         run: cmake -S core -B build/core && cmake --build build/core --parallel
+      # The tests of the core run the voice. Without noise, every run gives the same audio.
+      - name: Write the temporary voice for the core
+        run: python tools/prepare_piper_voice.py --out bench/out/voice-no-noise --no-noise
       - name: Test the core
         run: ctest --test-dir build/core --no-tests=error --output-on-failure
       # Writes the voice folder of the core into a temporary folder. No test runs the voice.
