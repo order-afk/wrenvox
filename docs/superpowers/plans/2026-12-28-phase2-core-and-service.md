@@ -220,15 +220,15 @@ class Voice {
   - `ort_session.h`: `OpenLibrary`, `ToFrames`, `Model` and `ActiveRun`, moved without a change in behavior
   - `std::unique_ptr<Voice> LoadPiperVoice(const std::string& voice_dir, int threads, std::string* error)`
 
-- [ ] **Step 1:** Move the ONNX Runtime code. `ctest --test-dir bench/out/host --output-on-failure`. Expected: PASS without a changed test.
-- [ ] **Step 2: Write the tests** with a `--no-noise` voice
+- [x] **Step 1:** Move the ONNX Runtime code. `ctest --test-dir bench/out/host --output-on-failure`. Expected: PASS without a changed test.
+- [x] **Step 2: Write the tests** with a `--no-noise` voice
   - `İki yüz metre sonra sağa dönün.` (71 ids): the decoder in chunks of `chunks()` matches one decoder run over all frames with an SNR over 100 dB.
   - The same sentence at rate 2 has fewer frames than at rate 1, and at rate 0.5 more. All samples are finite.
   - `Cancel` at 10%, 20% and 30% of `RunAcoustic` and of `RunDecoder` over 690 frames: returns false, `*out` is unchanged, the median delay is under 40% of a full run. After `ResetCancel` the result is bit-identical to an undisturbed run.
   - `Cancel` before a run: returns false and computes nothing.
   - Without `decoder.onnx`: `nullptr`, and `error` contains `decoder.onnx`.
-- [ ] **Step 3:** See them fail. **Step 4:** Implement. `length_scale` is the value of the voice divided by the rate. The `scales` input is `{noise_scale, length_scale, noise_w}`.
-- [ ] **Step 5:** Tests PASS, also with `-fsanitize=address,undefined`. **Step 6:** `git commit -m "add the temporary voice to the core"`
+- [x] **Step 3:** See them fail. **Step 4:** Implement. `length_scale` is the value of the voice divided by the rate. The `scales` input is `{noise_scale, length_scale, noise_w}`.
+- [x] **Step 5:** Tests PASS, also with `-fsanitize=address,undefined`. **Step 6:** `git commit -m "add the temporary voice to the core"`
 
 ### Task 4: Streaming engine
 

@@ -1,93 +1,17 @@
-#include <dlfcn.h>
-
 #include <array>
 #include <atomic>
 #include <optional>
 #include <stdexcept>
-#include <thread>
 
 #include "backend.h"
-#define ORT_API_MANUAL_INIT
-#include "onnxruntime_cxx_api.h"
+#include "ort_session.h"  // from core/src
+
+using wrenvox::ActiveRun;
+using wrenvox::Model;
+using wrenvox::OpenLibrary;
+using wrenvox::ToFrames;
 
 namespace {
-
-// The library is opened here and not linked, so that only this file depends on it and a library that cannot be loaded
-// is an error that Load reports.
-void OpenLibrary() {
-  static const bool opened = [] {
-    void* library = dlopen("libonnxruntime.so", RTLD_NOW);
-    if (!library) throw std::runtime_error(dlerror());
-    const auto get_base = reinterpret_cast<const OrtApiBase* (*)()>(dlsym(library, "OrtGetApiBase"));
-    const OrtApi* api = get_base ? get_base()->GetApi(ORT_API_VERSION) : nullptr;
-    if (!api) throw std::runtime_error("libonnxruntime.so is older than the headers it is used with");
-    Ort::InitApi(api);
-    return true;
-  }();
-  (void)opened;
-}
-
-Frames ToFrames(const Ort::Value& tensor) {
-  const auto info = tensor.GetTensorTypeAndShapeInfo();
-  const size_t size = info.GetElementCount();
-  const int count = int(info.GetShape().back());
-  const float* data = tensor.GetTensorData<float>();
-  return {count > 0 ? int(size / count) : 0, count, std::vector<float>(data, data + size)};
-}
-
-class Model {
- public:
-  Model(const Ort::Env& env, const std::string& path, const Ort::SessionOptions& options)
-      : session_(env, path.c_str(), options),
-        inputs_(session_.GetInputNames()),
-        outputs_(session_.GetOutputNames()) {}
-
-  // One tensor for every input of the model, in its order.
-  std::vector<Ort::Value> Run(const Ort::RunOptions& options, const std::vector<Ort::Value>& values) {
-    std::vector<const char*> inputs, outputs;
-    for (const std::string& name : inputs_) inputs.push_back(name.c_str());
-    for (const std::string& name : outputs_) outputs.push_back(name.c_str());
-    if (values.size() != inputs.size()) throw std::runtime_error("the model has an unexpected number of inputs");
-    return session_.Run(options, inputs.data(), values.data(), values.size(), outputs.data(), outputs.size());
-  }
-
- private:
-  Ort::Session session_;
-  std::vector<std::string> inputs_, outputs_;
-};
-
-// Lets Cancel terminate the run in progress without a lock. Each run has its own options, and they must not be freed
-// while another thread is still using them.
-class ActiveRun {
- public:
-  // Called by any thread. Does nothing if there is no run.
-  void Terminate() {
-    ++users_;
-    if (Ort::RunOptions* options = options_) options->SetTerminate();
-    --users_;
-  }
-
-  // Makes `options` visible to Terminate for as long as the object exists.
-  class Scope {
-   public:
-    Scope(ActiveRun* run, Ort::RunOptions* options) : run_(run) { run_->options_ = options; }
-    ~Scope() {
-      run_->options_ = nullptr;
-      while (run_->users_ != 0) std::this_thread::yield();
-    }
-    Scope(const Scope&) = delete;
-    Scope& operator=(const Scope&) = delete;
-
-   private:
-    ActiveRun* const run_;
-  };
-
- private:
-  // Both rely on the sequentially consistent order: either Terminate sees that the options are gone, or the run sees
-  // that they are in use.
-  std::atomic<Ort::RunOptions*> options_{nullptr};
-  std::atomic<int> users_{0};
-};
 
 class OrtBackend : public Backend {
  public:
