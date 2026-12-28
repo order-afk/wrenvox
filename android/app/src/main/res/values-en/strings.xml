@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_loading">The voice is loading…</string>
+    <string name="voice_ready">The voice is ready.</string>
+    <string name="voice_failed">The voice could not be loaded:\n%1$s\n\nCopy the voice folder from a computer with this command:\n%2$s\n\nThen press Speak.</string>
+    <string name="text_hint">Text to speak</string>
+    <string name="speak">Speak</string>
+    <string name="system_settings">Text-to-speech settings of Android</string>
+</resources>
