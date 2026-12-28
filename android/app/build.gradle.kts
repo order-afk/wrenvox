@@ -1,6 +1,8 @@
 // The Wrenvox app. Run bench/scripts/fetch_runtimes.sh first, then in android/:
 //   ./gradlew assembleDebug
 // writes one APK for each ABI into app/build/outputs/apk/debug. scripts/check_apk.sh checks them.
+//   ./gradlew testDebugUnitTest
+// runs the tests in src/test on this computer. They need no voice.
 plugins {
     alias(libs.plugins.android.application)
 }
@@ -68,6 +70,16 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    testOptions {
+        unitTests {
+            isReturnDefaultValues = true  // for android.util.Log, which throws otherwise
+        }
+    }
+}
+
+dependencies {
+    testImplementation(libs.junit)
 }
 
 val checkRuntimes = tasks.register("checkRuntimes") {

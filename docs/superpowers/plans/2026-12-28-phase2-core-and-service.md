@@ -350,7 +350,7 @@ object Turkish {
 }
 ```
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 | Situation | Expected |
 |---|---|
@@ -370,9 +370,9 @@ object Turkish {
 
   `TurkishTest` also runs with `Locale.setDefault(Locale("tr", "TR"))`, where `"TUR".lowercase()` and `"I"` cause mistakes in careless code.
 
-- [ ] **Step 2:** See them fail. **Step 3:** Implement. `speak` waits for the voice in steps of 10 ms (`LockSupport.parkNanos`), so `stop` needs no lock to end the waiting.
-- [ ] **Step 4:** `./gradlew testDebugUnitTest`. Expected: PASS. Add it to `qa-gate`.
-- [ ] **Step 5:** `git commit -m "add request handling for the speech service"`
+- [x] **Step 2:** See them fail. **Step 3:** Implement. `speak` waits for the voice in steps of 10 ms (`LockSupport.parkNanos`), so `stop` needs no lock to end the waiting.
+- [x] **Step 4:** `./gradlew testDebugUnitTest`. Expected: PASS. Add it to `qa-gate`.
+- [x] **Step 5:** `git commit -m "add request handling for the speech service"`
 
 ### Task 7: System voice
 
