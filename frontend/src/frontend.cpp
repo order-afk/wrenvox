@@ -26,6 +26,18 @@ void StressFirst(std::vector<Phone>* phones) {
 
 struct Frontend::Impl {
   Data data;
+
+  // `source` is what LoadData reads from: a directory or a reader.
+  template <typename Source>
+  static std::unique_ptr<Frontend> Load(const Source& source, std::string* error) {
+    std::string problem;
+    std::optional<Data> data = LoadData(source, &problem);
+    if (!data) {
+      if (error) *error = problem;
+      return nullptr;
+    }
+    return std::unique_ptr<Frontend>(new Frontend(std::unique_ptr<const Impl>(new Impl{std::move(*data)})));
+  }
 };
 
 Frontend::Frontend(std::unique_ptr<const Impl> impl) : impl_(std::move(impl)) {}
@@ -33,13 +45,11 @@ Frontend::Frontend(std::unique_ptr<const Impl> impl) : impl_(std::move(impl)) {}
 Frontend::~Frontend() = default;
 
 std::unique_ptr<Frontend> Frontend::Load(const std::string& data_dir, std::string* error) {
-  std::string problem;
-  std::optional<Data> data = LoadData(data_dir, &problem);
-  if (!data) {
-    if (error) *error = problem;
-    return nullptr;
-  }
-  return std::unique_ptr<Frontend>(new Frontend(std::unique_ptr<const Impl>(new Impl{std::move(*data)})));
+  return Impl::Load(data_dir, error);
+}
+
+std::unique_ptr<Frontend> Frontend::Load(const TableReader& read, std::string* error) {
+  return Impl::Load(read, error);
 }
 
 std::string Frontend::Normalize(std::string_view utf8) const {

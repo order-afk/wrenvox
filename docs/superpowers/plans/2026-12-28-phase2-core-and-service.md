@@ -139,19 +139,19 @@ Closes the open criterion of Phase 1: the tests pass in the `armeabi-v7a` build.
   - `using TableReader = std::function<bool(const std::string& name, std::string* content)>;`
   - `static std::unique_ptr<Frontend> Frontend::Load(const TableReader& read, std::string* error);` The app reads the tables from its assets this way, without copying them to files. `Load(data_dir, error)` stays and uses it
   - CMake option `WRENVOX_ARM_TESTS`: builds the tests although `ANDROID` is set
-  - `frontend/tests/run_arm32.sh`: needs `ANDROID_NDK_HOME` and `qemu-arm-static`
+  - `frontend/tests/run_arm32.sh`: needs `ANDROID_NDK_HOME` and `qemu-arm-static`, or `qemu-arm` if that does not exist
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
   - A reader that serves the files of `DATA_DIR` gives the same `Process` result as `Load(DATA_DIR)` for `200 m sonra 2. çıkıştan çıkın.`
   - A reader without `units.tsv`: `nullptr`, and `error` contains `units.tsv`.
   - A reader that gives `units.tsv` a line with one column: `nullptr`, and `error` contains `units.tsv:1`.
-- [ ] **Step 2:** `cmake -S frontend -B build && cmake --build build`. Expected: build error, no matching `Load`.
-- [ ] **Step 3:** Implement. `Table` in `normalizer.cpp` is the only place that opens a file; it gets the reader instead of the directory. Errors of `Load(data_dir, …)` still contain the full path.
-- [ ] **Step 4:** `ctest --test-dir build --output-on-failure`. Expected: 9 of 9 PASS.
-- [ ] **Step 5:** Write `run_arm32.sh`. It configures `build/arm32` with the NDK toolchain, `-DANDROID_ABI=armeabi-v7a -DANDROID_PLATFORM=android-24 -DCMAKE_EXE_LINKER_FLAGS=-static -DCMAKE_CROSSCOMPILING_EMULATOR=qemu-arm-static -DWRENVOX_ARM_TESTS=ON`, builds and runs `ctest`. For Android the tests get `--test-case-exclude=*linear time*,*less than 100 ms*`, and the `wvfront` shell test is left out. Then the script feeds the first column of every `golden/*.tsv` to `wvfront` and `wvfront --ipa` of the host build (first argument) and of the ARM build, and fails on any difference.
-- [ ] **Step 6:** `frontend/tests/run_arm32.sh build/wvfront`. Expected: 8 of 8 PASS, 653 lines equal in both modes.
-- [ ] **Step 7:** Add to `qa-gate`: `sudo apt-get install -y qemu-user-static`, then the script with `ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865`.
-- [ ] **Step 8:** `git commit -m "run the text frontend tests as 32-bit ARM code"`
+- [x] **Step 2:** `cmake -S frontend -B build && cmake --build build`. Expected: build error, no matching `Load`.
+- [x] **Step 3:** Implement. `Table` in `normalizer.cpp` is the only place that opens a file; it gets the reader instead of the directory. Errors of `Load(data_dir, …)` still contain the full path.
+- [x] **Step 4:** `ctest --test-dir build --output-on-failure`. Expected: 9 of 9 PASS.
+- [x] **Step 5:** Write `run_arm32.sh`. It configures `build/arm32` with the NDK toolchain, `-DANDROID_ABI=armeabi-v7a -DANDROID_PLATFORM=android-24 -DCMAKE_EXE_LINKER_FLAGS=-static -DCMAKE_CROSSCOMPILING_EMULATOR=… -DWRENVOX_ARM_TESTS=ON`, builds and runs `ctest`. The emulator is `qemu-arm-static` if it exists and `qemu-arm` otherwise: Ubuntu 26.04 has only `qemu-arm`. For Android the tests get `--test-case-exclude=*linear time*,*less than 100 ms*`, and the `wvfront` shell test is left out. Then the script feeds the first column of every `golden/*.tsv` to `wvfront` and `wvfront --ipa` of the host build (first argument) and of the ARM build, and fails on any difference.
+- [x] **Step 6:** `frontend/tests/run_arm32.sh build/wvfront`. Expected: 8 of 8 PASS, 653 lines equal in both modes.
+- [x] **Step 7:** Add to `qa-gate`: `sudo apt-get install -y qemu-user`, then the script with `ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865`.
+- [x] **Step 8:** `git commit -m "run the text frontend tests as 32-bit ARM code"`
 
 ### Task 2: Temporary voice: from words to ids
 

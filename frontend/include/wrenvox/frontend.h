@@ -1,6 +1,7 @@
 // The public interface of the text frontend: Turkish text in, words with their phones out.
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -27,6 +28,10 @@ struct Word {
   Boundary after = Boundary::None;
 };
 
+// Puts all of a table into `content`, as it is in frontend/data. `name` is the name of the file, such as "units.tsv".
+// Returns false if there is no such table.
+using TableReader = std::function<bool(const std::string& name, std::string* content)>;
+
 // Every text is accepted. It should be UTF-8, but bytes that are not are skipped. All functions can be called from
 // several threads at the same time.
 class Frontend {
@@ -34,6 +39,8 @@ class Frontend {
   // Reads the tables of frontend/data. If one is missing or has a bad line, returns null, and `error` names the file.
   // `error` can be null, and it does not change if everything is right.
   static std::unique_ptr<Frontend> Load(const std::string& data_dir, std::string* error);
+  // The same without files, for example from the assets of an app. `read` is not used after the call.
+  static std::unique_ptr<Frontend> Load(const TableReader& read, std::string* error);
   ~Frontend();
 
   // The text as it is spoken, with one space between the words and only the marks , . ? !

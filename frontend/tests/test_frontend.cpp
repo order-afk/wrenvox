@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <fstream>
 #include <iterator>
 #include <memory>
 #include <random>
@@ -50,6 +51,14 @@ bool HasValidPhones(const Word& word) {
     stressed += phone.stressed;
   }
   return stressed == (vowels > 0 ? 1 : 0);
+}
+
+// Reads the files of DATA_DIR, as an app reads its assets.
+bool ReadTable(const std::string& name, std::string* content) {
+  std::ifstream file(DATA_DIR "/" + name, std::ios::binary);
+  if (!file) return false;
+  content->assign(std::istreambuf_iterator<char>(file), {});
+  return true;
 }
 
 }  // namespace
@@ -366,4 +375,42 @@ TEST_CASE("Load leaves the error alone if it succeeds") {
   std::string error = "before";
   CHECK(Frontend::Load(DATA_DIR, &error) != nullptr);
   CHECK(error == "before");
+}
+
+TEST_CASE("the tables can come from a reader instead of a directory") {
+  std::string error = "before";
+  const std::unique_ptr<Frontend> frontend = Frontend::Load(ReadTable, &error);
+  REQUIRE(frontend);
+  CHECK(error == "before");
+
+  const char* text = "200 m sonra 2. çıkıştan çıkın.";
+  const std::vector<Word> words = frontend->Process(text), expected = TestFrontend().Process(text);
+  REQUIRE(words.size() == 7);
+  REQUIRE(words.size() == expected.size());
+  for (size_t i = 0; i < words.size(); ++i) {
+    CAPTURE(i);
+    CHECK(words[i].text == expected[i].text);
+    CHECK(words[i].begin == expected[i].begin);
+    CHECK(words[i].end == expected[i].end);
+    CHECK(words[i].after == expected[i].after);
+  }
+  CHECK(ToIpa(words) == ToIpa(expected));
+}
+
+TEST_CASE("Load names the table that a reader does not have or that is broken") {
+  std::string error;
+  const TableReader without_units = [](const std::string& name, std::string* content) {
+    return name != "units.tsv" && ReadTable(name, content);
+  };
+  CHECK(Frontend::Load(without_units, &error) == nullptr);
+  CHECK(error == "units.tsv: cannot read the file");
+  CHECK(Frontend::Load(without_units, nullptr) == nullptr);
+
+  const TableReader broken_units = [](const std::string& name, std::string* content) {
+    if (name != "units.tsv") return ReadTable(name, content);
+    *content = "metre\n";
+    return true;
+  };
+  CHECK(Frontend::Load(broken_units, &error) == nullptr);
+  CHECK(error == "units.tsv:1: expected 3 columns");
 }
