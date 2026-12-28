@@ -388,7 +388,7 @@ def test_the_listening_set_is_approved():
 
 
 def test_the_voice_is_the_one_of_the_benchmark():
-    # prepare.py cannot be imported here, because it needs onnx and torch.
+    # prepare.py cannot be imported here, because it needs onnx.
     tree = ast.parse((REPO / "bench/models/prepare.py").read_text(encoding="utf-8"))
     pinned = {node.targets[0].id: ast.literal_eval(node.value) for node in tree.body
               if isinstance(node, ast.Assign) and node.targets[0].id.startswith("PIPER_")}

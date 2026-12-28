@@ -189,7 +189,7 @@ class Voice {
   - `piper_text.h`: `struct PiperTables { … static std::optional<PiperTables> Load(const std::string& voice_dir, std::string* error); };` with every key of `voice.tsv`, and `std::vector<Clause> PiperClauses(const std::vector<Word>& words, const PiperTables& tables)`
   - `wvsay --data DIR --voice DIR --ids`: reads stdin line by line and prints one line per text: the ids with spaces, ` | ` between two clauses
 
-- [ ] **Step 1: Write the C++ tests**
+- [x] **Step 1: Write the C++ tests**
 
 | Input | Expected |
 |---|---|
@@ -202,10 +202,10 @@ class Voice {
 
   120 phones is the size that Phase 0 measured (110 phones, 102 MB). The longest clause of the golden set has 61, so no approved sentence is cut. A cut clause ends with a comma, because without a mark the voice cuts off the last sound.
 
-- [ ] **Step 2: Write the parity test.** For all 653 golden inputs, which include the 20 sentences that the owner approved by ear, the output of `wvsay --ids` equals `piper_clauses` + `piper_ids` of `piper_listen.py`.
-- [ ] **Step 3:** See both fail. **Step 4:** Implement: port `piper_clauses`, `piper_phone` and `piper_symbols` one to one, together with the reasons in their comments.
-- [ ] **Step 5:** `ctest --test-dir build/core --output-on-failure` and `pytest tools/test_piper_parity.py -v`. Expected: PASS, 653 sentences. The tests of `bench` pass unchanged.
-- [ ] **Step 6:** Add the build and both test runs to `qa-gate`. `git commit -m "add the temporary voice's text adapter to the core"`
+- [x] **Step 2: Write the parity test.** For all 653 golden inputs, which include the 20 sentences that the owner approved by ear, the output of `wvsay --ids` equals `piper_clauses` + `piper_ids` of `piper_listen.py`.
+- [x] **Step 3:** See both fail. **Step 4:** Implement: port `piper_clauses`, `piper_phone` and `piper_symbols` one to one, together with the reasons in their comments.
+- [x] **Step 5:** `ctest --test-dir build/core --output-on-failure` and `pytest tools/test_piper_parity.py -v`. Expected: PASS, 653 sentences. The tests of `bench` pass unchanged.
+- [x] **Step 6:** Add the build and both test runs to `qa-gate`. `git commit -m "add the temporary voice's text adapter to the core"`
 
 ### Task 3: Temporary voice: synthesis
 

@@ -35,7 +35,7 @@ from wrenvox_frontend import Boundary, Frontend
 
 REPO = Path(__file__).resolve().parents[1]
 
-# The same voice as in bench/models/prepare.py, which cannot be imported here: it needs onnx and torch.
+# The same voice as in bench/models/prepare.py, which cannot be imported here: it needs onnx.
 PIPER_URL = (
     "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
     "vits-piper-tr_TR-fahrettin-medium.tar.bz2"

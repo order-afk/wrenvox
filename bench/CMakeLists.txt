@@ -23,7 +23,7 @@ endif()
 find_package(Threads REQUIRED)
 
 add_library(bench STATIC src/backend_ort.cpp src/istft.cpp)
-target_include_directories(bench PUBLIC src)
+target_include_directories(bench PUBLIC src ../core/src)
 # The Android package of ONNX Runtime 1.28.2 has the headers of 1.26, so both builds use those of the host package.
 # Nothing links to ONNX Runtime: backend_ort.cpp opens the library only when it is used.
 target_include_directories(bench SYSTEM PRIVATE ${RUNTIMES}/onnxruntime-host/include ${RUNTIMES}/pocketfft)

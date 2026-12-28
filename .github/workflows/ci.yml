@@ -97,6 +97,13 @@ jobs:
       # Only the table and the ids: no test runs the voice. Its config is there since "Write the benchmark models".
       - name: Test the symbol map of the Piper voice
         run: pytest tools/test_piper_map.py -v
+      - name: Build the core
+        run: cmake -S core -B build/core && cmake --build build/core --parallel
+      - name: Test the core
+        run: ctest --test-dir build/core --no-tests=error --output-on-failure
+      # Writes the voice folder of the core into a temporary folder. No test runs the voice.
+      - name: Test that the core gives the Piper voice the ids of piper_listen.py
+        run: pytest tools/test_piper_parity.py -v
 
   dependency-review:
     name: Dependency review
