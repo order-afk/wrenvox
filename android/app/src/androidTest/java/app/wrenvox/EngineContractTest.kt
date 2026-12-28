@@ -24,6 +24,29 @@ import org.junit.Before
 import org.junit.Test
 import org.xmlpull.v1.XmlPullParser
 
+/** Like any other app, but with Wrenvox also if another engine is chosen in Android's settings. */
+internal fun connectToWrenvox(context: Context): TextToSpeech {
+    val status = LinkedBlockingQueue<Int>()
+    val tts = TextToSpeech(context, { status.add(it) }, context.packageName)
+    assertEquals(TextToSpeech.SUCCESS, status.poll(30, TimeUnit.SECONDS))
+    // Android connects to another engine without an error if it does not find this one.
+    assertTrue("Android does not list the engine", tts.engines.any { it.name == context.packageName })
+    return tts
+}
+
+/** Returns the engine when the voice is loaded. */
+internal fun awaitVoice(context: Context): SpeechEngine {
+    val voice = (context.applicationContext as WrenvoxApp).voice
+    voice.prepare()  // again if there was no voice when the service started
+    while (true) {
+        when (val state = voice.state) {
+            VoiceState.Loading -> Thread.sleep(10)
+            is VoiceState.Ready -> return state.engine
+            is VoiceState.Failed -> throw AssertionError("no voice: ${state.message}")
+        }
+    }
+}
+
 /**
  * What other apps and Android's settings get from Wrenvox, through Android itself.
  *
@@ -37,11 +60,7 @@ class EngineContractTest {
 
     @Before
     fun connect() {
-        val status = LinkedBlockingQueue<Int>()
-        tts = TextToSpeech(context, { status.add(it) }, context.packageName)
-        assertEquals(TextToSpeech.SUCCESS, status.poll(30, TimeUnit.SECONDS))
-        // Android connects to another engine without an error if it does not find this one.
-        assertTrue("Android does not list the engine", tts.engines.any { it.name == context.packageName })
+        tts = connectToWrenvox(context)
     }
 
     @After
@@ -65,11 +84,7 @@ class EngineContractTest {
 
     @Test
     fun speaks() {
-        val voice = (context.applicationContext as WrenvoxApp).voice
-        voice.prepare()  // again if there was no voice when the service started
-        while (voice.state is VoiceState.Loading) Thread.sleep(10)
-        (voice.state as? VoiceState.Failed)?.let { throw AssertionError("no voice: ${it.message}") }
-
+        awaitVoice(context)
         val format = LinkedBlockingQueue<List<Int>>()
         val audio = ByteArrayOutputStream()
         val end = LinkedBlockingQueue<String>()
