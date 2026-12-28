@@ -78,6 +78,12 @@ jobs:
             -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all"
           cmake --build build/asan --parallel --target test_frontend
           ctest --test-dir build/asan -R '^frontend$' --no-tests=error --output-on-failure
+      # The runner image has this NDK besides the one in ANDROID_NDK_HOME.
+      - name: Test the text frontend as 32-bit ARM code
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-user-static
+          ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865 frontend/tests/run_arm32.sh build/wvfront
       # A normal install, not an editable one: the test has to read the tables that are in the package.
       - name: Install the Python module of the text frontend
         run: pip install ./frontend/python

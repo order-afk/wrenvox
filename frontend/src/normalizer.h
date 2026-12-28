@@ -111,7 +111,10 @@ bool BeginsWith(std::u32string_view letters, std::u32string_view pattern);
 // True if the lowercase letters are one or more suffixes in a row. This does not check that they fit each other.
 bool IsSuffix(std::u32string_view letters, const std::vector<std::u32string>& suffixes);
 
-// Reads the tables from `dir`. If a file is missing or has a bad line, returns nothing and `error` names the file.
+// Reads the tables with `read`. If one is missing or has a bad line, returns nothing and `error` starts with its name.
+std::optional<Data> LoadData(const TableReader& read, std::string* error);
+
+// The same for the files in `dir`. `error` starts with the full path of the file.
 std::optional<Data> LoadData(const std::string& dir, std::string* error);
 
 // One spoken word.

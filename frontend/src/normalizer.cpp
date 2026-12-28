@@ -7,6 +7,7 @@
 #include <fstream>
 #include <initializer_list>
 #include <iterator>
+#include <sstream>
 #include <string_view>
 #include <utility>
 
@@ -90,15 +91,16 @@ struct TableRow {
 class Table {
  public:
   // Only the last `optional` columns can be empty.
-  Table(const std::string& dir, const char* name, size_t columns, std::string* error, size_t optional = 0)
-      : path_(dir + "/" + name), error_(error) {
-    std::ifstream file(path_, std::ios::binary);
-    if (!file) {
+  Table(const TableReader& read, const char* name, size_t columns, std::string* error, size_t optional = 0)
+      : name_(name), error_(error) {
+    std::string content;
+    if (!read(name_, &content)) {
       Fail(0, "cannot read the file");
       return;
     }
+    std::istringstream lines(content);
     int number = 0;
-    for (std::string line; std::getline(file, line);) {
+    for (std::string line; std::getline(lines, line);) {
       ++number;
       if (!line.empty() && line.back() == '\r') line.pop_back();
       if (line.empty() || line[0] == '#') continue;
@@ -119,7 +121,7 @@ class Table {
 
   // Line 0 stands for the whole file. Always returns false.
   bool Fail(int line, const std::string& message) {
-    *error_ = path_ + (line > 0 ? ":" + std::to_string(line) : "") + ": " + message;
+    *error_ = name_ + (line > 0 ? ":" + std::to_string(line) : "") + ": " + message;
     rows_.clear();
     return false;
   }
@@ -137,13 +139,13 @@ class Table {
   const std::vector<TableRow>& rows() const { return rows_; }
 
  private:
-  std::string path_;
+  std::string name_;
   std::string* error_;
   std::vector<TableRow> rows_;
 };
 
-bool LoadUnits(const std::string& dir, Data* data, std::string* error) {
-  Table units(dir, "units.tsv", 3, error);
+bool LoadUnits(const TableReader& read, Data* data, std::string* error) {
+  Table units(read, "units.tsv", 3, error);
   if (!units.ok()) return false;
   for (const TableRow& row : units.rows()) {
     Unit unit{row.columns[1], false, ""};
@@ -151,7 +153,7 @@ bool LoadUnits(const std::string& dir, Data* data, std::string* error) {
     if (!data->units.insert({row.columns[0], unit}).second) return units.FailTwice(row);
     data->unit_symbols.insert({LookupKey(row.columns[0]), row.columns[0]});
   }
-  Table subunits(dir, "subunits.tsv", 2, error);
+  Table subunits(read, "subunits.tsv", 2, error);
   if (!subunits.ok()) return false;
   for (const auto& [line, columns] : subunits.rows()) {
     const auto unit = data->units.find(columns[0]);
@@ -161,22 +163,22 @@ bool LoadUnits(const std::string& dir, Data* data, std::string* error) {
   return true;
 }
 
-bool LoadWords(const std::string& dir, const char* name, std::set<std::string>* words, std::string* error) {
-  const Table table(dir, name, 1, error);
+bool LoadWords(const TableReader& read, const char* name, std::set<std::string>* words, std::string* error) {
+  const Table table(read, name, 1, error);
   for (const TableRow& row : table.rows()) words->insert(LowerTr(row.columns[0]));
   return table.ok();
 }
 
-bool LoadMonths(const std::string& dir, std::vector<std::string>* months, std::string* error) {
-  Table table(dir, "months.tsv", 1, error);
+bool LoadMonths(const TableReader& read, std::vector<std::string>* months, std::string* error) {
+  Table table(read, "months.tsv", 1, error);
   if (!table.ok()) return false;
   if (table.rows().size() != 12) return table.Fail(0, "expected 12 rows");
   for (const TableRow& row : table.rows()) months->push_back(row.columns[0]);
   return true;
 }
 
-bool LoadSuffixes(const std::string& dir, std::vector<std::u32string>* suffixes, std::string* error) {
-  const Table table(dir, "suffixes.tsv", 1, error);
+bool LoadSuffixes(const TableReader& read, std::vector<std::u32string>* suffixes, std::string* error) {
+  const Table table(read, "suffixes.tsv", 1, error);
   for (const TableRow& row : table.rows()) suffixes->push_back(ToChars(row.columns[0]));
   return table.ok();
 }
@@ -193,8 +195,8 @@ std::string FirstUpper(std::string_view text) {
   return ToUtf8(chars);
 }
 
-bool LoadAbbreviations(const std::string& dir, Data* data, std::string* error) {
-  Table table(dir, "abbreviations.tsv", 3, error);
+bool LoadAbbreviations(const TableReader& read, Data* data, std::string* error) {
+  Table table(read, "abbreviations.tsv", 3, error);
   for (const TableRow& row : table.rows()) {
     const std::string &written = row.columns[0], &spoken = row.columns[1];
     Abbreviation entry{spoken, false, ""};
@@ -213,8 +215,8 @@ bool LoadAbbreviations(const std::string& dir, Data* data, std::string* error) {
   return table.ok();
 }
 
-bool LoadNumberedStreets(const std::string& dir, Data* data, std::string* error) {
-  Table table(dir, "numbered_streets.tsv", 2, error);
+bool LoadNumberedStreets(const TableReader& read, Data* data, std::string* error) {
+  Table table(read, "numbered_streets.tsv", 2, error);
   for (const TableRow& row : table.rows()) {
     const std::string &written = row.columns[0], &spoken = row.columns[1];
     const auto found = data->abbreviations.find(written);
@@ -226,8 +228,8 @@ bool LoadNumberedStreets(const std::string& dir, Data* data, std::string* error)
   return table.ok();
 }
 
-bool LoadAcronyms(const std::string& dir, Data* data, std::string* error) {
-  Table table(dir, "acronyms.tsv", 2, error);
+bool LoadAcronyms(const TableReader& read, Data* data, std::string* error) {
+  Table table(read, "acronyms.tsv", 2, error);
   for (const TableRow& row : table.rows()) {
     Acronym acronym{row.columns[0], false};
     if (!table.Choose(row, 1, "type", "spell", "word", &acronym.spell)) return false;
@@ -236,8 +238,8 @@ bool LoadAcronyms(const std::string& dir, Data* data, std::string* error) {
   return table.ok();
 }
 
-bool LoadPhoneInventory(const std::string& dir, Data* data, std::string* error) {
-  Table table(dir, "phone_inventory.tsv", 3, error);
+bool LoadPhoneInventory(const TableReader& read, Data* data, std::string* error) {
+  Table table(read, "phone_inventory.tsv", 3, error);
   for (const TableRow& row : table.rows()) {
     const std::string &symbol = row.columns[0], &type = row.columns[1];
     const bool vowel = type == "vowel", palatal = type == "palatal";
@@ -254,8 +256,8 @@ bool LoadPhoneInventory(const std::string& dir, Data* data, std::string* error) 
   return table.ok();
 }
 
-bool LoadForeignLetters(const std::string& dir, Data* data, std::string* error) {
-  Table table(dir, "foreign_letters.tsv", 2, error);
+bool LoadForeignLetters(const TableReader& read, Data* data, std::string* error) {
+  Table table(read, "foreign_letters.tsv", 2, error);
   for (const TableRow& row : table.rows()) {
     const std::u32string letter = ToChars(row.columns[0]), turkish = ToChars(row.columns[1]);
     if (letter.size() != 1) return table.Fail(row.line, row.columns[0] + " is not one letter");
@@ -318,8 +320,8 @@ bool NamesLetters(std::string_view written, std::string_view spoken, const std::
 }
 
 // Needs the names of the letters.
-bool LoadLexicon(const std::string& dir, Data* data, std::string* error) {
-  Table table(dir, "lexicon.tsv", 4, error, 1);
+bool LoadLexicon(const TableReader& read, Data* data, std::string* error) {
+  Table table(read, "lexicon.tsv", 4, error, 1);
   for (const TableRow& row : table.rows()) {
     const std::string &written = row.columns[0], &spoken = row.columns[1], &phones = row.columns[3];
     bool exact;
@@ -363,7 +365,7 @@ bool IsPattern(std::u32string_view pattern) {
 
 bool IsPatternVowel(char32_t cp) { return cp == U'A' || cp == U'I' || (IsVowel(cp) && !IsUpper(cp)); }
 
-bool LoadStressSuffixes(const std::string& dir, Data* data, std::string* error) {
+bool LoadStressSuffixes(const TableReader& read, Data* data, std::string* error) {
   using Before = StressSuffix::Before;
   using Behind = StressSuffix::Behind;
   const std::map<std::string, Before> kinds = {{"any", Before::Any},
@@ -373,7 +375,7 @@ bool LoadStressSuffixes(const std::string& dir, Data* data, std::string* error) 
                                                {"start", Before::Start}};
   const std::map<std::string, Behind> endings = {
       {"any", Behind::Any}, {"end", Behind::End}, {"person", Behind::Person}};
-  Table table(dir, "stress_suffixes.tsv", 3, error);
+  Table table(read, "stress_suffixes.tsv", 3, error);
   std::set<std::u32string> seen;
   for (const TableRow& row : table.rows()) {
     const std::string &written = row.columns[0], &before = row.columns[1];
@@ -408,8 +410,8 @@ bool LoadStressSuffixes(const std::string& dir, Data* data, std::string* error) 
   return table.ok();
 }
 
-bool LoadPlaceNames(const std::string& dir, Data* data, std::string* error) {
-  Table table(dir, "place_names.tsv", 2, error);
+bool LoadPlaceNames(const TableReader& read, Data* data, std::string* error) {
+  Table table(read, "place_names.tsv", 2, error);
   for (const TableRow& row : table.rows()) {
     const std::string &name = row.columns[0], &syllable = row.columns[1];
     const std::u32string letters = ToChars(LowerTr(name));
@@ -435,8 +437,8 @@ bool LoadPlaceNames(const std::string& dir, Data* data, std::string* error) {
 }
 
 // A table of single letters or symbols and how they are read.
-bool LoadNames(const std::string& dir, const char* name, std::map<char32_t, std::string>* names, std::string* error) {
-  Table table(dir, name, 2, error);
+bool LoadNames(const TableReader& read, const char* name, std::map<char32_t, std::string>* names, std::string* error) {
+  Table table(read, name, 2, error);
   for (const TableRow& row : table.rows()) {
     const std::u32string chars = ToChars(row.columns[0]);
     if (chars.size() != 1) return table.Fail(row.line, row.columns[0] + " is not one letter");
@@ -445,8 +447,8 @@ bool LoadNames(const std::string& dir, const char* name, std::map<char32_t, std:
   return table.ok();
 }
 
-bool LoadRomanKeywords(const std::string& dir, std::map<std::string, bool>* keywords, std::string* error) {
-  Table table(dir, "roman_keywords.tsv", 2, error);
+bool LoadRomanKeywords(const TableReader& read, std::map<std::string, bool>* keywords, std::string* error) {
+  Table table(read, "roman_keywords.tsv", 2, error);
   for (const TableRow& row : table.rows()) {
     bool hundreds;
     if (!table.Choose(row, 1, "hundreds", "y", "n", &hundreds)) return false;
@@ -1553,22 +1555,36 @@ bool IsSuffix(std::u32string_view letters, const std::vector<std::u32string>& su
   return reached[letters.size()];
 }
 
-std::optional<Data> LoadData(const std::string& dir, std::string* error) {
+std::optional<Data> LoadData(const TableReader& read, std::string* error) {
   Data data;
-  if (!LoadUnits(dir, &data, error) || !LoadWords(dir, "not_ordinal_after.tsv", &data.not_ordinal_after, error) ||
-      !LoadWords(dir, "half_before.tsv", &data.half_before, error) || !LoadMonths(dir, &data.months, error) ||
-      !LoadWords(dir, "scale_words.tsv", &data.scale_words, error) || !LoadSuffixes(dir, &data.suffixes, error) ||
-      !LoadAbbreviations(dir, &data, error) || !LoadNumberedStreets(dir, &data, error) ||
-      !LoadAcronyms(dir, &data, error) ||
-      !LoadNames(dir, "letter_names.tsv", &data.letter_names, error) || !LoadPhoneInventory(dir, &data, error) ||
-      !LoadForeignLetters(dir, &data, error) || !LoadLexicon(dir, &data, error) ||
-      !LoadStressSuffixes(dir, &data, error) || !LoadPlaceNames(dir, &data, error) ||
-      !LoadNames(dir, "address_symbols.tsv", &data.address_symbols, error) ||
-      !LoadRomanKeywords(dir, &data.roman_keywords, error) ||
-      !LoadWords(dir, "ruler_names.tsv", &data.ruler_names, error) ||
-      !LoadWords(dir, "letter_labels.tsv", &data.letter_labels, error)) {
+  if (!LoadUnits(read, &data, error) || !LoadWords(read, "not_ordinal_after.tsv", &data.not_ordinal_after, error) ||
+      !LoadWords(read, "half_before.tsv", &data.half_before, error) || !LoadMonths(read, &data.months, error) ||
+      !LoadWords(read, "scale_words.tsv", &data.scale_words, error) || !LoadSuffixes(read, &data.suffixes, error) ||
+      !LoadAbbreviations(read, &data, error) || !LoadNumberedStreets(read, &data, error) ||
+      !LoadAcronyms(read, &data, error) ||
+      !LoadNames(read, "letter_names.tsv", &data.letter_names, error) || !LoadPhoneInventory(read, &data, error) ||
+      !LoadForeignLetters(read, &data, error) || !LoadLexicon(read, &data, error) ||
+      !LoadStressSuffixes(read, &data, error) || !LoadPlaceNames(read, &data, error) ||
+      !LoadNames(read, "address_symbols.tsv", &data.address_symbols, error) ||
+      !LoadRomanKeywords(read, &data.roman_keywords, error) ||
+      !LoadWords(read, "ruler_names.tsv", &data.ruler_names, error) ||
+      !LoadWords(read, "letter_labels.tsv", &data.letter_labels, error)) {
     return std::nullopt;
   }
+  return data;
+}
+
+std::optional<Data> LoadData(const std::string& dir, std::string* error) {
+  const TableReader read = [&dir](const std::string& name, std::string* content) {
+    std::ifstream file(dir + "/" + name, std::ios::binary);
+    if (!file) return false;
+    std::ostringstream all;
+    all << file.rdbuf();
+    *content = all.str();
+    return true;
+  };
+  std::optional<Data> data = LoadData(read, error);
+  if (!data) *error = dir + "/" + *error;  // every error starts with the name of its table
   return data;
 }
 
