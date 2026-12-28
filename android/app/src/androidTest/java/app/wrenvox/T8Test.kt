@@ -27,6 +27,9 @@ private const val ROUNDS = 200
 /** Some stops are not measured: Synthesizer.onStopped says why, and one can come before Android begins the request. */
 private const val MIN_MEASURED = 150
 
+/** Long enough for a stop during a 64-frame chunk, which takes the longest to stop. See [LONG_TEXT]. */
+private const val MAX_PAUSE_MS = 2000L
+
 private const val TURN_RIGHT = "Sağa dönün."
 
 /** From the golden set, from short to long. */
@@ -38,8 +41,12 @@ private val SENTENCES = listOf(
     "800 m sonra 3. çıkıştan çıkın, ardından sağ şeritte kalın.",
 )
 
-/** Much longer than the pauses, so that every stop comes during the synthesis. */
-private val LONG_TEXT = SENTENCES.joinToString("\n")
+/**
+ * Much longer than the pauses, so that every stop comes during the synthesis. The longest sentence is the first: every
+ * clause begins with two chunks of 48 frames, and a short one ends before its first chunk of 64. On the T8 that chunk
+ * begins after about 1.3 s, estimated from the numbers in the Phase 2 plan.
+ */
+private val LONG_TEXT = SENTENCES.reversed().joinToString("\n")
 
 /**
  * How fast Wrenvox stops and begins to speak, measured through Android itself like by any other app.
@@ -81,7 +88,7 @@ class T8Test {
         var leftover = 0
         for (round in 1..ROUNDS) {
             assertEquals(TextToSpeech.SUCCESS, tts.speak(LONG_TEXT, TextToSpeech.QUEUE_FLUSH, null, "long $round"))
-            Thread.sleep(pauses.nextLong(601))
+            Thread.sleep(pauses.nextLong(MAX_PAUSE_MS + 1))
             if (round % 10 == 0 && !sameAudio(speakToEnd(TURN_RIGHT).samples(), undisturbed)) leftover++
         }
         // The last text was spoken to its end, so the synthesis thread has reported every stop.
