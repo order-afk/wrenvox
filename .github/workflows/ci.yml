@@ -129,6 +129,10 @@ jobs:
           for abi in armeabi-v7a arm64-v8a x86 x86_64; do
             scripts/check_apk.sh "android/app/build/outputs/apk/debug/app-$abi-debug.apk" "$abi"
           done
+      # On the runner itself, with a fake engine and a fake callback of Android.
+      - name: Test the request handling of the app
+        working-directory: android
+        run: ./gradlew testDebugUnitTest
       # On the runner itself, with the voice of "Write the temporary voice for the core".
       - name: Test the JNI layer
         working-directory: android
