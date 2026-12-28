@@ -22,8 +22,8 @@ endif()
 
 add_subdirectory(../frontend frontend)
 
-add_library(wrenvox_core STATIC src/ort_session.cpp src/piper_text.cpp src/piper_voice.cpp)
-target_include_directories(wrenvox_core PUBLIC src PRIVATE ../frontend/src)
+add_library(wrenvox_core STATIC src/engine.cpp src/ort_session.cpp src/piper_text.cpp src/piper_voice.cpp)
+target_include_directories(wrenvox_core PUBLIC include src PRIVATE ../frontend/src)
 # As in bench: the headers of the host package for every build, and nothing links to ONNX Runtime.
 target_include_directories(wrenvox_core SYSTEM PRIVATE ${RUNTIMES}/onnxruntime-host/include)
 target_link_libraries(wrenvox_core PUBLIC wrenvox_frontend PRIVATE ${CMAKE_DL_LIBS})
@@ -34,7 +34,7 @@ target_link_libraries(wvsay PRIVATE wrenvox_core)
 if(NOT ANDROID)
   find_package(Threads REQUIRED)
   enable_testing()
-  foreach(name piper_text piper_voice)
+  foreach(name engine piper_text piper_voice)
     add_executable(test_${name} tests/test_${name}.cpp)
     target_include_directories(test_${name} PRIVATE ../bench/tests)  # snr.h
     target_include_directories(test_${name} SYSTEM PRIVATE ${RUNTIMES}/doctest)

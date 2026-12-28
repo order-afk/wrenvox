@@ -104,8 +104,15 @@ jobs:
         run: python tools/prepare_piper_voice.py --out bench/out/voice-no-noise --no-noise
       - name: Test the core
         run: ctest --test-dir build/core --no-tests=error --output-on-failure
-      # Writes the voice folder of the core into a temporary folder. No test runs the voice.
-      - name: Test that the core gives the Piper voice the ids of piper_listen.py
+      # The cancellations once more, with checked memory accesses and a report of memory leaks. The voice is a fake one.
+      - name: Test the streaming engine with AddressSanitizer and UBSan
+        run: |
+          cmake -S core -B build/core-asan -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all"
+          cmake --build build/core-asan --parallel --target test_engine
+          ctest --test-dir build/core-asan -R '^engine$' --no-tests=error --output-on-failure
+      # Writes the voice folders of the core into a temporary folder.
+      - name: Test that the core speaks like piper_listen.py
         run: pytest tools/test_piper_parity.py -v
 
   dependency-review:
