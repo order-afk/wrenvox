@@ -245,7 +245,7 @@ Implements section 6 of the spec.
 
 `FakeVoice` gives 10 frames per id and 256 samples per frame. The value of a sample depends only on its clause and position. It can call a function before each step, which lets a test cancel at an exact moment.
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 | Situation | Expected |
 |---|---|
@@ -262,8 +262,8 @@ Implements section 6 of the spec.
 | Two threads call `Speak` at once | Both finish; their audio does not mix |
 | `rate` 0, −1, NaN, 100 | Treated as 0.25, 0.25, 1, 4 |
 
-- [ ] **Step 2:** See them fail.
-- [ ] **Step 3:** Implement. The flag is checked before and after each step of the voice. After a cancelled step, "reset, then ask":
+- [x] **Step 2:** See them fail.
+- [x] **Step 3:** Implement. The flag is checked before and after each step of the voice. After a cancelled step, "reset, then ask":
 
 ```cpp
 // A stop can belong to a request that was over before this one began. The sink knows: Android marks a request as
@@ -276,9 +276,9 @@ bool Engine::StillWanted(AudioSink* sink) {
 
   If it is still wanted, the interrupted step runs again; otherwise the result is `kStopped`.
 
-- [ ] **Step 4:** Tests PASS, also with `-fsanitize=address,undefined`, which reports memory leaks as well, and once with `-fsanitize=thread`.
-- [ ] **Step 5:** `wvsay` writes `200 m sonra 2. çıkıştan çıkın.` to a WAV file; let the project owner compare it with the file of `piper_listen.py`. It must not sound different apart from the voice's normal variation.
-- [ ] **Step 6:** Add the tests to `qa-gate`. `git commit -m "add the streaming engine"`
+- [x] **Step 4:** Tests PASS, also with `-fsanitize=address,undefined`, which reports memory leaks as well, and once with `-fsanitize=thread`.
+- [x] **Step 5:** `wvsay` writes `200 m sonra 2. çıkıştan çıkın.` to a WAV file; let the project owner compare it with the file of `piper_listen.py`. It must not sound different apart from the voice's normal variation.
+- [x] **Step 6:** Add the tests to `qa-gate`. `git commit -m "add the streaming engine"`
 
 ### Task 5: Android project and JNI
 
