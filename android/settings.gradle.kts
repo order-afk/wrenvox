@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "wrenvox"
-include(":app")
+include(":app", ":jni-test")

@@ -76,6 +76,7 @@
 | `core/src/wvsay_main.cpp` | Command-line tool: text to ids or to a WAV file |
 | `tools/prepare_piper_voice.py` | Writes the voice folder |
 | `android/app/src/main/cpp/` | JNI |
+| `android/jni-test/` | Tests of the JNI layer on the host |
 | `android/app/src/main/java/app/wrenvox/` | Service, request handling, settings |
 | `scripts/check_apk.sh`, `scripts/t8_phase2.sh` | APK rules; measuring on the tablet |
 
@@ -285,7 +286,7 @@ bool Engine::StillWanted(AudioSink* sink) {
 **Files:**
 - Create: `android/{settings.gradle.kts,build.gradle.kts,gradle.properties,gradlew,gradlew.bat}`, `android/gradle/`, `android/app/build.gradle.kts`, `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/cpp/{CMakeLists.txt,jni.cpp}`, `android/app/src/main/java/app/wrenvox/{SpeechEngine,NativeEngine}.kt`, `scripts/check_apk.sh`
 - Modify: `.gitignore`, `.github/workflows/ci.yml`
-- Test: `scripts/test_check_apk.sh`
+- Test: `scripts/test_check_apk.sh`, `android/jni-test/`
 
 **Interfaces:**
 - Consumes: `Engine`, `AudioSink`, `Frontend::Load(const TableReader&, …)`
@@ -315,6 +316,7 @@ class NativeEngine private constructor(private val handle: Long) : SpeechEngine 
 - [x] **Step 4:** Write `jni.cpp`. No C++ exception leaves it. If the Kotlin sink throws, the synthesis ends and the exception reaches the caller of `speak`.
 - [x] **Step 5:** `cd android && ./gradlew assembleDebug`, then `scripts/check_apk.sh` for each APK. Expected: four APKs, exit code 0 each.
 - [x] **Step 6:** Add `setup-java` 17, the build and the four checks to `qa-gate`. No APK is uploaded. `git commit -m "add the Android project and the JNI layer"`
+- [x] **Step 7 (added at the owner's request):** Test `jni.cpp` and `NativeEngine.kt` on the host JVM with the real core and the `--no-noise` voice: `./gradlew :jni-test:test`. Add it to `qa-gate`.
 
 ### Task 6: Request handling
 

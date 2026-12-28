@@ -14,5 +14,5 @@ __pycache__/
 .cxx/
 .idea/
 /android/build/
-/android/app/build/
+/android/*/build/
 /android/local.properties
