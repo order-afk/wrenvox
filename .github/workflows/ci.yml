@@ -114,6 +114,25 @@ jobs:
       # Writes the voice folders of the core into a temporary folder.
       - name: Test that the core speaks like piper_listen.py
         run: pytest tools/test_piper_parity.py -v
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      # The Android plugin downloads the SDK platform and the CMake version if the runner image does not have them.
+      - name: Build the app
+        working-directory: android
+        run: ./gradlew assembleDebug
+      # Only checked and never uploaded: no APK leaves the runner.
+      - name: Check the APKs
+        run: |
+          for abi in armeabi-v7a arm64-v8a x86 x86_64; do
+            scripts/check_apk.sh "android/app/build/outputs/apk/debug/app-$abi-debug.apk" "$abi"
+          done
+      # On the runner itself, with the voice of "Write the temporary voice for the core".
+      - name: Test the JNI layer
+        working-directory: android
+        run: ./gradlew :jni-test:test
 
   dependency-review:
     name: Dependency review
