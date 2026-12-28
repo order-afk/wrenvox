@@ -2,8 +2,9 @@
 # Runs the tests of the text frontend as 32-bit ARM code, and compares its readings of the golden inputs with the ones
 # of the host build.
 # Usage: ANDROID_NDK_HOME=... frontend/tests/run_arm32.sh HOST_WVFRONT     (for example build/wvfront)
-# Needs qemu-arm-static, which is in the package qemu-user-static, and doctest: run bench/scripts/fetch_runtimes.sh
-# first. The tests with a time limit are left out, because the emulator is slow.
+# Needs doctest: run bench/scripts/fetch_runtimes.sh first. Also needs qemu-arm-static, or qemu-arm if that does not
+# exist: Ubuntu 26.04 has only qemu-arm, in the package qemu-user.
+# The tests with a time limit are left out, because the emulator is slow.
 set -euo pipefail
 
 frontend="$(cd "$(dirname "$0")/.." && pwd)"
@@ -15,7 +16,8 @@ host="$1"
 [[ -x "$host" ]] || { echo "$host is not the wvfront of a host build" >&2; exit 1; }
 toolchain="${ANDROID_NDK_HOME:-}/build/cmake/android.toolchain.cmake"
 [[ -f "$toolchain" ]] || { echo "ANDROID_NDK_HOME does not point to an Android NDK" >&2; exit 1; }
-qemu="$(command -v qemu-arm-static)" || { echo "qemu-arm-static is missing: install qemu-user-static" >&2; exit 1; }
+qemu="$(command -v qemu-arm-static || command -v qemu-arm)" ||
+  { echo "qemu-arm-static and qemu-arm are missing: install qemu-user" >&2; exit 1; }
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT

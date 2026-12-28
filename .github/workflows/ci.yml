@@ -82,7 +82,7 @@ jobs:
       - name: Test the text frontend as 32-bit ARM code
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-user-static
+          sudo apt-get install -y qemu-user
           ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865 frontend/tests/run_arm32.sh build/wvfront
       # A normal install, not an editable one: the test has to read the tables that are in the package.
       - name: Install the Python module of the text frontend
