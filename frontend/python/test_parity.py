@@ -47,6 +47,9 @@ MATRIX = [
     # Acronyms, letters and Roman numerals
     "TBMM'nin", "TBMM'NİN", "ABD'ye", "ABD’ye", "NATO'ya", "İETT'nin", "PTT'den KDV'Sİ", "T.C.'nin", "K.K.T.C.", "D-100",
     "D-100'de", "E-5'ten", "A4", "3D", "Wi-Fi açık", "IV. Murat", "XV.-XVI. yüzyıl", "Bölüm XC", "C-IV. kat", "IIII. Murat",
+    # A suffix behind a letter name, and behind words that are not spelled
+    "BMW'ye", "VW'ye", "WC'de", "trt.net.tr'den", "ali@ornek.com.tr'ye", "A'dan Z'ye", "A.'dan", "B'ye", "X'ten",
+    "ornek.com'dan", "ornek.net'ten", "ornek.org'a", "ODTÜ'de", "İTÜ'ye", "O'nun",
     # Addresses of the web
     "www.trt.net.tr", "https://www.trt.net.tr/haber", "www.trt.net.tr?", "ali.veli@ornek.com", "ornek.com/a?b=1&c=2",
     # Unicode: a mark of its own, i and a dot above, both apostrophes, invisible characters

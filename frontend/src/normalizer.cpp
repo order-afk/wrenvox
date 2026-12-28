@@ -306,6 +306,18 @@ std::string ReadPhones(std::string_view text, const std::map<std::string, bool>&
   return phones->empty() ? "phones has only spaces" : "";
 }
 
+// True if `spoken` has one word for every letter of `written`, and it is the name of the letter or the end of the name:
+// the W of BMW is only "ve".
+bool NamesLetters(std::string_view written, std::string_view spoken, const std::map<char32_t, std::string>& names) {
+  const std::u32string letters = ToChars(LowerTr(written));
+  const std::vector<std::string> words = Split(spoken, ' ');
+  return std::equal(letters.begin(), letters.end(), words.begin(), words.end(), [&](char32_t cp, const auto& word) {
+    const auto name = names.find(cp);
+    return name != names.end() && Split(name->second, ' ').back() == word;
+  });
+}
+
+// Needs the names of the letters.
 bool LoadLexicon(const std::string& dir, Data* data, std::string* error) {
   Table table(dir, "lexicon.tsv", 4, error, 1);
   for (const TableRow& row : table.rows()) {
@@ -332,7 +344,10 @@ bool LoadLexicon(const std::string& dir, Data* data, std::string* error) {
       if (written == spoken) continue;
     }
     const std::string key = LookupKey(written);
-    if (!data->lexicon.insert({key, {spoken, !exact, phones, sounds_like}}).second) return table.FailTwice(row);
+    const bool spelled = NamesLetters(written, spoken, data->letter_names);
+    if (!data->lexicon.insert({key, {spoken, !exact, phones, sounds_like, spelled}}).second) {
+      return table.FailTwice(row);
+    }
     data->lexicon_tokens = std::max(data->lexicon_tokens, Tokenize(row.columns[0]).size());
     data->lexicon_bytes = std::max(data->lexicon_bytes, key.size());
   }
@@ -937,6 +952,12 @@ class Normalizer {
     }
   }
 
+  // For a word that ends with the name of a letter: the suffix does not take the stress from it. The last spoken word
+  // has only one vowel in front of the suffix, so the stressed one is the first.
+  void StressLetter(std::string_view suffix) {
+    if (!suffix.empty() && !out_.empty()) out_.back().stress_first = true;
+  }
+
   void EmitUnit(const std::string& spoken, bool front, const std::string& suffix, int begin, int end) {
     Emit(AttachHarmonized(spoken, suffix, front), begin, end);
   }
@@ -1319,10 +1340,11 @@ class Normalizer {
       if (!token.suffix.empty()) break;
     }
     if (!longest) return false;
-    const auto& [spoken, stem, phones, sounds_like] = *longest->lexeme;
+    const auto& [spoken, stem, phones, sounds_like, spelled] = *longest->lexeme;
     const std::string read = AttachHarmonized(spoken, longest->suffix, false);
     Emit(read, tokens_[pos_].begin, tokens_[pos_ + count - 1].end);
     if (!sounds_like.empty()) out_.back().sounds_like = sounds_like + read.substr(spoken.size());
+    if (spelled) StressLetter(longest->suffix);
     Leave(count);
     last_word_.clear();
     return true;
@@ -1346,12 +1368,20 @@ class Normalizer {
     return HasVowel(text) ? "" : Spell(text);
   }
 
+  struct Label {
+    std::string spoken;
+    bool spelled = false;  // spoken names the letters
+  };
+
   // A part of an address between two symbols. Addresses have no ı, so the I of "BILGI.EDU.TR" is an i.
-  std::string ReadLabel(std::string_view label) const {
+  Label ReadLabel(std::string_view label) const {
     const std::string key = LookupKey(label);
-    if (const auto found = data_.lexicon.find(key); found != data_.lexicon.end()) return found->second.spoken;
+    if (const auto found = data_.lexicon.find(key); found != data_.lexicon.end()) {
+      return {found->second.spoken, found->second.spelled};
+    }
     const std::string spelled = SpellAcronym(label);
-    return spelled.empty() ? key : spelled;
+    if (spelled.empty()) return {key, ToChars(key).size() == 1};  // the name of a vowel is the vowel
+    return {spelled, true};
   }
 
   // The scheme, the user name, "www.", the port and the path are silent.
@@ -1371,32 +1401,43 @@ class Normalizer {
     const Token& token = tokens_[pos_];
     const std::u32string address = ToChars(token.kind == Kind::Url ? HostOf(token.text) : token.text);
     std::string spoken;
+    bool spelled = false;  // the last part names the letters: "tr" but not "com"
     for (size_t begin = 0, end; begin < address.size(); begin = end) {
       end = begin + 1;
-      std::string part;
+      Label part;
       if (IsDigit(address[begin]) || IsLetter(address[begin])) {
         const auto same_kind = IsDigit(address[begin]) ? IsDigit : IsLetter;
         while (end < address.size() && same_kind(address[end])) ++end;
         const std::string text = Encode(&address[begin], end - begin);
-        part = same_kind == IsDigit ? ReadDigits(text) : ReadLabel(text);
+        part = same_kind == IsDigit ? Label{ReadDigits(text)} : ReadLabel(text);
       } else if (const auto name = data_.address_symbols.find(address[begin]); name != data_.address_symbols.end()) {
-        part = name->second;
+        part.spoken = name->second;
       }
-      if (!spoken.empty() && !part.empty()) spoken += ' ';
-      spoken += part;
+      if (part.spoken.empty()) continue;
+      if (!spoken.empty()) spoken += ' ';
+      spoken += part.spoken;
+      spelled = part.spelled;
     }
     const Token* suffix = FindDetachedSuffix(pos_ + 1);
     Emit(AttachHarmonized(spoken, suffix ? suffix->text : "", false), token.begin, (suffix ? *suffix : token).end);
+    if (suffix && spelled) StressLetter(suffix->text);
     Leave(suffix ? 3 : 1);
     last_word_.clear();
+  }
+
+  // True for "A'dan": the name of a vowel is the vowel, so SpellAcronym does not spell it. "O'nun" is the pronoun with a
+  // respectful capital. Only its suffixes begin with n, except for the genitive of the letter, which nobody can tell
+  // apart from it.
+  bool IsVowelWithSuffix(std::string_view text, std::string_view suffix) const {
+    const std::u32string letter = ToChars(text), letters = ToChars(LowerTr(suffix));
+    return letter.size() == 1 && IsVowel(letter[0]) && IsSuffix(letters, data_.suffixes) &&
+           !(LowerTr(letter[0]) == U'o' && letters[0] == U'n');
   }
 
   // True if the letter at pos_ is no initial, so that the period behind it can end the sentence: "Plan B. Sonra".
   bool IsLabel() const { return data_.letter_labels.count(last_word_) > 0 || IsHouseLetter(pos_); }
 
   // A word in capitals. The period behind a single letter is silent if a word follows: "M. Kemal", "T.C.'nin".
-  // A suffix does not take the stress from the last letter of a spelled one. The word of that letter has only one vowel
-  // of its own, so it is the first one.
   void ReadCapitals() {
     const Token& token = tokens_[pos_];
     std::string suffix = token.suffix;
@@ -1415,7 +1456,7 @@ class Normalizer {
     const std::string text =
         spelled.empty() ? LowerTr(token.text + suffix) : AttachHarmonized(spelled, suffix, false);
     Emit(text, token.begin, end);
-    if (!spelled.empty() && !suffix.empty() && !out_.empty()) out_.back().stress_first = true;
+    if (!spelled.empty() || IsVowelWithSuffix(token.text, suffix)) StressLetter(suffix);
     last_word_ = text;
     Leave(count);
   }

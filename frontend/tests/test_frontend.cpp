@@ -205,6 +205,67 @@ TEST_CASE("a suffix behind a spelled acronym leaves the stress on the last lette
   }
 }
 
+TEST_CASE("a suffix behind any spoken letter name leaves the stress on the letter") {
+  struct Letters {
+    std::string input, reading, phones;
+  };
+  const Letters rows[] = {
+      // An entry of lexicon.tsv that names the letters.
+      {"BMW'ye", "be me veye", "bˈe mˈe vˈeje"},
+      {"bmw’den", "be me veden", "bˈe mˈe vˈeden"},
+      {"BMW", "be me ve", "bˈe mˈe vˈe"},
+      // The entry for WC has no suffixes, so these two are spelled by letter_names.tsv.
+      {"VW'ye", "ve çift veye", "vˈe tʃˈift vˈeje"},
+      {"WC'de", "çift ve cede", "tʃˈift vˈe dʒˈede"},
+      // The last part of an address.
+      {"trt.net.tr'den", "te re te nokta net nokta te reden", "tˈe ɾˈe tˈe noktˈa nˈet noktˈa tˈe ɾˈeden"},
+      {"https://www.trt.net.tr/haber'den", "te re te nokta net nokta te reden",
+       "tˈe ɾˈe tˈe noktˈa nˈet noktˈa tˈe ɾˈeden"},
+      {"ali@ornek.com.tr'ye", "ali et ornek nokta kom nokta te reye",
+       "alˈi ˈet oɾnˈec noktˈa kˈom noktˈa tˈe ɾˈeje"},
+      {"www.ornek.fr'den", "ornek nokta fe reden", "oɾnˈec noktˈa fˈe ɾˈeden"},
+      {"www.ornek.bmw'ye", "ornek nokta be me veye", "oɾnˈec noktˈa bˈe mˈe vˈeje"},
+      // A single letter.
+      {"A'dan Z'ye", "adan zeye", "ˈadan zˈeje"},
+      {"A’dan", "adan", "ˈadan"},
+      {"A.'dan", "adan", "ˈadan"},
+      {"Plan A'daki", "Plan adaki", "plˈan ˈadaci"},
+      {"B'ye", "beye", "bˈeje"},
+      {"E'den", "eden", "ˈeden"},
+      {"X'ten", "iksten", "ˈicsten"},
+      {"O'dan", "odan", "ˈodan"},
+  };
+  for (const Letters& row : rows) {
+    CAPTURE(row.input);
+    CHECK(TestFrontend().Normalize(row.input) == row.reading);
+    CHECK(TestFrontend().Normalize(row.reading) == row.reading);
+    CHECK(Ipa(row.input) == row.phones);
+    for (const Word& word : TestFrontend().Process(row.input)) CHECK(HasValidPhones(word));
+  }
+}
+
+TEST_CASE("a suffix behind a word that is not spelled takes the stress") {
+  const Row rows[] = {
+      {"ornek.com'dan", "oɾnˈec noktˈa komdˈan"},
+      {"ornek.net'ten", "oɾnˈec noktˈa nettˈen"},
+      {"ornek.org'a", "oɾnˈec noktˈa oɾɡˈa"},
+      {"trt.com'dan", "tˈe ɾˈe tˈe noktˈa komdˈan"},  // only the last part counts
+      {"ODTÜ'de", "odtydˈe"},
+      {"İTÜ'ye", "ityjˈe"},
+      {"WhatsApp'tan", "vatsaptˈan"},
+      {"evden", "evdˈen"},
+      {"adan", "adˈan"},
+      // The pronoun "o" with a respectful capital, not the letter.
+      {"O'nun", "onˈun"},
+      {"O'na", "onˈa"},
+      {"O'ndan", "ondˈan"},
+  };
+  for (const Row& row : rows) {
+    CAPTURE(row.input);
+    CHECK(Ipa(row.input) == row.expected);
+  }
+}
+
 TEST_CASE("a stray combining mark does not make the reading unstable") {
   // The mark does not fit the letter that was written, but it fits the one that is spoken: ü and U+0302 are no letter,
   // but harmony turns the ü into i.

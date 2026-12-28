@@ -37,6 +37,7 @@ struct Lexeme {
   bool stem = false;       // suffixes can follow
   std::string phones;      // empty if the phones follow from the spelling
   std::string sounds_like;  // for Spoken
+  bool spelled = false;    // spoken names the letters: "be me ve" for BMW
 };
 
 // The phones column of lexicon.tsv.
@@ -120,7 +121,8 @@ struct Spoken {
   int end;
   Boundary after;
   std::string sounds_like;  // the word that gives the phones if text does not: "check-in" for "çekin"
-  bool stress_first = false;  // the first vowel is stressed, whatever the rules say: "meden" of "ATM'den"
+  bool stress_first = false;  // the first vowel is stressed, whatever the rules say: a letter name with a suffix, as
+                              // "meden" of "ATM'den"
 };
 
 // Reads numbers, dates, times, percentages, amounts, units, abbreviations, foreign names and addresses:
