@@ -277,7 +277,7 @@ bool Engine::StillWanted(AudioSink* sink) {
   If it is still wanted, the interrupted step runs again; otherwise the result is `kStopped`.
 
 - [x] **Step 4:** Tests PASS, also with `-fsanitize=address,undefined`, which reports memory leaks as well, and once with `-fsanitize=thread`.
-- [ ] **Step 5:** `wvsay` writes `200 m sonra 2. çıkıştan çıkın.` to a WAV file; let the project owner compare it with the file of `piper_listen.py`. It must not sound different apart from the voice's normal variation.
+- [x] **Step 5:** `wvsay` writes `200 m sonra 2. çıkıştan çıkın.` to a WAV file; let the project owner compare it with the file of `piper_listen.py`. It must not sound different apart from the voice's normal variation.
 - [x] **Step 6:** Add the tests to `qa-gate`. `git commit -m "add the streaming engine"`
 
 ### Task 5: Android project and JNI
