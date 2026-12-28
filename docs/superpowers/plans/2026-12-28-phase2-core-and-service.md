@@ -392,8 +392,8 @@ object Turkish {
 | `GET_SAMPLE_TEXT` | `LANG_AVAILABLE`, `sampleText` = `İki yüz metre sonra sağa dönün.` |
 | Settings screen | Platform views, no Compose. Voice state (loading, ready, or the error with the folder and the `adb push` command), a text field with a Speak button that goes through `TextToSpeech` like any other app, and a button that opens Android's text-to-speech settings |
 
-- [ ] **Step 1: Write the device test.** Through `TextToSpeech(context, listener, context.packageName)`: `setLanguage(Locale("tr", "TR"))` and `setLanguage(Locale("tr"))` succeed, `Locale.US` is `LANG_NOT_SUPPORTED`, `voices` has exactly `tr-TR`; with a `--no-noise` voice, `Sağa dönün.` ends with `onDone` and gives audio through `onAudioAvailable`.
-- [ ] **Step 2:** `./gradlew assembleDebugAndroidTest`. Expected: build error. **Step 3:** Implement. **Step 4:** The build passes, `check_apk.sh` still passes, and `qa-gate` builds the device tests.
+- [x] **Step 1: Write the device test.** Through `TextToSpeech(context, listener, context.packageName)`: `setLanguage(Locale("tr", "TR"))` and `setLanguage(Locale("tr"))` succeed, `Locale.US` is `LANG_NOT_SUPPORTED`, `voices` has exactly `tr-TR`; with a `--no-noise` voice, `Sağa dönün.` ends with `onDone` and gives audio through `onAudioAvailable`.
+- [x] **Step 2:** `./gradlew assembleDebugAndroidTest`. Expected: build error. **Step 3:** Implement. **Step 4:** The build passes, `check_apk.sh` still passes, and `qa-gate` builds the device tests.
 - [ ] **Step 5 (needs the tablet):** Open the app once so that Android creates its folder, then:
 
 ```bash
@@ -402,7 +402,7 @@ adb push bench/out/voice/. /sdcard/Android/data/app.wrenvox.debug/files/voice/
 ```
 
   Ask the project owner to choose Wrenvox in Android's text-to-speech settings and press "Bir örnek dinle". Expected: the button is enabled and the sentence is spoken.
-- [ ] **Step 6:** `git commit -m "register Wrenvox as a system voice"`
+- [x] **Step 6:** `git commit -m "register Wrenvox as a system voice"`
 
 ### Task 8: Measuring on the tablet
 

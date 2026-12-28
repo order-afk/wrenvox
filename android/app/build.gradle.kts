@@ -3,6 +3,9 @@
 // writes one APK for each ABI into app/build/outputs/apk/debug. scripts/check_apk.sh checks them.
 //   ./gradlew testDebugUnitTest
 // runs the tests in src/test on this computer. They need no voice.
+//   ./gradlew connectedDebugAndroidTest
+// runs the tests in src/androidTest on a connected device and then removes the app, and its voice folder with it.
+// EngineContractTest.kt says which voice they need.
 plugins {
     alias(libs.plugins.android.application)
 }
@@ -25,6 +28,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         externalNativeBuild {
             cmake {
@@ -80,6 +84,8 @@ android {
 
 dependencies {
     testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.test.runner)
 }
 
 val checkRuntimes = tasks.register("checkRuntimes") {
