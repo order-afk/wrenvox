@@ -3,6 +3,7 @@
 - Spec: `docs/superpowers/specs/2026-12-26-wrenvox-design.md`
 - Phase 0 plan: `docs/superpowers/plans/2026-12-26-phase0-t8-benchmark.md`
 - Phase 1 plan: `docs/superpowers/plans/2026-12-26-phase1-text-frontend.md`
+- Phase 2 plan: `docs/superpowers/plans/2026-12-28-phase2-core-and-service.md`
 
 **One session, one task.** Finish one task of a plan, show the result and stop.
 
