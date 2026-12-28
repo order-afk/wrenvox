@@ -20,6 +20,10 @@ target_include_directories(wrenvox_frontend PUBLIC include PRIVATE src)
 # The Python module is a shared library and links this one.
 set_target_properties(wrenvox_frontend PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+if(NOT PROJECT_IS_TOP_LEVEL)
+  return()  # core/CMakeLists.txt needs only the library.
+endif()
+
 add_executable(wvfront src/wvfront_main.cpp)
 target_link_libraries(wvfront PRIVATE wrenvox_frontend)
 

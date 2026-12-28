@@ -16,8 +16,6 @@ from typing import NamedTuple
 import onnx
 import onnx.utils
 
-from skeleton import SIZES, build_skeleton
-
 # For measurement only: this voice goes into no package.
 PIPER_URL = (
     "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
@@ -98,6 +96,8 @@ def split_piper(src: Path, out_dir: Path) -> SplitInfo:
 
 
 def main(out_dir: Path) -> None:
+    from skeleton import SIZES, build_skeleton  # here, because tools/prepare_piper_voice.py needs no PyTorch
+
     print(split_piper(fetch_piper(out_dir), out_dir))
     for size in SIZES:
         print(f"wv_{size}: {build_skeleton(size, out_dir)} parameters")
