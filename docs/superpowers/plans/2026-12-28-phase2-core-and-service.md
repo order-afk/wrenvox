@@ -309,12 +309,12 @@ class NativeEngine private constructor(private val handle: Long) : SpeechEngine 
 
   - `scripts/check_apk.sh APK ABI`, exit code 0 if everything below is right
 
-- [ ] **Step 1: Write the test of `check_apk.sh`** with small ZIP files and fake `aapt2` and `readelf` commands. It must reject: a file ending in `.onnx`; a library folder of another ABI; `libonnxruntime4j_jni.so`; a missing `libwrenvox.so` or `libonnxruntime.so`; a missing `assets/units.tsv`; any `uses-permission`; a 64-bit library with a `LOAD` alignment below `0x4000`.
-- [ ] **Step 2:** See it fail, write the script, see it PASS.
-- [ ] **Step 3:** Create the Gradle project. Take the wrapper and its `distributionSha256Sum` from `bt-gps-deck`. `ndkVersion = "29.0.14206865"`, CMake 3.31.5, JDK 17, `splits.abi` with the four ABIs and no universal APK, CMake target `wrenvox` only. Assets come from `frontend/data`, `jniLibs` from `bench/third_party/runtimes/onnxruntime-android/jni`, without `libonnxruntime4j_jni.so`. If the runtimes are missing, the build stops and names `bench/scripts/fetch_runtimes.sh`.
-- [ ] **Step 4:** Write `jni.cpp`. No C++ exception leaves it. If the Kotlin sink throws, the synthesis ends and the exception reaches the caller of `speak`.
-- [ ] **Step 5:** `cd android && ./gradlew assembleDebug`, then `scripts/check_apk.sh` for each APK. Expected: four APKs, exit code 0 each.
-- [ ] **Step 6:** Add `setup-java` 17, the build and the four checks to `qa-gate`. No APK is uploaded. `git commit -m "add the Android project and the JNI layer"`
+- [x] **Step 1: Write the test of `check_apk.sh`** with small ZIP files and fake `aapt2` and `readelf` commands. It must reject: a file ending in `.onnx`; a library folder of another ABI; `libonnxruntime4j_jni.so`; a missing `libwrenvox.so` or `libonnxruntime.so`; a missing `assets/units.tsv`; any `uses-permission`; a 64-bit library with a `LOAD` alignment below `0x4000`.
+- [x] **Step 2:** See it fail, write the script, see it PASS.
+- [x] **Step 3:** Create the Gradle project. Take the wrapper and its `distributionSha256Sum` from `bt-gps-deck`. `ndkVersion = "29.0.14206865"`, CMake 3.31.5, JDK 17, `splits.abi` with the four ABIs and no universal APK, CMake target `wrenvox` only. Assets come from `frontend/data`, `jniLibs` from `bench/third_party/runtimes/onnxruntime-android/jni`, without `libonnxruntime4j_jni.so`. If the runtimes are missing, the build stops and names `bench/scripts/fetch_runtimes.sh`.
+- [x] **Step 4:** Write `jni.cpp`. No C++ exception leaves it. If the Kotlin sink throws, the synthesis ends and the exception reaches the caller of `speak`.
+- [x] **Step 5:** `cd android && ./gradlew assembleDebug`, then `scripts/check_apk.sh` for each APK. Expected: four APKs, exit code 0 each.
+- [x] **Step 6:** Add `setup-java` 17, the build and the four checks to `qa-gate`. No APK is uploaded. `git commit -m "add the Android project and the JNI layer"`
 
 ### Task 6: Request handling
 

@@ -9,3 +9,10 @@ bench/third_party/runtimes/
 *.wav
 __pycache__/
 *.whl
+.gradle/
+.kotlin/
+.cxx/
+.idea/
+/android/build/
+/android/app/build/
+/android/local.properties
