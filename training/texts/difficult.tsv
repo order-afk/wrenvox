@@ -1,0 +1,205 @@
+# Words that are easily read wrongly, each in a short sentence. The project owner listens to the clips of all of them.
+# Columns: word as it is spoken, the reading that is right, text.
+# The reading is written as wrenvox_frontend.to_ipa does. It may have a long vowel (ː) where the frontend reads a short
+# one, but nothing else may differ: python -m wrenvox_train.texts --check lists those words.
+kâr	cˈaːɾ	Bakkal bu ay çok az kâr etti, buna rağmen kapısını erken açtı.
+hâlâ	haːlˈaː	Saat gece yarısını geçti, misafirler hâlâ salonda oturuyor.
+lağım	ɫaˈɯm	Sokaktaki eski lağım borusu patladı, ekipler gece boyu çalıştı.
+Beyoğlu	bejoːɫˈu	Akşam Beyoğlu sokakları çok kalabalık, tramvay ağır ağır ilerliyordu.
+dükkân	dyccˈaːn	Köşedeki küçük dükkân yirmi yıl aynı yerde kaldı.
+rüzgâr	ɾyzɟˈaːɾ	Öğleden sonra sert bir rüzgâr çıktı, şemsiyeler uçtu.
+kâğıt	caːˈɯt	Yazıcıda kâğıt bitmiş, dolaptan yeni bir paket getirdim.
+mekân	mecˈaːn	Konser için denize bakan geniş bir mekân arıyorlar.
+hikâye	hicaːjˈe	Dedem her akşam ocağın başında bize bir hikâye anlatıyordu.
+kâtip	caːtˈip	Genç kâtip mektubu temize çekti ve müdüre uzattı.
+kâse	caːsˈe	Masanın ortasında bir kâse yoğurt ve taze ekmek duruyordu.
+kâbus	caːbˈus	Çocuk gece bir kâbus gördü, annesinin yanına koştu.
+kâinat	caːinˈat	Şair bu dizede kâinat içindeki küçük yerimizi anlatıyor.
+kâfi	caːfˈi	Bu kadar odun kış için kâfi, artanını komşuya verelim.
+kâhya	caːhjˈa	Çiftlikteki yaşlı kâhya atları kendi eliyle tımar ediyordu.
+bekâr	becˈaːɾ	Amcam uzun yıllar bekâr yaşadı, kırkından sonra evlendi.
+imkân	imcˈaːn	Bu iş bana yeni şehirler görmek için imkân verdi.
+sükûnet	sycuːnˈet	Fırtınadan sonra limana derin bir sükûnet çöktü.
+mahkûm	mahcˈuːm	Filmdeki mahkûm bir kaşık ile uzun bir tünel kazıyor.
+tezgâh	tezɟˈaːh	Dokumacı eski tezgâh başında bütün gün kilim dokuyor.
+güzergâh	ɟyzeɾɟˈaːh	Kar yüzünden otobüsün izlediği güzergâh bugün değişti.
+yadigâr	jaːdiɟˈaːɾ	Bu cep saati bana büyük dedemden yadigâr kaldı.
+hükûmet	hycuːmˈet	Akşam haberlerine göre hükûmet yeni bir yasa hazırlıyor.
+hâkim	haːcˈim	Mahkemede hâkim iki tarafı da uzun uzun dinledi.
+âlem	aːlˈem	Çocuğun kurduğu hayal içinde renkli bir âlem yaşıyordu.
+âdet	aːdˈet	Bizim köyde âdet belli, misafire önce su verilir.
+âşık	aːʃˈɯk	Genç âşık sazını aldı, köy meydanında türkü söyledi.
+şikâyet	ʃicaːjˈet	Komşular gürültü için belediyeye şikâyet dilekçesi yazdı.
+efkâr	efcˈaːɾ	Yağmurlu günlerde içime garip bir efkâr çöküyor.
+aşikâr	aːʃicˈaːɾ	Sonuç aşikâr, bu köprünün onarılması gerekiyor.
+sanatkâr	sanatcˈaːɾ	Yaşlı sanatkâr bakırı ağır ağır dövüyor, desen çiziyor.
+hünkâr	hyncˈaːɾ	Tarih kitabında hünkâr için yapılan köşk de geçiyor.
+bestekâr	bestecˈaːɾ	Genç bestekâr ilk şarkısını annesi için yazmış.
+tövbekâr	tøvbecˈaːɾ	Eski kumarcı tövbekâr oldu, köyüne dönüp çiftçilik yaptı.
+dergâh	deɾɟˈaːh	Tepedeki eski dergâh bugün küçük bir müze olarak açık.
+ağaç	aˈatʃ	Bahçedeki en yaşlı ağaç geçen kış yıldırım yüzünden kurudu.
+ağabey	aabˈej	Küçükken ağabey dediğim komşumuz bugün okul müdürü.
+ağır	aˈɯɾ	Bu bavul çok ağır, içine taş mı koydun diye sordu.
+bağırıyor	baɯɾˈɯjoɾ	Pazarcı uzaktan bağırıyor, karpuzların tatlı olduğunu söylüyor.
+çağırdı	tʃaɯɾdˈɯ	Annem bizi yemeğe çağırdı, oyunu yarıda bıraktık.
+doğru	doːɾˈu	Yaptığın hesap doğru, yalnız son satırı yeniden yaz.
+doğmadı	dˈoːmadɯ	Güneş daha doğmadı, balıkçılar ise denize açıldı.
+doğmuyor	dˈoːmujoɾ	Kışın bu vadide güneş saat dokuzdan önce doğmuyor.
+boğmadı	bˈoːmadɯ	Sel bu kez tarlaları boğmadı, ekinler ayakta kaldı.
+sağmadı	sˈaːmadɯ	Çoban bu sabah keçileri sağmadı, hayvanlar hastaydı.
+sığmadı	sˈɯːmadɯ	Yeni dolap kapıdan sığmadı, parça parça içeri aldık.
+sığmıyor	sˈɯːmɯjoɾ	Kitaplar rafa sığmıyor, bir raf daha yapmak gerekiyor.
+yığmadı	jˈɯːmadɯ	Köylü otları bu yıl ambara yığmadı, tarlada bıraktı.
+yağmıyor	jˈaːmɯjoɾ	Bu ay hiç yağmur yağmıyor, toprak çatladı.
+yağdı	jaːdˈɯ	Bütün gece lapa lapa kar yağdı, yollar kapandı.
+eğitim	ejitˈim	Kursta iki hafta eğitim aldık, sonra işe başladık.
+eğlence	ejlendʒˈe	Köy meydanında akşam büyük bir eğlence düzenlendi.
+eğri	ejɾˈi	Duvardaki resim eğri duruyor, sağ ucunu yukarı kaldır.
+iğne	iːnˈe	Terzinin yakasında her zaman bir iğne takılı oluyordu.
+iğde	iːdˈe	Yol kenarına dizili iğde ağaçları haziranda mis kokar.
+çiğ	tʃˈiː	Sabah otların üstüne çiğ düştü, ayakkabılarımız ıslandı.
+çiğdem	tʃiːdˈem	Karların arasından ilk çiğdem başını çıkardı.
+düğme	dyːmˈe	Gömleğimden bir düğme koptu, aynı renkte iplik aradım.
+düğün	dyˈyn	Köydeki düğün üç gün sürdü, davullar hiç susmadı.
+öğle	øːlˈe	Bugün öğle yemeğinde mercimek çorbası ve pilav var.
+öğrenci	øːɾendʒˈi	Yeni öğrenci sınıfın arkasında sessiz sessiz oturuyordu.
+öğüt	øˈyt	Ustamdan aldığım en değerli öğüt acele etmemekti.
+göğüs	ɟøˈys	Yüzerken göğüs kaslarını doğru kullanmak gerekir.
+böğürtlen	bøyɾtlˈen	Dere kenarında böğürtlen topladık, ellerimiz mora boyandı.
+söğüt	søˈyt	Göl kıyısındaki söğüt dallarını suya kadar uzatmış.
+soğuk	soˈuk	Dışarısı çok soğuk, atkını ve eldivenini almalısın.
+soğan	soˈan	Çorbaya ince doğranmış bir soğan ve limon ekledim.
+boğaz	boˈaz	Hasta boğaz ağrısı yüzünden iki gün konuşamadı.
+oğlan	oːɫˈan	Küçük oğlan topunu dereye düşürdü ve arkasından baktı.
+yoğurt	joˈuɾt	Yaz sıcağında soğuk yoğurt çorbası iyi gider.
+yoğun	joˈun	Bugün yollar çok yoğun, erken çıkmak en iyisi.
+uğur	uˈuɾ	Kapıya asılan at nalının uğur getirdiği söylenir.
+uğultu	uuɫtˈu	Eski evin bacasından gece garip bir uğultu geliyordu.
+tuğla	tuːɫˈa	Usta duvara son bir tuğla koydu ve geri çekildi.
+tuğ	tˈuː	Müzede bir at kuyruğu gördüm, eski bir tuğ parçasıymış.
+buğday	buːdˈaj	Tarladaki buğday sarardı, hasat haftaya başlıyor.
+buğu	buˈu	Kışın camda oluşan buğu üstüne resim çiziyorduk.
+sığ	sˈɯː	Göl kıyıda sığ, ortaya doğru çabuk derinleşiyor.
+çığ	tʃˈɯː	Dün yamaçtan çığ düştü, dağ yolu iki gün kapalı.
+sığır	sɯˈɯɾ	Çayırda on iki sığır ve bir de tay otluyordu.
+kağnı	kaːnˈɯ	Eski bir kağnı köy müzesinin bahçesinde duruyor.
+bağımsız	baɯmsˈɯz	Kasabada küçük ve bağımsız bir dergi çıkıyor.
+sağlık	saːɫˈɯk	Köydeki sağlık ocağı haftada üç gün açık.
+yağlı	jaːɫˈɯ	Usta elindeki yağlı bezi bırakıp çayını aldı, yağlı ellerini sildi.
+tığ	tˈɯː	Ninem elinde tığ, dizinde yumak, kapıda oturuyordu.
+fotoğraf	fotoːɾˈaf	Eski bir fotoğraf buldum, dedem yirmi yaşında.
+biyografi	bijoɡɾafˈi	Ünlü bir dağcı için yazılmış kalın bir biyografi okuyorum.
+Niğde	nˈiːde	Yolumuz bu kez Niğde üzerinden geçti, elma aldık.
+Iğdır	ˈɯːdɯɾ	Geçen bahar Iğdır ovasında kayısılar erken çiçek açtı.
+Muğla	mˈuːɫa	Yaz tatilinde Muğla köylerini bisikletle gezdik.
+millî	millˈiː	Bu akşam millî takım kendi sahasında oynuyor.
+resmî	ɾesmˈiː	Karar yarın resmî bir yazı ile duyurulacak.
+dinî	diːnˈiː	Müzede dinî yapıların eski çizimleri sergileniyor.
+tarihî	taːɾihˈiː	Kasabanın tarihî çarşısı geçen yıl onarıldı.
+edebî	edebˈiː	Dergide edebî yazılar ve kısa öyküler yer alıyor.
+ebedî	ebedˈiː	Dağın tepesindeki ebedî karlar yazın da kalkmıyor.
+şiir	ʃiˈiɾ	Kardeşim okul gecesinde uzun bir şiir okudu.
+şair	ʃaːˈiɾ	Genç şair ilk kitabını kendi parasıyla bastırdı.
+saat	saˈat	Duvardaki saat beş dakika geri kalıyor.
+fiil	fiˈil	Bu cümlede fiil sonda, özne başta yer alıyor.
+cemaat	dʒemaːˈat	Cenazede büyük bir cemaat toplandı, meydan doldu.
+kanaat	kanaːˈat	Uzmanlar bu konuda ortak bir kanaat bildirdi.
+itaat	itaːˈat	Köpek sahibine itaat ediyor, otur deyince oturuyor.
+müdafaa	mydaːfaˈa	Avukat uzun bir müdafaa yazdı, mahkemeye sundu.
+faaliyet	faaːlijˈet	Dernek bu yıl on beş köyde faaliyet gösterdi.
+maaş	maˈaːʃ	Yeni işinde maaş her ayın ilk günü yatıyor.
+muayene	muaːjenˈe	Doktor kısa bir muayene yaptı ve bir şurup yazdı.
+şuur	ʃuˈuːɾ	Kazadan sonra yaralının şuur kaybı uzun sürmedi.
+tabiat	tabiːˈat	Kitapta tabiat sevgisi sade bir anlatım ile işleniyor.
+ziraat	ziɾaːˈat	Kardeşi ziraat okudu, şimdi fidan yetiştiriyor.
+teessüf	teessˈyf	Mektupta derin bir teessüf dile getiriliyordu.
+taahhüt	taahhˈyt	Usta işi altı ayda bitirmeyi taahhüt etti.
+mahalle	mahallˈe	Bütün mahalle akşam sokağa çıktı, ateş yakıldı.
+müddet	myddˈet	Bir müddet yağmurun dinmesini bekledik, sonra yürüdük.
+dikkat	dikkˈat	Bu işte en önemli şey sabır ve dikkat dedi usta.
+hassas	hassˈaːs	Kuyumcunun terazisi çok hassas, bir saç teli bile ibreyi oynatır.
+şeffaf	ʃeffˈaːf	Kutunun kapağı şeffaf, içindeki taşlar görünüyor.
+serbest	seɾbˈest	Müzeye pazar günü giriş serbest, kapılar onda açılıyor.
+müsaade	mysaːadˈe	Ev sahibinden müsaade istedik ve erken kalktık.
+hatıra	haːtɯɾˈa	Bu taşı deniz kıyısından bir hatıra diye aldım.
+tahmin	tahmˈin	Yarışın sonucunu kimin kazanacağını tahmin edemedik.
+ihtiyaç	ihtijˈatʃ	Yeni okulun kitaba ve sıraya ihtiyaç duyduğu yazıldı.
+müthiş	mythˈiʃ	Tepeden bakınca vadinin müthiş bir görünümü var.
+sahur	sahˈuɾ	Davulcu sahur vakti sokak sokak dolaşıyor.
+ıhlamur	ɯhɫamˈuɾ	Boğazım şişince annem bana ıhlamur kaynatıyordu.
+ihracat	ihɾaːdʒˈat	Fındık bu yıl ihracat listesinin başında yer aldı.
+tahta	tahtˈa	Çocuklar tahta kaşıklara renkli yüzler çizdi.
+sabah	sabˈah	Her sabah aynı kuş balkonumun önünde ötüyor.
+hafta	haftˈa	Geçen hafta köyde bağ bozumu başladı, sepetler doldu.
+nohut	nohˈut	Annem akşamdan nohut ıslattı, yarın pilava katacak.
+jandarma	ʒandaɾmˈa	Dağda kaybolan iki genci jandarma ekipleri buldu.
+ajanda	aʒandˈa	Yeni yıl için küçük bir ajanda aldım, kapağı mavi.
+garaj	ɡaɾˈaʒ	Evin altındaki garaj iki araba alacak kadar geniş.
+bagaj	baɡˈaʒ	Otobüste bagaj yeri dolmuş, çantayı kucağıma aldım.
+bej	bˈeʒ	Koltuğa bej bir örtü aldık, perdeler ise yeşil.
+jilet	ʒilˈet	Babam eski bir jilet kutusunda düğme saklıyor.
+enerji	eneɾʒˈi	Çatıdaki paneller evin bütün enerji ihtiyacını karşılıyor.
+jambon	ʒambˈon	Dolapta iki dilim jambon ve bir parça peynir kaldı.
+jeton	ʒetˈon	O yıllarda telefon kulübeleri jeton istiyordu.
+abajur	abaʒˈuɾ	Köşedeki abajur odaya yumuşak bir ışık veriyor.
+mesaj	mesˈaʒ	Telefonuma bilinmeyen bir numaradan mesaj geldi.
+viraj	viɾˈaʒ	Köyün girişindeki viraj çok keskin, yavaş geçin.
+baraj	baɾˈaʒ	Bu yaz baraj suyu en düşük düzeye indi.
+tren	tɾˈen	Gece treni gecikti, tren sabaha karşı geldi.
+spor	spˈoɾ	Her sabah yarım saat spor yapmak bana iyi geliyor.
+stres	stɾˈes	Sınav haftasında stres yüzünden az uyudum.
+sprey	spɾˈej	Çiçeklere sprey şişesiyle su verdim.
+grup	ɡɾˈup	Müzeyi gezen grup rehberin arkasından yürüyordu.
+kravat	kɾavˈat	Düğün için mavi bir kravat ve beyaz gömlek aldı.
+elektrik	electɾˈic	Fırtınada bir direk devrildi, elektrik gece geldi.
+ekspres	ecspɾˈes	Ankara yönüne giden ekspres bu istasyonda durmuyor.
+strateji	stɾateʒˈi	Satrançta iyi bir strateji ilk hamlede kurulur.
+profesör	pɾofesˈøɾ	Yaşlı profesör dersini hep ayakta anlatıyor.
+kontrol	kontɾˈol	Pilot kalkıştan önce bütün göstergeleri kontrol etti.
+program	pɾoɡɾˈam	Bu akşamki program canlı yayında sunulacak.
+brokoli	bɾokolˈi	Buharda pişen brokoli rengini daha iyi koruyor.
+kredi	cɾedˈi	Evi almak için bankadan on yıllık kredi çektiler.
+prens	pɾˈens	Masalın sonunda prens kendi ülkesine dönüyor.
+tıraş	tɯɾˈaʃ	Berberde tıraş sırası çok uzun, bir saat bekledim.
+hayal	hajˈaːl	Çocukken uzak denizlerde gezdiğimi hayal ediyordum.
+kalp	kˈalp	Doktor kalp atışlarını uzun uzun dinledi.
+petrol	petɾˈol	Körfezde petrol arayan gemi dün limana girdi.
+rol	ɾˈol	Genç oyuncu bu filmde küçük bir rol aldı.
+lale	laːlˈe	Bahçenin kenarına kırmızı ve sarı lale dikildi.
+mesafe	mesaːfˈe	İki köy arasındaki mesafe kuş uçuşu on kilometre.
+cumhuriyet	dʒumhuːɾijˈet	Ders kitabında cumhuriyet dönemi ayrı bir bölümde.
+sanayi	sanaːjˈi	Şehrin doğusunda yeni bir sanayi bölgesi kuruluyor.
+haziran	haziːɾˈan	Bu yıl haziran serin geçti, denize az girdik.
+daire	daːiɾˈe	Üçüncü kattaki daire üç yıl boş kaldı.
+vesaire	vesˈaːiɾe	Kalem, silgi, cetvel vesaire, tümü çantada olsun.
+kilometre	cilomˈetɾe	Köye varmak için daha beş kilometre yürüdük.
+istiklal	isticlˈaːl	Meydandaki anıt istiklal günlerini anlatıyor.
+bugün	bˈuɟyn	Dün çok yağdı, bugün güneş yüzünü gösterdi.
+yarın	jˈaɾɯn	İşin kalanını yarın bitiririz, şimdi dinlenelim.
+sonra	sˈonɾa	Önce ellerini yıka, sonra sofraya otur.
+hangi	hˈanɟi	Bu iki yoldan hangi birinin kısa olduğunu bilmiyorum.
+nasıl	nˈasɯɫ	Bu düğümü nasıl çözdüğünü hiç anlamadım.
+belki	bˈelci	Hava açarsa belki akşama doğru yola çıkarız.
+yalnız	jˈaɫnɯz	Yaşlı adam tepedeki evde yalnız yaşıyordu.
+şimdi	ʃˈimdi	Bu tarlaya şimdi büyük bir park yapılıyor.
+henüz	hˈenyz	Meyveler henüz olgun değil, bir hafta bekleyelim.
+hemen	hˈemen	Sesi duyunca hemen kapıya koştu.
+lira	lˈiɾa	Bu eski lira dedemin sandığından çıktı.
+radyo	ɾˈadjo	Mutfaktaki radyo sabahtan akşama kadar açık.
+banka	bˈanka	Çarşıdaki banka öğle arasında da çalışıyor.
+kamera	kamˈeɾa	Otoparkın girişine yeni bir kamera takıldı.
+lamba	lˈamba	Masanın üstündeki lamba titredi ve söndü.
+taksi	tˈaksi	Durakta tek bir taksi duruyor, o da dolu.
+iskele	iscˈele	Eski iskele fırtınada yıkıldı, yenisi yapılıyor.
+karayolu	kaɾˈajoɫu	Bu karayolu iki ülkeyi birbirine bağlıyor.
+kuzeybatı	kuzˈejbatɯ	Hava raporunda kuzeybatı yönünde yağış görünüyor.
+vayfay	vˈajfaj	Kafede Wi-Fi yavaş, dosyaları evden gönderiyorum.
+blutut	blutˈut	Hoparlörü telefona Bluetooth ile bağladım.
+yutup	jutˈup	Yemek tarifini YouTube üzerinden izledim.
+gugıl	ɡˈuɡɯɫ	Sokağın yerini Google üzerinden aradı ve hemen buldu.
+vatsap	vatsˈap	Aile grubuna WhatsApp üzerinden fotoğraf attık.
+imeyl	imˈejl	Toplantı saatini bana e-mail yazarak bildirdi.
+netfliks	netflˈics	Bu diziyi Netflix geçen sonbaharda yayına aldı.
+onlayn	onlˈajn	Biletleri online aldık, kuyruğa girmedik.
+ayfon	ajfˈon	Eski iPhone hâlâ çalışıyor, yalnız pili zayıf.
+kafe	kafˈe	Köşe başındaki café yağmurda hep dolu olur.

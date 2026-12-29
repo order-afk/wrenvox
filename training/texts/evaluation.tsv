@@ -1,0 +1,52 @@
+# The sentences that every version of the voice speaks. The voice is not trained with them.
+# Columns: category, text.
+navigation	250 m sonra Kestane Sokağı yönünde sağa dönün.
+navigation	Kavşakta 3. çıkıştan çıkın, sonra yokuş yukarı gidin.
+navigation	Bir kilometre sonra Antalya yönünde sağdan ayrılın.
+navigation	Bir sonraki ışıklardan sola dönün.
+navigation	500 m ileride sol şerit kapalı, sağa geçin.
+navigation	E-80 üzerinden 25 km düz gidin.
+navigation	Hedefinize vardınız, park yeri solda.
+navigation	Yanlış yöne gidiyorsunuz, mümkünse geri dönün.
+navigation	1,8 km sonra gişelerden geçin.
+navigation	Köprü trafiği yoğun, tünel yolu 9 dk daha kısa.
+navigation	Yüz elli metre sonra U dönüşü yapın, sonra ilk sağa girin.
+navigation	Selvi Caddesi No: 48 adresine 600 m kaldı.
+navigation	Dikkat, 700 m sonra keskin viraj var.
+navigation	Beyoğlu çıkışını kaçırdınız, yeni rota hazırlanıyor.
+navigation	İkinci köprüden sonra sola, ardından hemen sağa dönün.
+navigation	Varış saati 17:20, trafik açık.
+navigation	Sağdaki şeritten 1125. Sokağa girin.
+navigation	Otogar yönünde 4 km devam edin.
+navigation	Dağ yolunda sis var, farlarınızı açın.
+navigation	Muğla'ya 86 km, Bodrum'a 190 km kaldı.
+numbers	Toplantı 17 Ekim 2028 günü saat 14:30'da.
+numbers	Faturanız 1.348,60 TL, son ödeme 22 Mart.
+numbers	Sıcaklık -4°C, nem %68.
+numbers	Yarışı 200 kişi arasında 12. bitirdi.
+numbers	Köprü 1973 yılında açıldı, 1.560 m uzunluğunda.
+numbers	Yarım kilo peynir, 3 ekmek ve 1,5 L süt aldım.
+numbers	Uçuş süresi 2 sa 50 dk.
+numbers	Oda numaranız 407, dördüncü katta.
+interface	Bağlantı kuruldu, dosyalar aktarılıyor.
+interface	Ayarları kaydet. Çık.
+interface	Yeni mesaj, iki dakika önce geldi.
+interface	Pil yüzde sekiz, güç tasarrufunu açın.
+interface	K harfi, büyük Ç harfi.
+questions	Yarın bize kahvaltıya gelir misin?
+questions	Bu yol dağa mı çıkıyor, denize mi?
+questions	Hangi rengi seçtin, yeşili mi?
+questions	Sence kar bu gece durur mu?
+questions	Kapıyı aç, misafirler geldi!
+questions	Ne kadar güzel bir gün!
+questions	Dikkat, tabak çok sıcak!
+general	Yaşlı balıkçı her sabah küçük teknesini denize indiriyordu.
+general	Yağmur durunca çocuklar bahçeye koştu.
+general	Dedem gençken bu köprüden yürüyerek okula gidiyormuş.
+general	Kütüphanenin üst katında sessiz bir çalışma odası var.
+general	Rüzgâr çıkınca yelkenleri topladılar.
+general	Çorbaya nane eklemek tadını değiştirdi.
+general	Eski dükkânın yerine küçük bir kitapçı açıldı.
+general	Yeni jeneratör bütün gece sessiz çalıştı.
+general	Kedi güneşli balkonun köşesinde uyuyordu.
+general	Öğretmen soruyu tahtaya yazdı ve bekledi.

@@ -95,6 +95,9 @@ jobs:
       # test_core_parity.py needs the core: see "Test that the core speaks like the training".
       - name: Test our own model and its voice folder
         run: pytest training/tests -v --ignore training/tests/test_core_parity.py
+      # Prints how much of each list there is, and names every text that is wrong.
+      - name: Check the texts that the voice is trained with
+        run: python -m wrenvox_train.texts --check
       - name: Test the golden set report
         run: pytest tools/test_golden_report.py -v
       # A new row fails here until the project owner has approved it.
