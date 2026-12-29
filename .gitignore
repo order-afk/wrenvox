@@ -7,6 +7,9 @@ bench/third_party/runtimes/
 *.param
 *.apk
 *.wav
+*.flac
+*.mp3
+*.ogg
 __pycache__/
 *.whl
 .gradle/

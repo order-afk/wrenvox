@@ -1,0 +1,20 @@
+# The training of our own voice.
+#   pip install ./frontend/python -e ./training
+#   pytest training/tests -v
+# It also needs the text frontend, wrenvox-frontend. That is not a dependency below, because it is not on PyPI: pip would
+# install whatever somebody else publishes there under this name.
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wrenvox-train"
+version = "0.1.0"
+description = "Model, training and export of the Wrenvox voice"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+# The versions of bench/models/requirements.txt, so that both can be installed together.
+dependencies = ["numpy", "onnx==1.24.0", "onnxscript==0.7.2", "torch==2.16.0"]
+
+[project.optional-dependencies]
+test = ["onnxruntime==1.28.0", "pytest==9.2.0"]

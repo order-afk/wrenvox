@@ -35,7 +35,8 @@ git add .
 expect "source and docs pass" 0 "repo policy ok"
 
 for name in voice.onnx net.param net.bin app.apk app.aab lib.aar libncnn.so.1 libx.so libx.a \
-  x.dll weights.pt weights.safetensors runtime.zip runtime.tar.bz2 runtime.tgz; do
+  x.dll weights.pt weights.safetensors runtime.zip runtime.tar.bz2 runtime.tgz clip.flac clip.wav clip.mp3 \
+  clip.ogg; do
   new_repo
   mkdir -p deep/dir
   echo x > "deep/dir/$name"

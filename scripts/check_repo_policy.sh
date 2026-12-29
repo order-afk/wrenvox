@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Fails if git tracks something that must not be in the repo:
-#   - models, prebuilt libraries, app packages and archives (see "Global Constraints" in CLAUDE.md)
+#   - models, prebuilt libraries, app packages, archives and sound clips (see "Global Constraints" in CLAUDE.md)
 #   - any file over 1 MiB, which also catches a renamed model or library
 #   - a nested git clone
 # Reads the git index, so untracked downloads in the working folder are fine.
 set -euo pipefail
 
 max_bytes=$((1024 * 1024))
-forbidden='\.(onnx|param|bin|pt|pth|ckpt|safetensors|tflite|so|so\.[0-9.]+|a|dll|dylib|apk|aab|aar|zip|7z|tar|tgz|tbz2|gz|bz2|xz)$'
+forbidden='\.(onnx|param|bin|pt|pth|ckpt|safetensors|tflite|so|so\.[0-9.]+|a|dll|dylib|apk|aab|aar|zip|7z|tar|tgz|tbz2|gz|bz2|xz|flac|wav|mp3|ogg)$'
 
 root="$(git rev-parse --show-toplevel 2> /dev/null)" || { echo "not a git repository" >&2; exit 1; }
 cd "$root"
