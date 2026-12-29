@@ -2,6 +2,7 @@ package app.wrenvox
 
 import android.os.Build
 import android.os.Bundle
+import android.os.Debug
 import android.os.Process
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -14,6 +15,7 @@ import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import kotlin.math.max
 import kotlin.random.Random
 import org.json.JSONObject
@@ -49,10 +51,20 @@ private val SENTENCES = listOf(
 private val LONG_TEXT = SENTENCES.reversed().joinToString("\n")
 
 /**
+ * About 7 seconds with 6 frames for each phone, like the text of Phase 0. Our own voice speaks it as one clause: a pause
+ * between two of them would be audio that costs no time to compute.
+ */
+private val SEVEN_SECONDS = SENTENCES[3] + "\n" + SENTENCES[1]
+
+private const val MEMORY_SAMPLE_MS = 200L
+
+/**
  * How fast Wrenvox stops and begins to speak, measured through Android itself like by any other app.
  *
- * scripts/t8_phase2.sh runs it on the tablet and writes its rows to docs/measurements/t8-phase2.jsonl. It needs the
- * voice of [EngineContractTest]: with noise no two runs are equal, and all of them would count as leftover.
+ * scripts/t8_phase2.sh runs [cancel] and [speak] on the tablet with the voice of [EngineContractTest] and writes their
+ * rows to docs/measurements/t8-phase2.jsonl. scripts/t8_voice.sh runs [speak], [realTimeFactor] and [cancelAndMemory]
+ * with our own voice and writes to t8-phase3a.jsonl. A voice with noise cannot be measured: no two of its runs are
+ * equal, and all of them would count as leftover.
  */
 class T8Test {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -118,13 +130,68 @@ class T8Test {
     }
 
     /**
+     * Android stops the engine while 500 ms of audio are waiting to be played, so the time to speak a text aloud says
+     * nothing about the speed. Writing it to a file does not wait.
+     */
+    @Test
+    fun realTimeFactor() = measure("rtf", SEVEN_SECONDS) {
+        speakToEnd(TURN_RIGHT)  // the first run after loading the voice does not count
+        val file = File.createTempFile("rtf", ".wav", app.cacheDir)
+        try {
+            val speech = toEnd(SEVEN_SECONDS) { id -> tts.synthesizeToFile(SEVEN_SECONDS, null, file, id) }
+            val audio = nanosOf(speech.pcm.size())
+            putMs("audio_ms", audio)
+            putRounded("rtf", (speech.pieces.last().arrived - speech.asked) / audio.toDouble())
+        } finally {
+            file.delete()
+        }
+    }
+
+    /**
+     * [cancel], and then a row with the memory of the process meanwhile. This test runs in it and is counted. If the
+     * cancellations fail, the row of the memory has the same error.
+     */
+    @Test
+    fun cancelAndMemory() {
+        val base = Debug.getPss()  // in KB; nothing has asked for the voice yet
+        var peak = base
+        val sampler = thread(name = "memory") {
+            try {
+                while (true) {
+                    peak = max(peak, Debug.getPss())
+                    Thread.sleep(MEMORY_SAMPLE_MS)
+                }
+            } catch (_: InterruptedException) {
+                // the end
+            }
+        }
+        val cancelled = runCatching { cancel() }
+        sampler.interrupt()
+        sampler.join()  // from here on, `peak` can be read
+        measure("memory") {
+            putMb("base_mb", base)
+            putMb("peak_mb", peak)
+            putMb("peak_rss_mb", peakRssKb())
+            cancelled.getOrThrow()
+        }
+    }
+
+    /** The highest RSS since the process began. */
+    private fun peakRssKb() = File("/proc/self/status").readLines().first { it.startsWith("VmHWM:") }
+        .filter { it.isDigit() }.toLong()
+
+    /**
      * Gives the script one row. It gets the beginning of the row before [run], because that is all there is if the
      * process dies.
      */
     private fun measure(mode: String, text: String? = null, run: JSONObject.() -> Unit) {
         val voice = File(app.getExternalFilesDir("voice"), "voice.tsv").readLines().map { it.split("\t") }
             .filter { it.size == 2 }.associate { (key, value) -> key to value }
-        val noise = voice["noise_scale"] != "0" || voice["noise_w"] != "0"
+        val name = when {
+            voice["type"] != null -> voice["type"]
+            voice["noise_scale"] == "0" && voice["noise_w"] == "0" -> "piper-no-noise"
+            else -> "piper"
+        }
         val row = JSONObject()
             .put("mode", mode)
             .put("ok", false)
@@ -132,7 +199,8 @@ class T8Test {
             .put("abi", (if (Process.is64Bit()) Build.SUPPORTED_64_BIT_ABIS else Build.SUPPORTED_32_BIT_ABIS).first())
             .put("threads", app.threads)
             .put("chunks", voice["chunks"])
-            .put("voice", if (noise) "piper" else "piper-no-noise")
+            .put("voice", name)
+            .putOpt("trained_steps", voice["trained_steps"]?.toLong())  // the Piper voice has none
             .putOpt("text", text)
         send("t8_begin", row)
         try {
@@ -150,7 +218,11 @@ class T8Test {
     private fun send(key: String, row: JSONObject) =
         instrumentation.sendStatus(/* in progress */ 2, Bundle().apply { putString(key, row.toString()) })
 
-    private fun JSONObject.putMs(key: String, nanos: Long) = put(key, Math.round(nanos / 100.0) / 10_000.0)
+    private fun JSONObject.putRounded(key: String, value: Double) = put(key, Math.round(value * 10_000) / 10_000.0)
+
+    private fun JSONObject.putMs(key: String, nanos: Long) = putRounded(key, nanos / 1e6)
+
+    private fun JSONObject.putMb(key: String, kb: Long) = putRounded(key, kb / 1024.0)
 
     private fun nanosOf(bytes: Int) = bytes / 2 * 1_000_000_000L / sampleRate
 
@@ -173,11 +245,15 @@ class T8Test {
         return signal > noise * 1e6
     }
 
-    private fun speakToEnd(text: String): Speech {
+    private fun speakToEnd(text: String) =
+        toEnd(text) { id -> tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) }
+
+    /** [request] asks Android for the audio of [text] and gives it the id. Returns when all of it is there. */
+    private fun toEnd(text: String, request: (id: String) -> Int): Speech {
         val speech = Speech("to the end ${System.nanoTime()}")
         this.speech = speech
         speech.asked = System.nanoTime()
-        assertEquals(TextToSpeech.SUCCESS, tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, speech.id))
+        assertEquals(TextToSpeech.SUCCESS, request(speech.id))
         val end = speech.end.poll(1, TimeUnit.MINUTES) ?: "nothing within a minute"
         check(end == "onDone") { "\"$text\" ended with $end" }
         return speech
