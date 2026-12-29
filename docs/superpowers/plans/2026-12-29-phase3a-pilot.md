@@ -16,7 +16,7 @@
 
 ## Global Constraints
 
-- **Targets on the T8, one thread:** first audio of a navigation sentence ≤ 200 ms, real-time factor ≤ 0.30, stop p95 ≤ 30 ms, peak memory of the engine process ≤ 100 MB. No task changes a target.
+- **Targets on the T8, one thread:** first audio of a navigation sentence ≤ 200 ms, real-time factor ≤ 0.30, stop p95 ≤ 30 ms, peak memory of the engine process ≤ 100 MB. No task changes a target. Since Task 4 the acoustic part may use two threads (project owner, 29 December 2026).
 - Size S: at most 2.5 million parameters in the exported model. 24 kHz, hop 256, `n_fft` 1024.
 - The text frontend that prepares the training data is the one that runs on the device: the installed `wrenvox_frontend` module.
 - No model, clip, checkpoint or voice folder enters the repo. Text lists, code, `voice.yaml` and measurements do.
@@ -185,9 +185,9 @@ def export(model: Wren, out_dir: Path, trained_steps: int) -> None
 
 ### Task 4: Gate: the untrained voice on the T8 (needs the tablet)
 
-- [ ] **Step 1:** `python -m wrenvox_train.export --untrained --out bench/out/voice-untrained`, then `scripts/t8_voice.sh bench/out/voice-untrained`. It sounds like noise: turn the tablet's volume down first.
-- [ ] **Step 2:** Compare with the targets.
-- [ ] **Step 3:** If a target is missed, stop and show the owner the numbers with these options. Task 8 does not start before this is decided.
+- [x] **Step 1:** `python -m wrenvox_train.export --untrained --out bench/out/voice-untrained`, then `scripts/t8_voice.sh bench/out/voice-untrained`. It sounds like noise: turn the tablet's volume down first.
+- [x] **Step 2:** Compare with the targets.
+- [x] **Step 3:** If a target is missed, stop and show the owner the numbers with these options. Task 8 does not start before this is decided.
 
 | Missed | Options, cheapest first |
 |---|---|
@@ -195,7 +195,33 @@ def export(model: Wren, out_dir: Path, trained_steps: int) -> None
 | Stop p95 | Smaller chunks at the end of the schedule |
 | Peak memory | Settings of ONNX Runtime's memory arena; shorter clauses |
 
-- [ ] **Step 4:** Record the rows in `docs/measurements/t8-phase3a.jsonl` and `t8.md`. `git commit -m "record the untrained voice on the T8"`
+- [x] **Step 4:** Record the rows in `docs/measurements/t8-phase3a.jsonl` and `t8.md`. `git commit -m "record the untrained voice on the T8"`
+
+**Result:** first audio missed its target, and the run measured too few stops. The numbers, the reason and the owner's decision are in [t8.md](../../measurements/t8.md#phase-3a-the-untrained-voice). The gate stays closed until Task 4b has passed.
+
+### Task 4b: First audio under 200 ms (added after Task 4; needs the tablet)
+
+The owner chose two options of the table together: two threads for the acoustic part and a shorter first clause. Estimated from Task 4, neither is enough alone: about 270 ms for the longest sentence with two threads, about 250 ms with a first clause of 30 phones, about 160 ms with both.
+
+**Files:**
+- Modify: `core/src/wren_text.cpp`, `training/wrenvox_train/symbols.py` (the shorter first clause, the same in both), `core/src/wren_voice.cpp` (threads), `android/app/src/androidTest/java/app/wrenvox/T8Test.kt` (the stops)
+- Test: `core/tests/{test_wren_text,test_wren_voice}.cpp`, `training/tests/`, `scripts/test_t8_voice.sh` if the rows change
+
+**Interfaces:** `WrenClauses`, `clauses` and `LoadWrenVoice` keep their signatures. The Piper voice does not change.
+
+- [ ] **Step 1: Write the tests**
+
+| Situation | Expected |
+|---|---|
+| The first clause of a text has more than about 30 phones | It is cut between two words, ends with a comma and has no pause behind it |
+| It is shorter, or a later clause is long | As before: a later clause has up to 120 phones |
+| All 653 golden inputs | `wvsay --ids` still equals `clauses` of `symbols.py` |
+| The sound of the voice with one and with two threads | SNR over 60 dB, same length |
+
+- [ ] **Step 2:** See them fail. **Step 3:** Implement. `encoder.onnx` and `frames.onnx` get two threads, `decoder.onnx` keeps one.
+- [ ] **Step 4:** Find out why only 127 of 200 stops were measured, and correct the test without a lower minimum. To check first: our voice is so fast that it mostly waits for Android in `audioAvailable`. A stop that comes then is seen in the callback before `onStop`, and `Synthesizer.onStopped` leaves it out.
+- [ ] **Step 5:** Tests PASS. The owner runs `scripts/t8_voice.sh bench/out/voice-untrained`. Expected: exit code 0. If a target is missed, stop and show the owner the numbers.
+- [ ] **Step 6:** Record the rows as in Task 4. Whether the cut can be heard is judged with the trained voice in Task 11.
 
 ## Data track
 
@@ -325,7 +351,7 @@ def export(model: Wren, out_dir: Path, trained_steps: int) -> None
 
 ## Order
 
-Tasks 1 to 4 depend on each other. Task 5 needs Task 1, Task 6 needs Task 5, and then 7, 8. Task 9 needs Task 1 and can be done at any time after it. Task 8 waits for the gate in Task 4. Task 10 needs 8 and 9. **One session, one task.**
+Tasks 1 to 4b depend on each other. Task 5 needs Task 1, Task 6 needs Task 5, and then 7, 8. Task 9 needs Task 1 and can be done at any time after it. Task 8 waits for the gate in Task 4, which opens when Task 4b has passed. Task 10 needs 8 and 9. **One session, one task.**
 
 ## Not in this phase
 

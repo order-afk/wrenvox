@@ -139,7 +139,7 @@ The core reaches the runtime through a thin interface. Phase 0 writes two implem
   | Peak memory | ≤ 100 MB | 36.9 MB | 49.7 MB | 65.0 MB |
   | Cancel p95 | ≤ 30 ms | 16.3 ms | **37.3 ms** | **58.1 ms** |
 
-  Bold values miss the target. The targets stay as they are. The owner expects S to stay under 200 ms for a sentence of navigation length, which is much shorter than the measured text. That is not measured yet; Phase 3a has to show it on the T8.
+  Bold values miss the target. The targets stay as they are. The owner expects S to stay under 200 ms for a sentence of navigation length, which is much shorter than the measured text. Phase 3a measured it with the untrained voice: three of five sentences miss the target, with up to 422.1 ms, mostly because the T8 begins a request with a low clock. The owner therefore chose two threads for the acoustic part and a shorter first clause (Task 4b of the Phase 3a plan).
 
 ### 5.4 Android service
 
