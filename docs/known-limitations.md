@@ -16,3 +16,7 @@ The rules are in `frontend/src/stress.h`, their data in `frontend/data/stress_su
 | Loanwords that are not in `lexicon.tsv` and keep a stress of their own | fabrika | `fabɾikˈa` | `fabɾˈika` |
 
 A place and an ordinary word can have the same letters: "Ordu" and "ordu" (army), "Ağrı" and "ağrı" (pain), and also "Aydın", "Tokat", "Uşak", "Konak", "Bodrum", "Levent", "Taksim" and "Fatih". Stress is assigned to the lowercase word, so both are stressed like the place. Forms that only the ordinary word has, such as "ordusu" and "ağrısı", are listed in `place_names.tsv` and are right.
+
+## Android
+
+When Wrenvox is updated, apps that are already running lose their connection to it. Organic Maps on the T8 (Android 10) then stayed silent until it was restarted.

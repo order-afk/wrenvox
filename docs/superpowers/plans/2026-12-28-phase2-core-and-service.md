@@ -377,7 +377,7 @@ object Turkish {
 ### Task 7: System voice
 
 **Files:**
-- Create: `android/app/src/main/java/app/wrenvox/{WrenvoxApp,WrenvoxService,CheckVoiceDataActivity,SampleTextActivity,SettingsActivity}.kt`, `android/app/src/main/res/xml/tts_engine.xml`, `android/app/src/main/res/{values,values-en}/strings.xml`, a plain launcher icon
+- Create: `android/app/src/main/java/app/wrenvox/{WrenvoxApp,WrenvoxService,CheckVoiceDataActivity,SampleTextActivity,SettingsActivity}.kt`, `android/app/src/main/res/xml/tts_engine.xml`, `android/app/src/main/res/{values,values-tr}/strings.xml`, a plain launcher icon
 - Modify: `AndroidManifest.xml`
 - Test: `android/app/src/androidTest/java/app/wrenvox/EngineContractTest.kt`
 
@@ -394,7 +394,7 @@ object Turkish {
 
 - [x] **Step 1: Write the device test.** Through `TextToSpeech(context, listener, context.packageName)`: `setLanguage(Locale("tr", "TR"))` and `setLanguage(Locale("tr"))` succeed, `Locale.US` is `LANG_NOT_SUPPORTED`, `voices` has exactly `tr-TR`; with a `--no-noise` voice, `Sağa dönün.` ends with `onDone` and gives audio through `onAudioAvailable`.
 - [x] **Step 2:** `./gradlew assembleDebugAndroidTest`. Expected: build error. **Step 3:** Implement. **Step 4:** The build passes, `check_apk.sh` still passes, and `qa-gate` builds the device tests.
-- [ ] **Step 5 (needs the tablet):** Open the app once so that Android creates its folder, then:
+- [x] **Step 5 (needs the tablet):** Open the app once so that Android creates its folder, then:
 
 ```bash
 python tools/prepare_piper_voice.py --out bench/out/voice
@@ -429,13 +429,13 @@ adb push bench/out/voice/. /sdcard/Android/data/app.wrenvox.debug/files/voice/
 - Modify: `docs/measurements/t8.md` (new section "Phase 2"), `docs/known-limitations.md`, the spec's Phase 2 row, this plan's checkboxes
 - Create: `docs/measurements/t8-phase2.jsonl`
 
-- [ ] **Step 1:** Ask the project owner to connect the T8 and run `scripts/t8_phase2.sh`.
-- [ ] **Step 2:** If `stop_p95_ms` is over 100, set `chunks` to `48` and measure again. If it is still over, stop and show the owner the numbers.
-- [ ] **Step 3:** If `longest_gap_ms` is over 0, tell the owner how long the gaps are and that they come from the temporary voice. The owner decides whether they are acceptable for Phase 2.
-- [ ] **Step 4:** The owner uses Organic Maps with Turkish voice directions and Wrenvox as the system voice, on a route with at least five prompts, one of them with a street name. Expected: every prompt is spoken completely and read correctly.
-- [ ] **Step 5:** While Organic Maps speaks, another app speaks or stops its own speech. Expected: no prompt is lost.
-- [ ] **Step 6:** Record the numbers and the owner's result. First audio is recorded without a target, because the 200 ms belong to Phase 3a. Peak memory stays "not measured".
-- [ ] **Step 7:** `git commit -m "record the Phase 2 results on the T8"`
+- [x] **Step 1:** Ask the project owner to connect the T8 and run `scripts/t8_phase2.sh`.
+- [x] **Step 2:** If `stop_p95_ms` is over 100, set `chunks` to `48` and measure again. If it is still over, stop and show the owner the numbers.
+- [x] **Step 3:** If `longest_gap_ms` is over 0, tell the owner how long the gaps are and that they come from the temporary voice. The owner decides whether they are acceptable for Phase 2.
+- [x] **Step 4:** The owner uses Organic Maps with Turkish voice directions and Wrenvox as the system voice, on a route with at least five prompts, one of them with a street name. Expected: every prompt is spoken completely and read correctly.
+- [x] **Step 5:** While Organic Maps speaks, another app speaks or stops its own speech. Expected: no prompt is lost.
+- [x] **Step 6:** Record the numbers and the owner's result. First audio is recorded without a target, because the 200 ms belong to Phase 3a. Peak memory stays "not measured".
+- [x] **Step 7:** `git commit -m "record the Phase 2 results on the T8"`
 
 ## Not in this phase
 

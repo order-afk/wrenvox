@@ -192,7 +192,7 @@ Kaggle is the main environment (about 30 GPU hours per week, at most 12 hours pe
 |---|---|---|
 | **0. T8 benchmark** | Record `abilist`. Try the current sherpa-onnx APK. Benchmark split Piper and an **untrained** Wrenvox model in three sizes with ncnn and ONNX Runtime | Runtime and model size chosen, results in `docs/measurements/t8.md` |
 | **1. Text frontend** | Rules, lexicon, Python bindings, 500-example test set | 100% on navigation examples, at least 98% overall |
-| **2. Core and service** | Split Piper, streaming, cancellation, system TTS registration, builds for four ABIs | Organic Maps speaks correctly on the T8; no crash or leftover audio in 200 rapid cancellations; p95 below 100 ms |
+| **2. Core and service** | Split Piper, streaming, cancellation, system TTS registration, builds for four ABIs | Organic Maps speaks correctly on the T8; no crash or leftover audio in 200 rapid cancellations; p95 below 100 ms. **Met on 29 December 2026** on a simulated route, results in `docs/measurements/t8.md` |
 | **3a. Pilot** | Poyraz, 1 hour of data, end-to-end chain | The speed, memory and cancellation targets in section 1 are met on the T8 |
 | **3b. Full training** | Both voices, full data | Higher average score than Piper in a blind listening test with at least 15 people |
 | **4. Accessibility** | Fast/Clear profile, word highlighting, speech on the lock screen after a reboot | At least 3 real TalkBack users have tried it, no blocking issue remains |
