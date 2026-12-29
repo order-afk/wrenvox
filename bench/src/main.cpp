@@ -13,7 +13,9 @@
 #include <thread>
 
 #include "backend.h"
-#include "istft.h"
+#include "istft.h"  // from core/src
+
+using wrenvox::Istft;
 
 namespace {
 

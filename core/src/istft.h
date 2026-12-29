@@ -3,7 +3,9 @@
 #include <complex>
 #include <vector>
 
-#include "backend.h"
+#include "frames.h"
+
+namespace wrenvox {
 
 // Streaming inverse short-time Fourier transform with a periodic Hann window. Every frame adds exactly `hop` samples:
 // half of the window's overhang is cut off at the start and at the end of the signal.
@@ -32,3 +34,5 @@ class Istft {
   int skip_ = 0;  // samples to drop before the signal starts
   bool empty_ = true;
 };
+
+}  // namespace wrenvox

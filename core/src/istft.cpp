@@ -1,5 +1,6 @@
 #include "istft.h"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
@@ -7,6 +8,8 @@
 #define POCKETFFT_CACHE_SIZE 4
 #define POCKETFFT_NO_MULTITHREADING
 #include "pocketfft_hdronly.h"
+
+namespace wrenvox {
 
 Istft::Istft(int n_fft, int hop)
     : n_fft_(n_fft), hop_(hop), window_(n_fft), frame_(n_fft), bins_(n_fft / 2 + 1), sum_(n_fft), weight_(n_fft) {
@@ -59,3 +62,5 @@ void Istft::Emit(int count, std::vector<float>* pcm) {
     std::fill(buffer->end() - count, buffer->end(), 0.0f);
   }
 }
+
+}  // namespace wrenvox

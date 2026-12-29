@@ -1,6 +1,7 @@
 # The training of our own voice.
 #   pip install ./frontend/python -e ./training
 #   pytest training/tests -v
+# test_core_parity.py also needs wvsay: see the top of that file.
 # It also needs the text frontend, wrenvox-frontend. That is not a dependency below, because it is not on PyPI: pip would
 # install whatever somebody else publishes there under this name.
 [build-system]

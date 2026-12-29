@@ -1,4 +1,4 @@
-// Speaks a text with the temporary Piper voice into a WAV file:
+// Speaks a text with a voice folder into a WAV file:
 //   wvsay --data DIR --voice DIR --out FILE.wav [--rate R] [--threads N] "text"
 // With --ids instead of --out, it prints what the voice gets for each line of the standard input. One line in, one line
 // out: the ids with a space between them, and " | " between two clauses.
@@ -14,7 +14,7 @@
 #include <utility>
 #include <vector>
 
-#include "piper_text.h"
+#include "voice.h"
 #include "wrenvox/engine.h"
 #include "wrenvox/frontend.h"
 
@@ -66,12 +66,12 @@ bool Read(const std::vector<std::string>& given, Arguments* arguments) {
 
 std::string PrintIds(const wrenvox::Frontend& frontend, const std::string& voice_dir) {
   std::string error;
-  const std::optional<wrenvox::PiperTables> tables = wrenvox::PiperTables::Load(voice_dir, &error);
-  if (!tables) return error;
+  const std::unique_ptr<wrenvox::Voice> voice = wrenvox::LoadVoice(voice_dir, 1, &error);
+  if (!voice) return error;
   for (std::string line; std::getline(std::cin, line);) {
     if (!line.empty() && line.back() == '\r') line.pop_back();
     const char* before_clause = "";
-    for (const wrenvox::Clause& clause : wrenvox::PiperClauses(frontend.Process(line), *tables)) {
+    for (const wrenvox::Clause& clause : voice->Prepare(frontend.Process(line))) {
       const char* before_id = before_clause;
       for (const int64_t id : clause.ids) {
         std::cout << before_id << id;

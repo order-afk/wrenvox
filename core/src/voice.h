@@ -2,6 +2,8 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
+#include <string>
 #include <vector>
 
 #include "frames.h"
@@ -29,5 +31,9 @@ class Voice {
   virtual void Cancel() = 0;  // any thread, no locks
   virtual void ResetCancel() = 0;
 };
+
+// Loads any voice folder: the key "type" in its voice.tsv says which class can speak it. A run uses `threads` threads.
+// If something is missing, returns nullptr, and *error says what.
+std::unique_ptr<Voice> LoadVoice(const std::string& voice_dir, int threads, std::string* error);
 
 }  // namespace wrenvox
