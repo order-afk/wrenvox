@@ -15,7 +15,7 @@
 - No model or prebuilt library enters the repo. Scripts download them, verify SHA-256, and they are listed in `.gitignore`.
 - The Piper `fahrettin` voice is for measurement only and goes into no package.
 - Code license is Apache-2.0. No GPL dependency is added.
-- Targets (T8, one thread): real-time factor ≤ 0.30, first audio ≤ 200 ms, peak memory ≤ 100 MB, cancel p95 ≤ 30 ms.
+- Targets (T8, one thread): real-time factor ≤ 0.30, first audio ≤ 200 ms, peak memory ≤ 100 MB, cancel p95 ≤ 30 ms. Since Phase 3a Task 4 the acoustic part may use two threads.
 - `docs/measurements/` contains only numbers that came from the device. A field that was not measured stays "not measured".
 - Docs, code, comments and commit messages are in English. Talk to the project owner in Turkish.
 
