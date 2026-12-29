@@ -139,7 +139,7 @@ def export(model: Wren, out_dir: Path, trained_steps: int) -> None
 ### Task 2: Our voice in the core
 
 **Files:**
-- Create: `core/src/wren_text.{h,cpp}`, `core/src/wren_voice.{h,cpp}`
+- Create: `core/src/wren_text.{h,cpp}`, `core/src/wren_voice.{h,cpp}`, `core/src/voice_table.{h,cpp}` (reading `voice.tsv`, moved out of `piper_text.cpp`), `core/tests/write_duration_voice.py` (the hand-made models)
 - Move: `bench/src/istft.{h,cpp}` → `core/src/`, `bench/tests/test_istft.cpp` → `core/tests/`
 - Modify: `core/src/engine.cpp` (chooses the voice by `type`), `core/CMakeLists.txt`, `bench/CMakeLists.txt`, `.github/workflows/ci.yml`
 - Test: `core/tests/{test_wren_text,test_wren_voice}.cpp`, `training/tests/test_core_parity.py`
@@ -148,7 +148,7 @@ def export(model: Wren, out_dir: Path, trained_steps: int) -> None
 - Consumes: `Voice`, `Clause`, `Frames`, `DecodeWithOverlap`, `Model`, `Istft`, the voice folder of Task 1
 - Produces: `std::unique_ptr<Voice> LoadWrenVoice(const std::string& voice_dir, int threads, std::string* error)`. `Engine::Load` and the app do not change
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 | Situation | Expected |
 |---|---|
@@ -161,9 +161,9 @@ def export(model: Wren, out_dir: Path, trained_steps: int) -> None
 | `Cancel` in the encoder, the frame part and the decoder | As in `test_piper_voice.cpp`: returns false, `*out` unchanged, bit-identical after `ResetCancel` |
 | A Piper folder | Loads as before; all tests of Phase 2 pass unchanged |
 
-- [ ] **Step 2:** See them fail. **Step 3:** Implement. Each `RunDecoder` call computes the spectrum of its frames plus two on each side, runs a new `Istft` over it and cuts out its own samples, so the voice keeps no state between chunks.
-- [ ] **Step 4:** Tests PASS, also with `-fsanitize=address,undefined`. Add them to `qa-gate`.
-- [ ] **Step 5:** `git commit -m "add our own voice to the core"`
+- [x] **Step 2:** See them fail. **Step 3:** Implement. Each `RunDecoder` call computes the spectrum of its frames plus two on each side, runs a new `Istft` over it and cuts out its own samples, so the voice keeps no state between chunks.
+- [x] **Step 4:** Tests PASS, also with `-fsanitize=address,undefined`. Add them to `qa-gate`.
+- [x] **Step 5:** `git commit -m "add our own voice to the core"`
 
 ### Task 3: Measuring a voice on the T8
 

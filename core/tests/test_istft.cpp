@@ -1,11 +1,14 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "doctest.h"
 
+#include <algorithm>
 #include <cmath>
 #include <vector>
 
 #include "istft.h"
-#include "snr.h"
+#include "snr.h"  // from bench/tests
+
+using namespace wrenvox;
 
 namespace {
 
@@ -41,15 +44,6 @@ Frames SineSpectrum(int count) {
   return spec;
 }
 
-Frames Part(const Frames& all, int begin, int end) {
-  Frames part{all.channels, end - begin, {}};
-  for (int c = 0; c < all.channels; ++c) {
-    const auto row = all.data.begin() + size_t(c) * all.count;
-    part.data.insert(part.data.end(), row + begin, row + end);
-  }
-  return part;
-}
-
 }  // namespace
 
 TEST_CASE("the forward transform of a 440 Hz sine is inverted") {
@@ -72,7 +66,7 @@ TEST_CASE("frames pushed at once and in chunks of 24 give bit-identical output")
   a.Push(spec, &whole);
   a.Flush(&whole);
   for (int begin = 0; begin < spec.count; begin += 24) {
-    b.Push(Part(spec, begin, std::min(begin + 24, spec.count)), &chunked);
+    b.Push(Slice(spec, begin, std::min(begin + 24, spec.count)), &chunked);
   }
   b.Flush(&chunked);
   REQUIRE(whole.size() == size_t(spec.count * kHop));

@@ -92,8 +92,9 @@ jobs:
       # Editable: the command and the tests use the code in the repo. PyTorch is there since "Install the benchmark model tools".
       - name: Install the training tools
         run: pip install -e ./training
+      # test_core_parity.py needs the core: see "Test that the core speaks like the training".
       - name: Test our own model and its voice folder
-        run: pytest training/tests -v
+        run: pytest training/tests -v --ignore training/tests/test_core_parity.py
       - name: Test the golden set report
         run: pytest tools/test_golden_report.py -v
       # A new row fails here until the project owner has approved it.
@@ -107,18 +108,29 @@ jobs:
       # The tests of the core run the voice. Without noise, every run gives the same audio.
       - name: Write the temporary voice for the core
         run: python tools/prepare_piper_voice.py --out bench/out/voice-no-noise --no-noise
+      # Random weights in the shape of our own model, and tiny models that predict impossible durations.
+      - name: Write our own voices for the core
+        run: |
+          python -m wrenvox_train.export --untrained --out bench/out/wren-untrained
+          python core/tests/write_duration_voice.py --out bench/out/wren-durations
       - name: Test the core
         run: ctest --test-dir build/core --no-tests=error --output-on-failure
-      # The cancellations once more, with checked memory accesses and a report of memory leaks. The voice is a fake one.
-      - name: Test the streaming engine with AddressSanitizer and UBSan
+      # The cancellations once more, with checked memory accesses and a report of memory leaks. The engine has a fake voice
+      # here, and our own voice runs its models.
+      # AddressSanitizer replaces dlopen, which then does not look into the folder of the runtime.
+      - name: Test the streaming engine and our own voice with AddressSanitizer and UBSan
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/bench/third_party/runtimes/onnxruntime-host/lib
         run: |
           cmake -S core -B build/core-asan -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all"
-          cmake --build build/core-asan --parallel --target test_engine
-          ctest --test-dir build/core-asan -R '^engine$' --no-tests=error --output-on-failure
+          cmake --build build/core-asan --parallel --target test_engine test_istft test_wren_text test_wren_voice
+          ctest --test-dir build/core-asan -R '^(engine|istft|wren_text|wren_voice)$' --no-tests=error --output-on-failure
       # Writes the voice folders of the core into a temporary folder.
       - name: Test that the core speaks like piper_listen.py
         run: pytest tools/test_piper_parity.py -v
+      - name: Test that the core speaks like the training
+        run: pytest training/tests/test_core_parity.py -v
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

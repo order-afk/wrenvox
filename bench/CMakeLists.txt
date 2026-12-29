@@ -22,7 +22,7 @@ if(NOT ANDROID)
 endif()
 find_package(Threads REQUIRED)
 
-add_library(bench STATIC src/backend_ort.cpp src/istft.cpp ../core/src/ort_session.cpp)
+add_library(bench STATIC src/backend_ort.cpp ../core/src/istft.cpp ../core/src/ort_session.cpp)
 target_include_directories(bench PUBLIC src ../core/src)
 # The Android package of ONNX Runtime 1.28.2 has the headers of 1.26, so both builds use those of the host package.
 # Nothing links to ONNX Runtime: ort_session.cpp opens the library only when it is used.
@@ -38,7 +38,7 @@ endif()
 
 if(NOT ANDROID)
   enable_testing()
-  foreach(name istft backend cancel)
+  foreach(name backend cancel)
     add_executable(test_${name} tests/test_${name}.cpp)
     target_include_directories(test_${name} SYSTEM PRIVATE ${RUNTIMES}/doctest)
     target_link_libraries(test_${name} PRIVATE bench Threads::Threads)

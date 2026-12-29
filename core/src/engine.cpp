@@ -8,6 +8,8 @@
 
 #include "piper_voice.h"
 #include "voice.h"
+#include "voice_table.h"
+#include "wren_voice.h"
 
 namespace wrenvox {
 
@@ -24,9 +26,23 @@ std::vector<int16_t> ToPcm(const std::vector<float>& audio) {
 
 }  // namespace
 
+std::unique_ptr<Voice> LoadVoice(const std::string& voice_dir, int threads, std::string* error) {
+  const std::string path = voice_dir + "/voice.tsv";
+  std::string type;
+  const auto find_type = [&type](const std::vector<std::string>& row) -> std::string {
+    if (row[0] == "type") type = row.size() > 1 ? row[1] : "";
+    return "";
+  };
+  if (!ReadRows(path, find_type, error)) return nullptr;
+  if (type == "wren1") return LoadWrenVoice(voice_dir, threads, error);
+  if (type.empty()) return LoadPiperVoice(voice_dir, threads, error);  // it has no such key
+  *error = path + ": unknown type " + Quoted(type);
+  return nullptr;
+}
+
 std::unique_ptr<Engine> Engine::Load(const std::string& voice_dir, std::unique_ptr<Frontend> frontend, int threads,
                                      std::string* error) {
-  std::unique_ptr<Voice> voice = LoadPiperVoice(voice_dir, threads, error);
+  std::unique_ptr<Voice> voice = LoadVoice(voice_dir, threads, error);
   if (!voice) return nullptr;
   return std::make_unique<Engine>(std::move(frontend), std::move(voice));
 }
