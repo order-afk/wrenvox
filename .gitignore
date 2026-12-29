@@ -19,3 +19,4 @@ __pycache__/
 /android/build/
 /android/*/build/
 /android/local.properties
+/training/out/

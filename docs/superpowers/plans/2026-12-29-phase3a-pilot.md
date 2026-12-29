@@ -256,7 +256,7 @@ The owner chose two options of the table together: two threads for the acoustic 
 - Produces: `training/kaggle_run.sh STEP [--accelerator none|t4] [--max-hours H]` starts a private kernel that clones the public repo at the current commit and runs STEP, waits, and fetches the output into `training/out/STEP/`. It refuses a commit that is not on GitHub
 
 - [ ] **Step 1 (owner):** A Kaggle account with a verified phone number. The owner creates the API token and puts it where the Kaggle CLI looks for it. Nobody pastes it anywhere.
-- [ ] **Step 2:** Test and write the script: a private kernel always; a running kernel is not started twice; `error` and `cancelled` give exit code 1.
+- [x] **Step 2:** Test and write the script: a private kernel always; a running kernel is not started twice; `error` and `cancelled` give exit code 1.
 - [ ] **Step 3: How runs end** (no GPU): three small kernels write a file and then finish, raise an exception and run into `--timeout`. Write into `docs/training.md` in which cases the file can still be fetched, and whether a kernel can read the output of its own previous version.
 - [ ] **Step 4: Decide the storage** by that result. If the output of a killed run is kept, checkpoints stay in `/kaggle/working`. If not, a checkpoint goes to a private Kaggle dataset every 30 minutes, with a token from Kaggle's Secrets; check that the secret survives a push.
 - [ ] **Step 5: VoxCPM2 on a T4:** 20 texts of Task 5 with a designed voice, in `float16` and in `bfloat16`. Record the real-time factor, the memory, and whether the audio of `float16` is clean. The owner listens to five pairs.
