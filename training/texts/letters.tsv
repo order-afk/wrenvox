@@ -1,0 +1,33 @@
+# Single letters as they are spelled out, in capitals: the frontend reads a small consonant as its sound.
+A. B. C. Ç. D. E.
+F. G. Ğ. H. I. İ.
+J. K. L. M. N. O.
+Ö. P. R. S. Ş. T.
+U. Ü. V. Y. Z. A.
+Q. W. X.
+Z, Y, V, Ü, U, T.
+Ş, S, R, P, Ö, O.
+N, M, L, K, J, İ.
+I, H, Ğ, G, F, E.
+D, Ç, C, B, A.
+X, W, Q, Z.
+A harfi, E harfi.
+I harfi, İ harfi.
+O harfi, Ö harfi.
+U harfi, Ü harfi.
+C harfi, Ç harfi.
+G harfi, Ğ harfi.
+S harfi, Ş harfi.
+B harfi, P harfi.
+D harfi, T harfi.
+V harfi, F harfi.
+M harfi, N harfi.
+K harfi, Q harfi.
+J harfi, Z harfi.
+L harfi, R harfi.
+H harfi, Y harfi.
+W harfi, X harfi.
+Büyük A. Büyük İ. Büyük Ğ.
+Büyük J, büyük H, büyük L.
+Büyük Ş. Büyük Ö. Büyük W.
+Büyük X, büyük Q, büyük F.

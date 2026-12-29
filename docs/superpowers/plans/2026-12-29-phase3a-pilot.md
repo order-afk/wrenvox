@@ -234,16 +234,17 @@ The owner chose two options of the table together: two threads for the acoustic 
 **Interfaces:**
 - Produces: `python -m wrenvox_train.texts --check` and `build() -> list[Text]` with `Text(id: str, source: str, written: str, spoken: str, ids: list[list[int]])`. `spoken` is the output of `normalize`; this is what VoxCPM2 reads
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
   - About 1,100 texts, the difficult words included: 1.3 hours, so that one hour is left after rejections; each speaks for an estimated 1 to 12 seconds.
   - Shares by estimated length: navigation 30%, numbers, dates and times 20%, interface words and single letters 10%, questions and exclamations 10%, general sentences 30%.
   - Every phone, stressed and unstressed vowel occurs at least 20 times, every mark at least 50 times.
   - `difficult.tsv` has about 200 words such as `kâr`, `hâlâ`, `lağım`, `Beyoğlu`, each within a short sentence, with the reading that is right.
   - `evaluation.tsv` has 50 sentences, 20 of them navigation. None of them, and none of the 20 sentences that the owner approved by ear in Phase 1, is in a training list.
   - Numbers such as 200 stay "iki yüz" in `spoken`.
-- [ ] **Step 2:** See them fail. **Step 3:** Write the lists and `texts.py`. General sentences are written for this project: everyday, neutral, no real persons, no quotations.
+- [x] **Step 2:** See them fail. **Step 3:** Write the lists and `texts.py`. General sentences are written for this project: everyday, neutral, no real persons, no quotations.
 - [ ] **Step 4:** PASS, with a step in `qa-gate`. Show the owner 30 random texts and all of `difficult.tsv`; the owner corrects what sounds unnatural.
-- [ ] **Step 5:** `git commit -m "add the texts of the pilot"`
+  - Done: PASS and the step in `qa-gate`. Open: the owner's corrections.
+- [x] **Step 5:** `git commit -m "add the texts of the pilot"`
 
 ### Task 6: Kaggle probe (owner's computer)
 
