@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="voice_loading">Ses yükleniyor…</string>
-    <string name="voice_ready">Ses hazır.</string>
+    <string name="voice_loading">The voice is loading…</string>
+    <string name="voice_ready">The voice is ready.</string>
     <!-- The message of the error, which names the folder, then the command. -->
-    <string name="voice_failed">Ses yüklenemedi:\n%1$s\n\nSes klasörünü bilgisayardan şu komutla kopyalayın:\n%2$s\n\nSonra Seslendir düğmesine basın.</string>
-    <string name="text_hint">Seslendirilecek metin</string>
-    <string name="speak">Seslendir</string>
-    <string name="system_settings">Android\'in metin okuma ayarları</string>
+    <string name="voice_failed">The voice could not be loaded:\n%1$s\n\nCopy the voice folder from a computer with this command:\n%2$s\n\nThen press Speak.</string>
+    <string name="text_hint">Text to speak</string>
+    <string name="speak">Speak</string>
+    <string name="system_settings">Text-to-speech settings of Android</string>
 </resources>

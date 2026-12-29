@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests for check_apk.sh. The APKs are small ZIP files, and aapt2 and readelf are fakes that print what is in the APK:
-# the manifest is the answer of aapt2, and a library is the answer of readelf.
+# the manifest and the resources are answers of aapt2, and a library is the answer of readelf.
 set -u
 
 script="$(cd "$(dirname "$0")" && pwd)/check_apk.sh"
@@ -12,8 +12,11 @@ count=0
 mkdir "$tmp/bin"
 cat > "$tmp/bin/aapt2" << 'FAKE'
 #!/usr/bin/env bash
-[[ "$1 $2" == "dump permissions" ]] || exit 1
-unzip -p "$3" AndroidManifest.xml
+case "$1 $2" in
+  "dump permissions") unzip -p "$3" AndroidManifest.xml ;;
+  "dump configurations") unzip -p "$3" resources.arsc ;;
+  *) exit 1 ;;
+esac
 FAKE
 cat > "$tmp/bin/readelf" << 'FAKE'
 #!/usr/bin/env bash
@@ -46,6 +49,7 @@ new_apk() {
   abi="$1"
   mkdir -p "$tmp/apk$count/assets" "$tmp/apk$count/lib/$abi" && cd "$tmp/apk$count" || exit 1
   echo "package: app.wrenvox.debug" > AndroidManifest.xml
+  printf 'anydpi-v26\ntr\n' > resources.arsc
   echo x > classes.dex
   echo x > assets/units.tsv
   library 0x4000 > "lib/$abi/libwrenvox.so"
@@ -97,6 +101,10 @@ for element in uses-permission uses-permission-sdk-23; do
   echo "$element: name='android.permission.INTERNET'" >> AndroidManifest.xml
   expect "$element is rejected" 1 "android.permission.INTERNET"
 done
+
+new_apk arm64-v8a
+printf 'anydpi-v26\nen\n' > resources.arsc
+expect "an APK without Turkish resources is rejected" 1 "resources for tr"
 
 for each in arm64-v8a x86_64; do
   new_apk "$each"

@@ -5,6 +5,8 @@
 #   - 64-bit libraries are aligned to 16 KB pages
 #   - the tables of the text frontend
 #   - no permission
+#   - resources for tr: otherwise a tablet with Turkish and English gives the app English as its language, and Android's
+#     settings then say that the voice does not support it
 # Usage: scripts/check_apk.sh APK armeabi-v7a|arm64-v8a|x86|x86_64
 # Needs unzip, readelf, and aapt2 from the PATH or from the newest build tools in ANDROID_HOME.
 set -euo pipefail
@@ -47,6 +49,9 @@ permissions="$("$aapt2" dump permissions "$apk")" || report "aapt2 cannot read" 
 while IFS= read -r line; do
   if [[ "$line" == uses-permission* ]]; then report "permission" "$line"; fi
 done <<< "$permissions"
+
+configurations="$("$aapt2" dump configurations "$apk")" || report "aapt2 cannot read" "$apk"
+grep -qx tr <<< "$configurations" || report "missing" "resources for tr"
 
 if [[ "$abi" == *64* ]]; then
   while IFS= read -r file; do
