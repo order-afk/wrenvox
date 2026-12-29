@@ -33,8 +33,8 @@ enum class SpeakResult { kDone, kStopped, kFailed };
 
 class Engine {
  public:
-  // Loads the tables and the models of the voice, which takes seconds on a tablet. A run uses `threads` threads. If
-  // something is missing, returns nullptr, and *error says what.
+  // Loads the tables and the models of the voice, which takes seconds on a tablet. A run uses at most `threads`
+  // threads. If something is missing, returns nullptr, and *error says what.
   static std::unique_ptr<Engine> Load(const std::string& voice_dir, std::unique_ptr<Frontend> frontend, int threads,
                                       std::string* error);
   Engine(std::unique_ptr<Frontend> frontend, std::unique_ptr<Voice> voice);  // the tests pass a fake voice

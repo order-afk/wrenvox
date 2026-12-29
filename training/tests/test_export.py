@@ -123,7 +123,8 @@ def chunked(folder, frames, sizes, overlap):
 @pytest.mark.parametrize("voice", ["untrained", "random"])
 def test_the_overlap_is_the_smallest_without_a_seam(voice, untrained, random):
     folder = untrained if voice == "untrained" else random[1]
-    clause, = clauses(process("Üç yüz metre sonra 1453. Sokak yönünde Sağa dönün."))
+    # A later clause, because the first one of a text is short.
+    _, clause = clauses(process("Evet, üç yüz metre sonra 1453. Sokak yönünde Sağa dönün."))
     hidden, _ = run(folder, "encoder", np.array([clause], np.int64))
     frames, = run(folder, "frames", hidden.repeat(6, axis=2))
     whole, = run(folder, "decoder", frames)

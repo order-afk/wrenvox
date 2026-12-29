@@ -159,14 +159,33 @@ TEST_CASE("the readings of the frontend are kept") {
   CHECK(Spoken("200") == Strings{"^icˈi jˈyz.$"});
 }
 
-TEST_CASE("a long clause is cut between two words, without a pause") {
-  CHECK(Spoken(Repeated("kar ", 40)) == Strings{Kar(40, ".")});  // 120 phones still fit
-  CHECK(Spoken(Repeated("kar ", 90)) == Strings{Kar(40, ","), Kar(40, ","), Kar(10, ".")});
-  CHECK(Pauses(Repeated("kar ", 90)) == Ints{0, 0, 200});
+TEST_CASE("a long first clause is cut between two words, without a pause") {
+  const std::string ten = Repeated("kar ", 10);
+  CHECK(Spoken(ten) == Strings{Kar(10, ".")});
+  CHECK(Clauses(ten + "o").size() == 1);  // 31 phones still fit
+  CHECK(Clauses(ten + "ve").size() == 2);
+  CHECK(Spoken(ten + "kar") == Strings{Kar(10, ","), Kar(1, ".")});
+  CHECK(Pauses(ten + "kar") == Ints{0, 200});
+}
+
+TEST_CASE("a first word that is too long for the first clause stays whole") {
+  const std::vector<Clause> clauses = Clauses(Repeated("a", 50) + " kar");
+  REQUIRE(clauses.size() == 2);
+  CHECK(clauses[0].ids.size() == 50 + 3);  // ^ , $
+}
+
+TEST_CASE("a later clause is cut only when it is much longer") {
+  CHECK(Spoken("kar, " + Repeated("kar ", 40)) == Strings{Kar(1, ","), Kar(40, ".")});  // 120 phones still fit
+  const std::string longer = "kar, " + Repeated("kar ", 90);
+  CHECK(Spoken(longer) == Strings{Kar(1, ","), Kar(40, ","), Kar(40, ","), Kar(10, ".")});
+  CHECK(Pauses(longer) == Ints{100, 0, 0, 200});
+  // What is left of the first clause is a later one.
+  CHECK(Spoken(Repeated("kar ", 60)) == Strings{Kar(10, ","), Kar(40, ","), Kar(10, ".")});
 }
 
 TEST_CASE("the count starts again behind a mark") {
-  CHECK(Spoken(Repeated("kar ", 30) + "kar, " + Repeated("kar ", 31)) == Strings{Kar(31, ","), Kar(31, ".")});
+  CHECK(Spoken("kar, " + Repeated("kar ", 30) + "kar, " + Repeated("kar ", 31)) ==
+        Strings{Kar(1, ","), Kar(31, ","), Kar(31, ".")});
 }
 
 TEST_CASE("an endless word is cut too and loses no phone") {

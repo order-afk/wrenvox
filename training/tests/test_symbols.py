@@ -61,14 +61,31 @@ def test_the_readings_of_the_frontend_are_kept():
     assert spoken("200") == ["^icˈi jˈyz.$"]
 
 
-def test_a_long_clause_is_cut_between_two_words():
-    kar = "kˈaɾ"
-    assert spoken("kar " * 40) == ["^" + " ".join([kar] * 40) + ".$"]  # 120 phones still fit
-    assert spoken("kar " * 90) == ["^" + " ".join([kar] * 40) + ",$"] * 2 + ["^" + " ".join([kar] * 10) + ".$"]
+def kar(count, mark):
+    """"kar kar ... kar" as one clause with the mark at its end."""
+    return "^" + " ".join(["kˈaɾ"] * count) + mark + "$"
+
+
+def test_a_long_first_clause_is_cut_between_two_words():
+    assert spoken("kar " * 10) == [kar(10, ".")]
+    assert [phone_count(c) for c in clauses(process("kar " * 10 + "o"))] == [31]  # still fits
+    assert [phone_count(c) for c in clauses(process("kar " * 10 + "ve"))] == [30, 2]
+    assert spoken("kar " * 11) == [kar(10, ","), kar(1, ".")]
+
+
+def test_a_first_word_that_is_too_long_for_the_first_clause_stays_whole():
+    assert [phone_count(c) for c in clauses(process("a" * 50 + " kar"))] == [50, 3]
+
+
+def test_a_later_clause_is_cut_only_when_it_is_much_longer():
+    assert spoken("kar, " + "kar " * 40) == [kar(1, ","), kar(40, ".")]  # 120 phones still fit
+    assert spoken("kar, " + "kar " * 90) == [kar(1, ","), kar(40, ","), kar(40, ","), kar(10, ".")]
+    # What is left of the first clause is a later one.
+    assert spoken("kar " * 60) == [kar(10, ","), kar(40, ","), kar(10, ".")]
 
 
 def test_the_count_starts_again_behind_a_mark():
-    assert [phone_count(c) for c in clauses(process("kar " * 30 + "kar, " + "kar " * 31))] == [93, 93]
+    assert [phone_count(c) for c in clauses(process("kar, " + "kar " * 30 + "kar, " + "kar " * 31))] == [3, 93, 93]
 
 
 def test_an_endless_word_is_cut_too_and_loses_no_phone():

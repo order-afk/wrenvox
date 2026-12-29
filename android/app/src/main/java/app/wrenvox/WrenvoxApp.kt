@@ -20,9 +20,12 @@ class WrenvoxApp : Application() {
     var onStopped: ((nanos: Long) -> Unit)? = null
 }
 
-/** One for our own voice, whose targets are for one thread. The temporary Piper voice is slower and gets up to four. */
+/**
+ * Two for our own voice, which uses them only for the acoustic part: see wren_voice.h. The temporary Piper voice is
+ * slower and gets up to four.
+ */
 internal fun voiceThreads(folder: File, processors: Int): Int {
     val table = File(folder, "voice.tsv")
     val ours = table.canRead() && table.useLines { "type\twren1" in it }
-    return if (ours) 1 else minOf(4, processors)
+    return minOf(if (ours) 2 else 4, processors)
 }

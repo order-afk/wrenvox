@@ -32,8 +32,8 @@ class Voice {
   virtual void ResetCancel() = 0;
 };
 
-// Loads any voice folder: the key "type" in its voice.tsv says which class can speak it. A run uses `threads` threads.
-// If something is missing, returns nullptr, and *error says what.
+// Loads any voice folder: the key "type" in its voice.tsv says which class can speak it. A run uses at most
+// `threads` threads. If something is missing, returns nullptr, and *error says what.
 std::unique_ptr<Voice> LoadVoice(const std::string& voice_dir, int threads, std::string* error);
 
 }  // namespace wrenvox

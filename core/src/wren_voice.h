@@ -8,8 +8,8 @@
 
 namespace wrenvox {
 
-// Loads the folder that wrenvox_train.export writes. A run uses `threads` threads. If something is missing, returns
-// nullptr, and *error says what.
+// Loads the folder that wrenvox_train.export writes. The acoustic part uses `threads` threads and the decoder one. If
+// something is missing, returns nullptr, and *error says what.
 std::unique_ptr<Voice> LoadWrenVoice(const std::string& voice_dir, int threads, std::string* error);
 
 }  // namespace wrenvox

@@ -14,6 +14,9 @@ namespace wrenvox {
 namespace {
 
 constexpr size_t kMaxPhones = 120;  // in one clause
+// In the first clause of a text, because nothing is heard before all of it went through the acoustic part. Not 30: two
+// of the sentences of T8Test have 31, and would lose only their last word.
+constexpr size_t kMaxFirstPhones = 31;
 
 constexpr std::string_view kKeys[] = {"type", "sample_rate", "hop", "n_fft", "overlap", "chunks", "trained_steps"};
 
@@ -127,7 +130,7 @@ std::vector<Clause> WrenClauses(const std::vector<Word>& words, const WrenTables
     for (const Phone& phone : word.phones) {
       phones.push_back(tables.ids.at(PhoneSymbol(phone.symbol, phone.stressed, phone.is_long)));
     }
-    if (count > 0 && count + phones.size() > kMaxPhones) cut();
+    if (count > 0 && count + phones.size() > (clauses.empty() ? kMaxFirstPhones : kMaxPhones)) cut();
     // A word that is too long for any clause is cut into several.
     auto rest = phones.begin();
     for (; phones.end() - rest > std::ptrdiff_t(kMaxPhones); rest += kMaxPhones) {

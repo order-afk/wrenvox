@@ -49,9 +49,9 @@ constexpr float kDurations[] = {0, -1, kNaN, kInfinity, 10000, 8, 2, 100};
 
 constexpr char kTurnRight[] = "İki yüz metre sonra sağa dönün.";
 
-std::unique_ptr<Voice> Loaded(const std::string& dir) {
+std::unique_ptr<Voice> Loaded(const std::string& dir, int threads = 1) {
   std::string error;
-  std::unique_ptr<Voice> voice = LoadWrenVoice(dir, 1, &error);
+  std::unique_ptr<Voice> voice = LoadWrenVoice(dir, threads, &error);
   INFO(error, " (write the voices first: see the top of this file)");
   REQUIRE(voice);
   CHECK(error.empty());
@@ -167,7 +167,7 @@ TEST_CASE("the voice says what the engine needs to know") {
   CHECK(ClauseOf(*voice, "kâr").ids.size() == 6);
 }
 
-TEST_CASE("the voice computes with as many threads as it is told to") {
+TEST_CASE("only the acoustic part computes with more than one thread") {
   const auto count = [] {
     return std::distance(fs::directory_iterator("/proc/self/task"), fs::directory_iterator());
   };
@@ -175,8 +175,21 @@ TEST_CASE("the voice computes with as many threads as it is told to") {
   std::string error;
   const auto one = LoadWrenVoice(kUntrained, 1, &error);
   CHECK(count() == before);  // only the one that calls it
-  const auto four = LoadWrenVoice(kUntrained, 4, &error);
-  CHECK(count() == before + 3 * 3);  // three more for each of the three models
+  const auto two = LoadWrenVoice(kUntrained, 2, &error);
+  CHECK(count() == before + 2);  // one more for the encoder and one for the frame part
+}
+
+TEST_CASE("the voice sounds the same with one and with two threads") {
+  const auto audio = [](int threads) {
+    const auto voice = Loaded(kUntrained, threads);
+    const Frames frames = Acoustic(*voice, ClauseOf(*voice, kTurnRight), 1);
+    std::vector<float> out;
+    REQUIRE(voice->RunDecoder(frames, 0, frames.count, &out));
+    return out;
+  };
+  const std::vector<float> one = audio(1), two = audio(2);
+  REQUIRE(two.size() == one.size());
+  CHECK(Snr(two.data(), one.data(), one.size()) > 60);
 }
 
 TEST_CASE("decoding in the chunks of the voice leaves no seam") {

@@ -42,14 +42,15 @@ Frames Stretch(const Frames& hidden, const std::vector<int>& counts) {
 
 class WrenVoice : public Voice {
  public:
-  // Throws a std::exception if a model cannot be loaded.
+  // Throws a std::exception if a model cannot be loaded. The decoder has one thread: most of the wait for the
+  // first audio is the acoustic part.
   WrenVoice(WrenTables tables, const std::string& voice_dir, int threads)
       : tables_(std::move(tables)),
         env_(ORT_LOGGING_LEVEL_ERROR, "wrenvox"),
         memory_(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault)),
         encoder_(env_, voice_dir + "/encoder.onnx", Options(threads)),
         frames_(env_, voice_dir + "/frames.onnx", Options(threads)),
-        decoder_(env_, voice_dir + "/decoder.onnx", Options(threads)) {}
+        decoder_(env_, voice_dir + "/decoder.onnx", Options(1)) {}
 
   int sample_rate() const override { return tables_.sample_rate; }
   const std::vector<int>& chunks() const override { return tables_.chunks; }
