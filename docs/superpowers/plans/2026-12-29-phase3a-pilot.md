@@ -168,20 +168,20 @@ def export(model: Wren, out_dir: Path, trained_steps: int) -> None
 ### Task 3: Measuring a voice on the T8
 
 **Files:**
-- Create: `scripts/t8_voice.sh`, `docs/measurements/t8-phase3a.jsonl` (in Task 4)
+- Create: `scripts/t8_voice.sh`, `scripts/t8_common.sh` (what both scripts source), `docs/measurements/t8-phase3a.jsonl` (in Task 4)
 - Modify: `android/app/src/main/java/app/wrenvox/WrenvoxApp.kt`, `android/app/src/androidTest/java/app/wrenvox/T8Test.kt`, `scripts/t8_phase2.sh`
-- Test: `scripts/test_t8_voice.sh`
+- Test: `scripts/test_t8_voice.sh`, `android/app/src/test/java/app/wrenvox/VoiceThreadsTest.kt`
 
 **Interfaces:**
 - Consumes: `T8Test`, the parts of `t8_phase2.sh` (moved into a file that both scripts source)
 - Produces: `scripts/t8_voice.sh VOICE_FOLDER`. The rows are those of Phase 2 plus `trained_steps`, `rtf` and, in the last row, `mode: "memory"` with `peak_mb`
 
-- [ ] **Step 1: Write the tests** with the fake `adb`: exit code 1 if `first_audio_ms` > 200 for one of the five sentences, `rtf` > 0.30, `stop_p95_ms` > 30, `peak_mb` > 100, `leftover` > 0 or `ok` is false; the voice that was on the tablet is there again afterwards; `test_t8_phase2.sh` passes unchanged.
-- [ ] **Step 2:** See them fail. **Step 3:** Implement.
+- [x] **Step 1: Write the tests** with the fake `adb`: exit code 1 if `first_audio_ms` > 200 for one of the five sentences, `rtf` > 0.30, `stop_p95_ms` > 30, `peak_mb` > 100, `leftover` > 0 or `ok` is false; the voice that was on the tablet is there again afterwards; `test_t8_phase2.sh` passes; only its setup also copies the shared file.
+- [x] **Step 2:** See them fail. **Step 3:** Implement.
   - Our voice uses **one** thread, the Piper voice up to four.
   - `rtf`: the time until the last `onAudioAvailable` divided by the length of the audio, for a text of about 7 seconds. Android blocks the engine once 500 ms are waiting, so the test uses `synthesizeToFile`: its callback writes to a file and does not wait.
   - `peak_mb`: the highest `Debug.getPss()`, sampled every 200 ms during the 200 cancellations. The row also has `base_mb`, the PSS before the voice is loaded, and `peak_rss_mb`, `VmHWM` of `/proc/self/status`. The test itself runs in the app's process and is counted.
-- [ ] **Step 4:** PASS, and one short run on an emulator with the untrained voice. **Step 5:** `git commit -m "measure our own voice on the T8"`
+- [x] **Step 4:** PASS, and one short run on an emulator with the untrained voice. **Step 5:** `git commit -m "measure our own voice on the T8"`
 
 ### Task 4: Gate: the untrained voice on the T8 (needs the tablet)
 

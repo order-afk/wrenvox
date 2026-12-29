@@ -1,20 +1,28 @@
 package app.wrenvox
 
 import android.app.Application
+import java.io.File
 import java.io.IOException
 
 class WrenvoxApp : Application() {
-    /** Threads that the voice uses. */
-    val threads = minOf(4, Runtime.getRuntime().availableProcessors())
+    /** `adb push` puts the voice into it. Asking for it also creates it. */
+    private val voiceFolder: File
+        get() = getExternalFilesDir("voice") ?: throw IOException("the external storage is not available")
+
+    /** Threads for the voice that is in the folder now. */
+    val threads: Int get() = voiceThreads(voiceFolder, Runtime.getRuntime().availableProcessors())
 
     /** For the service and the settings screen. The first `prepare()` loads it. */
-    val voice = SharedVoice {
-        // This also creates the folder, into which `adb push` then puts the voice.
-        val folder = getExternalFilesDir("voice") ?: throw IOException("the external storage is not available")
-        NativeEngine.load(assets, folder, threads)
-    }
+    val voice = SharedVoice { NativeEngine.load(assets, voiceFolder, threads) }
 
     /** [Synthesizer.onStopped] of the service. Only T8Test sets it: Android does not give it the service itself. */
     @Volatile
     var onStopped: ((nanos: Long) -> Unit)? = null
+}
+
+/** One for our own voice, whose targets are for one thread. The temporary Piper voice is slower and gets up to four. */
+internal fun voiceThreads(folder: File, processors: Int): Int {
+    val table = File(folder, "voice.tsv")
+    val ours = table.canRead() && table.useLines { "type\twren1" in it }
+    return if (ours) 1 else minOf(4, processors)
 }

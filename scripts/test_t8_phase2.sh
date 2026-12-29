@@ -157,7 +157,7 @@ setup() {
   local missing="${2:-}" abi
   mkdir -p "$device" "$repo/scripts" "$repo/docs/measurements" "$repo/$apks/debug" "$repo/$apks/androidTest/debug" \
     "$repo/bench/out/voice" "$repo/bench/out/voice-no-noise"
-  cp "$script" "$repo/scripts/" 2> /dev/null
+  cp "$script" "$(dirname "$script")/t8_common.sh" "$repo/scripts/" 2> /dev/null
   file() { if [[ "$1" != "$missing" ]]; then printf '%s\n' "${@:2}" > "$repo/$1"; fi; }
   file docs/measurements/t8-device.txt "abilist=${1:-armeabi-v7a,armeabi}" "model=KOB2-W09"
   for abi in armeabi-v7a arm64-v8a x86 x86_64; do file "$apks/debug/app-$abi-debug.apk" "$abi"; done
