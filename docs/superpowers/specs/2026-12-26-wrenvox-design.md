@@ -51,6 +51,7 @@ The reference device is the Huawei MatePad T8 (KOB2-W09, 2 GB RAM, 8 × Cortex-A
 | License for code and model | Apache-2.0 | Project owner |
 | Repo name | `wrenvox` | Project owner |
 | Application ID | `app.wrenvox` | Approved together with the repo name |
+| Training environment | Only free services: Kaggle, with Colab as the backup | Project owner |
 
 ## 3. Approaches considered
 
@@ -214,7 +215,7 @@ Phases 0 and 1 do not wait for each other. Phase 3a waits for Phase 1. Speed and
 | ONNX Runtime still crashes on 32-bit | ncnn is the second candidate behind the same interface |
 | Model conversion to ncnn gets stuck | iSTFT is outside the graph and the layers are standard convolutions |
 | The synthetic voice sounds flat | Judge by ear in the pilot. If needed, fine-tune with 30-60 minutes of real, consented recordings |
-| Free GPU time is not enough | Resume support and a small model. If needed, rent a GPU for a short time |
+| Free GPU time is not enough | Resume support and a small model. The work is spread over more weeks, with Colab as the backup |
 | The data source of the temporary Piper voice is unclear | Development builds only, never shipped in a release |
 
 ## 12. Name, identity and repo
