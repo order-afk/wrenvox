@@ -126,15 +126,15 @@ def export(model: Wren, out_dir: Path, trained_steps: int) -> None
 
   - `python -m wrenvox_train.export --untrained --out DIR`. Every phone then lasts 6 frames, because random durations would say nothing about the speed; the temporary voice has 5 to 7
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
   - `SYMBOLS` has 63 entries and no duplicates: 8 special ones, 23 consonants and each of the 8 vowels plain, stressed (`ˈa`), long (`aː`) and both (`ˈaː`). It is built from `phone_inventory.tsv`.
   - `Geldin mi? Evet, geldim.` gives three clauses that end with `?`, `,` and `.`; `👍` and empty text give none; two words have one space between them; a clause has at most 120 phones and is cut like in `piper_text.cpp`.
   - The exported parts have at most 2.5 million parameters together.
   - Exported and PyTorch output agree within 1e-4 for 1, 37 and 120 phones.
   - The spectrum of chunks with the overlap of `voice.tsv` matches the undivided one with an SNR over 60 dB. The decoder sees 21 frames to each side, so 21 is always enough. The test finds the smallest overlap that is, and `voice.tsv` must have it. With weights that are not trained this shows only that the code is right; Task 10 repeats it.
-- [ ] **Step 2:** `pytest training/tests -v`. Expected: import errors. **Step 3:** Implement. Pitch: two blocks and a 1×1 convolution predict it from the encoder output, a convolution of width 3 adds it to the hidden states. Durations leave the model as frames, after `exp`.
-- [ ] **Step 4:** Tests PASS. Add them to `qa-gate`, after the Python module of the frontend.
-- [ ] **Step 5:** `git commit -m "add the Wrenvox model and its voice folder"`
+- [x] **Step 2:** `pytest training/tests -v`. Expected: import errors. **Step 3:** Implement. Pitch: two blocks and a 1×1 convolution predict it from the encoder output, a convolution of width 3 adds it to the hidden states. Durations leave the model as frames, after `exp`.
+- [x] **Step 4:** Tests PASS. Add them to `qa-gate`, after the Python module of the frontend.
+- [x] **Step 5:** `git commit -m "add the Wrenvox model and its voice folder"`
 
 ### Task 2: Our voice in the core
 

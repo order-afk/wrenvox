@@ -89,6 +89,11 @@ jobs:
         run: pip install ./frontend/python
       - name: Test that the Python module reads like wvfront
         run: pytest frontend/python/test_parity.py -v
+      # Editable: the command and the tests use the code in the repo. PyTorch is there since "Install the benchmark model tools".
+      - name: Install the training tools
+        run: pip install -e ./training
+      - name: Test our own model and its voice folder
+        run: pytest training/tests -v
       - name: Test the golden set report
         run: pytest tools/test_golden_report.py -v
       # A new row fails here until the project owner has approved it.

@@ -114,7 +114,9 @@ text
 
 ### 5.2 Voice model
 
-- A small VITS-style acoustic model with a ConvNeXt + iSTFT decoder. The size is S from Phase 0: 2.2 million parameters.
+- A small deterministic model: phones → durations and pitch → frames → spectrum. It has ConvNeXt-style blocks, an iSTFT turns the spectrum into audio, and all parts are trained together with adversarial training. Unlike VITS it has no normalizing flow and no noise, so the same text always sounds the same, and chunked output can be compared exactly with undivided output.
+- The size is S from Phase 0, which had 2.2 million parameters. With the pitch predictor it has 2.4 million; the limit is 2.5 million.
+- Pitch is predicted for each phone and trained against measured pitch, because deterministic models tend to sound flat.
 - 24 kHz output, a clean 2:1 reduction from VoxCPM2's 48 kHz output.
 - Poyraz and Esin are two speakers in one model, so file size and memory do not double. The pilot uses Poyraz only.
 - The inverse FFT runs in the C++ core, not in the model, so the model exports cleanly to both runtimes.
