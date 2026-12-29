@@ -16,9 +16,10 @@ class VoiceThreadsTest {
     }
 
     @Test
-    fun `our own voice uses one thread`() {
-        assertEquals(1, threads("type\twren1\nsample_rate\t24000\n"))
-        assertEquals(1, threads("sample_rate\t24000\ntype\twren1"))
+    fun `our own voice uses two threads`() {
+        assertEquals(2, threads("type\twren1\nsample_rate\t24000\n"))
+        assertEquals(2, threads("sample_rate\t24000\ntype\twren1"))
+        assertEquals(1, threads("type\twren1\n", processors = 1))
     }
 
     @Test

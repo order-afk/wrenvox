@@ -49,8 +49,9 @@ def test_wvsay_gives_the_ids_of_the_training(voice):
     texts = [line.split("\t")[0] for path in sorted((REPO / "frontend/tests/golden").glob("*.tsv"))
              for line in path.read_text(encoding="utf-8").split("\n") if line and not line.startswith("# ")]
     assert len(texts) >= 653
-    # Long ones too: a clause has at most 120 phones.
-    texts += [" ".join(texts[i : i + 40]) for i in range(0, 400, 40)] + ["kar " * 90, "a" * 400, "", "👍"]
+    # Long ones too: the first clause has at most 31 phones and a later one 120.
+    texts += [" ".join(texts[i : i + 40]) for i in range(0, 400, 40)]
+    texts += ["kar " * 90, "kar, " + "kar " * 90, "a" * 400, "", "👍"]
     expected = [" | ".join(" ".join(map(str, clause)) for clause in clauses(process(text))) for text in texts]
     done = wvsay(voice[1], "--ids", text="".join(f"{text}\n" for text in texts))
     assert (done.returncode, done.stderr) == (0, b"")
@@ -60,9 +61,8 @@ def test_wvsay_gives_the_ids_of_the_training(voice):
 
 
 @torch.no_grad()
-def pytorch_audio(model, text, rate):
-    """The audio of a single clause, and its number of frames. torch.istft drops the first and the last 128 samples."""
-    clause, = clauses(process(text))
+def pytorch_audio(model, clause, rate):
+    """The audio of a clause, and its number of frames. torch.istft drops the first and the last 128 samples."""
     hidden, durations = model.encode(torch.tensor([clause]))
     counts = (durations[0, 0] / rate + 0.5).floor().clamp(1, 200).long()
     assert len(counts.unique()) > 3
@@ -82,13 +82,16 @@ def test_the_audio_of_the_core_is_that_of_pytorch(voice, tmp_path, text, rate):
         assert (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) == (1, 2, 24000)
         got = np.frombuffer(wav.readframes(wav.getnframes()), "<i2") / 32767
 
-    want, frames = pytorch_audio(model, text, rate)
-    assert len(got) == frames * HOP
+    # The second text has a first clause that is cut. There is no pause behind it.
     edge = HOP // 2
-    assert len(want) == len(got) - 2 * edge
-    assert 0.1 < np.abs(want).max() < 1
-    noise = np.sum((got[edge:-edge] - want) ** 2)
-    assert 10 * math.log10(np.sum(want.astype(np.float64) ** 2) / noise) > 60
+    for clause in clauses(process(text)):
+        want, frames = pytorch_audio(model, clause, rate)
+        part, got = got[: frames * HOP], got[frames * HOP :]
+        assert len(want) == len(part) - 2 * edge
+        assert 0.1 < np.abs(want).max() < 1
+        noise = np.sum((part[edge:-edge] - want) ** 2)
+        assert 10 * math.log10(np.sum(want.astype(np.float64) ** 2) / noise) > 60
+    assert len(got) == 0
 
 
 def test_a_folder_without_a_symbol_does_not_load(voice, tmp_path):

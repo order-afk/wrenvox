@@ -209,7 +209,7 @@ The owner chose two options of the table together: two threads for the acoustic 
 
 **Interfaces:** `WrenClauses`, `clauses` and `LoadWrenVoice` keep their signatures. The Piper voice does not change.
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 | Situation | Expected |
 |---|---|
@@ -218,8 +218,10 @@ The owner chose two options of the table together: two threads for the acoustic 
 | All 653 golden inputs | `wvsay --ids` still equals `clauses` of `symbols.py` |
 | The sound of the voice with one and with two threads | SNR over 60 dB, same length |
 
-- [ ] **Step 2:** See them fail. **Step 3:** Implement. `encoder.onnx` and `frames.onnx` get two threads, `decoder.onnx` keeps one.
-- [ ] **Step 4:** Find out why only 127 of 200 stops were measured, and correct the test without a lower minimum. To check first: our voice is so fast that it mostly waits for Android in `audioAvailable`. A stop that comes then is seen in the callback before `onStop`, and `Synthesizer.onStopped` leaves it out.
+- [x] **Step 2:** See them fail. **Step 3:** Implement. `encoder.onnx` and `frames.onnx` get two threads, `decoder.onnx` keeps one.
+  - The limit is 31 phones and not 30: two of the five sentences of `T8Test` have 31, and would lose only their last word.
+  - The app chooses the number of threads, so `voiceThreads` in `WrenvoxApp.kt` and `VoiceThreadsTest.kt` changed too. The tests that need one long clause (`test_export.py`, `test_core_parity.py`) were adapted.
+- [x] **Step 4:** Find out why only 127 of 200 stops were measured, and correct the test without a lower minimum. To check first: our voice is so fast that it mostly waits for Android in `audioAvailable`. A stop that comes then is seen in the callback before `onStop`, and `Synthesizer.onStopped` leaves it out.
 - [ ] **Step 5:** Tests PASS. The owner runs `scripts/t8_voice.sh bench/out/voice-untrained`. Expected: exit code 0. If a target is missed, stop and show the owner the numbers.
 - [ ] **Step 6:** Record the rows as in Task 4. Whether the cut can be heard is judged with the trained voice in Task 11.
 

@@ -44,15 +44,16 @@ private val SENTENCES = listOf(
 )
 
 /**
- * Much longer than the pauses, so that every stop comes during the synthesis. The longest sentence is the first: every
- * clause begins with two chunks of 48 frames, and a short one ends before its first chunk of 64. On the T8 that chunk
- * begins after about 1.3 s, estimated from the numbers in the Phase 2 plan.
+ * Its synthesis takes longer than the pauses, so that every stop comes during it. Our own voice needs about 0.15 s
+ * for each second of audio, and this is about 45 s. The longest sentence is the first: every clause of the Piper voice
+ * begins with two chunks of 48 frames, and a short one ends before its first chunk of 64. On the T8 that chunk begins
+ * after about 1.3 s, estimated from the numbers in the Phase 2 plan.
  */
-private val LONG_TEXT = SENTENCES.reversed().joinToString("\n")
+private val LONG_TEXT = List(3) { SENTENCES.reversed() }.flatten().joinToString("\n")
 
 /**
- * About 7 seconds with 6 frames for each phone, like the text of Phase 0. Our own voice speaks it as one clause: a pause
- * between two of them would be audio that costs no time to compute.
+ * About 7 seconds with 6 frames for each phone, like the text of Phase 0. Our own voice speaks it without a pause
+ * between two clauses, which would be audio that costs no time to compute.
  */
 private val SEVEN_SECONDS = SENTENCES[3] + "\n" + SENTENCES[1]
 
@@ -90,18 +91,29 @@ class T8Test {
         if (connection.isInitialized()) tts.shutdown()
     }
 
-    /** Like a TalkBack user who swipes: the next text stops the one before. */
+    /**
+     * Stops a long text again and again. It is written to a file: aloud, a fast voice mostly waits in audioAvailable
+     * until Android has played something. Android ends that wait before it calls onStop, so [Synthesizer.onStopped]
+     * leaves out many of these stops, and the others say nothing about the engine.
+     */
     @Test
     fun cancel() = measure("cancel") {
         val undisturbed = speakToEnd(TURN_RIGHT).samples()
+        val file = File.createTempFile("cancel", ".wav", app.cacheDir)
         val stops = Collections.synchronizedList(ArrayList<Long>())
         app.onStopped = { stops += it }
         val pauses = Random(8)
         var leftover = 0
-        for (round in 1..ROUNDS) {
-            assertEquals(TextToSpeech.SUCCESS, tts.speak(LONG_TEXT, TextToSpeech.QUEUE_FLUSH, null, "long $round"))
-            Thread.sleep(pauses.nextLong(MAX_PAUSE_MS + 1))
-            if (round % 10 == 0 && !sameAudio(speakToEnd(TURN_RIGHT).samples(), undisturbed)) leftover++
+        try {
+            for (round in 1..ROUNDS) {
+                assertEquals(TextToSpeech.SUCCESS, tts.synthesizeToFile(LONG_TEXT, null, file, "long $round"))
+                Thread.sleep(pauses.nextLong(MAX_PAUSE_MS + 1))
+                // As if a TalkBack user swiped: the next text stops the one before. One for a file would wait for it.
+                if (round % 10 != 0) assertEquals(TextToSpeech.SUCCESS, tts.stop())
+                else if (!sameAudio(speakToEnd(TURN_RIGHT).samples(), undisturbed)) leftover++
+            }
+        } finally {
+            file.delete()
         }
         // The last text was spoken to its end, so the synthesis thread has reported every stop.
         val sorted = stops.sorted()

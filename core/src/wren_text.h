@@ -28,7 +28,8 @@ struct WrenTables {
 };
 
 // The words as clauses that the voice speaks one by one. A clause ends behind each mark, or before it gets more than
-// 120 phones, because memory grows with its length.
+// 120 phones, because memory grows with its length. The first clause ends before it gets more than 31, so that the
+// first audio comes soon; only a single word can be longer.
 std::vector<Clause> WrenClauses(const std::vector<Word>& words, const WrenTables& tables);
 
 }  // namespace wrenvox
